@@ -1,0 +1,61 @@
+# SCS-FKB acceptance gates v2. The normative definitions live in
+# docs/acceptance-standard-v2.md; this file is the machine-readable copy.
+schema_version: 2
+updated_at: "2026-11-23"
+standard: docs/acceptance-standard-v2.md
+baseline_commit: 292ba96eb9534937b9ac6c0cf77eab6eebf129cf
+
+protocol:
+  trackb:
+    dataset: eval/industry/retrieval.jsonl
+    graded: eval/industry/retrieval-graded.jsonl
+    rows: 200
+    dev_rows: 150
+    test_rows: 50
+    seed: 20261123
+    bootstrap: 2000
+  ragas:
+    dataset: eval/ragas-ref-30.jsonl
+    sample: 30
+    repeat: 3
+    judge_model: deepseek-v4.1-flash
+  slots:
+    total: 672
+  pool:
+    questions: eval/pool-166.jsonl
+    rows: 166
+  fusion:
+    probes: 20
+    original_probes: 10
+
+gates:
+  - {id: A1, label: "512 槽位总覆盖", metric: slots.total_coverage, op: ">=", threshold: 0.98, level: gate}
+  - {id: A2, label: "512 direct 占比", metric: slots.direct_rate, op: ">=", threshold: 0.90, level: gate}
+  - {id: A3, label: "DUP_ANSWER", metric: slots.dup_answer, op: "<=", threshold: 0, level: gate}
+  - {id: A4, label: "S1 缺陷", metric: slots.s1, op: "<=", threshold: 0, level: gate}
+  - {id: A5, label: "S2 缺陷", metric: slots.s2, op: "<=", threshold: 40, level: report}
+  - {id: A6, label: "引用解析率", metric: accept512.citation_resolution, op: ">=", threshold: 0.99, level: gate}
+  - {id: A7, label: "误答率（裁决后）", metric: accept512.misanswer_rate, op: "<=", threshold: 0.01, level: gate}
+  - {id: A8, label: "拒答渠道", metric: accept512.refusal_channel, op: ">=", threshold: 0.99, level: gate}
+  - {id: A9, label: "检索 p95 改写+CE (ms)", metric: latency.retrieval_p95_ms, op: "<=", threshold: 700, level: gate}
+  - {id: A10, label: "问答 p95 (ms)", metric: latency.answer_p95_ms, op: "<=", threshold: 800, level: gate}
+  - {id: B1, label: "Track B recall@10", metric: trackb.recall_at_10, op: ">=", threshold: 0.95, level: gate}
+  - {id: B2, label: "Track B nDCG@10", metric: trackb.ndcg_at_10, op: ">=", threshold: 0.80, level: gate}
+  - {id: B3, label: "Track B MRR@10", metric: trackb.mrr_at_10, op: ">=", threshold: 0.80, level: gate}
+  - {id: B4a, label: "公开集 recall@5", metric: public.recall_at_5, op: ">=", threshold: 0.88, level: gate}
+  - {id: B4b, label: "公开集 MRR", metric: public.mrr, op: ">=", threshold: 0.78, level: gate}
+  - {id: C1, label: "RAGAS faithfulness", metric: ragas.faithfulness, op: ">=", threshold: 0.90, level: gate}
+  - {id: C2, label: "RAGAS answer relevancy", metric: ragas.answer_relevancy, op: ">=", threshold: 0.65, level: gate}
+  - {id: C3, label: "RAGAS context precision", metric: ragas.context_precision, op: ">=", threshold: 0.65, level: gate}
+  - {id: C4, label: "RAGAS context recall", metric: ragas.context_recall, op: ">=", threshold: 0.60, level: gate}
+  - {id: C5, label: "LLM 臂引用校验通过率", metric: ragas.citation_validity, op: ">=", threshold: 1.0, level: gate}
+  - {id: C6, label: "三变体极差", metric: ragas.judge_range_max, op: "<=", threshold: 0.25, level: report}
+  - {id: D1a, label: "跨域原 10 条融合", metric: fusion.original_fused, op: ">=", threshold: 10, level: gate}
+  - {id: D1b, label: "跨域新增 10 条融合", metric: fusion.new_fused, op: ">=", threshold: 8, level: gate}
+  - {id: D1c, label: "跨域合计融合", metric: fusion.fused, op: ">=", threshold: 18, level: gate}
+  - {id: E1, label: "pool 缺陷", metric: pool.defect, op: "<=", threshold: 0, level: gate}
+  - {id: E2, label: "pool accept 占比", metric: pool.accept_rate, op: ">=", threshold: 0.90, level: report}
+  - {id: E3a, label: "facts", metric: knowledge.facts, op: ">=", threshold: 140, level: gate}
+  - {id: E3b, label: "terms", metric: knowledge.terms, op: ">=", threshold: 136, level: gate}
+  - {id: E3c, label: "sources", metric: knowledge.sources, op: ">=", threshold: 139, level: gate}
+  - {id: F1, label: "可复现证据完整", metric: reproducibility.complete, op: ">=", threshold: 1, level: gate}

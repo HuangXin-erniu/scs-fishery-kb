@@ -109,6 +109,7 @@ ABSOLUTE_PATTERNS = [
     "/" + "home" + "/",
     "C:" + "\\" + "Users" + "\\",
     "/" + "Volumes" + "/",
+    "/" + "data" + "/",
 ]
 SECRET_PATTERNS = [
     r"sk-[A-Za-z0-9]{20,}",
@@ -168,6 +169,9 @@ BINARY_SUFFIXES = {
     ".ico",
 }
 MAX_TRACKED_BYTES = 256 * 1024
+# The source registry grows with every admitted source and is validated by
+# check_sources.py; allow it a larger budget than code/docs.
+LARGE_TRACKED_ALLOWLIST = {"configs/corpus.yaml": 512 * 1024}
 
 
 def check_tracked(files: list[Path], errors: list[str]) -> None:
@@ -187,8 +191,9 @@ def check_tracked(files: list[Path], errors: list[str]) -> None:
             size = (ROOT / path).stat().st_size
         except OSError:
             continue
-        if size > MAX_TRACKED_BYTES:
-            errors.append(f"tracked file exceeds 256 KiB: {name}")
+        limit = LARGE_TRACKED_ALLOWLIST.get(name, MAX_TRACKED_BYTES)
+        if size > limit:
+            errors.append(f"tracked file exceeds {limit // 1024} KiB: {name}")
 
 
 def check_content(files: list[Path], errors: list[str]) -> None:

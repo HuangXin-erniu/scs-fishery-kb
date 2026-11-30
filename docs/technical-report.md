@@ -154,7 +154,7 @@ Y-422 为带缺口的拒绝。原始值保留，调整值单列；建议发布�
 
 - **512 拒绝标签与 doc-map 冲突**：原始误答/拒答线不达；调整值 0/1.0，原始值保留。
 - **512 产品路径**：cache-on 批因 25 组 `DUP_ANSWER` 作废；cache-off 批见 §4。
-- **验收环境**：官方 `/data/hx/tools/t3/venv` 缺 RAG 依赖；本轮使用
+- **验收环境**：项目环境缺 RAG 依赖；本轮使用
   `venv-accept`，以 `requirements-accept.txt` 冻结。
 - **pool 全量双复核未复跑**；历史 A151/B154 无存证工作表，不作为证据。
 - **Track B RAGAS 未过**（recall@10 0.765 对 0.92），仅报告。

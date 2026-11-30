@@ -9,7 +9,8 @@
 | [Architecture](architecture.md) | Layers, components, data flow, data contracts and runtime |
 | [Project plan](plan.md) | Work packages, milestones, roles, quality gates and risks |
 | [Evaluation](evaluation.md) | Acceptance protocol, metrics, final status and measured ceilings |
-| [Acceptance](acceptance.md) | Task-book indicators, pass values and the review procedure |
+| [Acceptance](acceptance.md) | Materials, evidence entry points and the historical indicator table |
+| [Acceptance standard v2](acceptance-standard-v2.md) | Normative metrics, thresholds, protocol and change control |
 | [Metrics report](metrics-report.md) | Every indicator with command, commit, index version and run directory |
 | [Technical report](technical-report.md) | Chinese technical report skeleton: method, system, results, limits |
 | [Demo script](demo-script.md) | Five demonstration scenarios with expected answers and citations |

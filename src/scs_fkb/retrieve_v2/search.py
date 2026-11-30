@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import os
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any
@@ -92,6 +93,7 @@ class HybridRetriever:
         dense_weight: float = 1.5,
         priorities: dict[str, str] | None = None,
         doc_types: dict[str, str] | None = None,
+        rewrite_fn: Callable[[str], list[str]] | None = None,
     ) -> None:
         self.chunks = list(chunks)
         self.by_id = {chunk.chunk_id: chunk for chunk in self.chunks}
@@ -107,6 +109,7 @@ class HybridRetriever:
         self.dense_weight = dense_weight
         self.priorities = dict(priorities or {})
         self.doc_types = dict(doc_types or {})
+        self.rewrite_fn = rewrite_fn
 
     def _dense_hits(self, query: str, ceiling: str, *, depth: int | None = None) -> list[SearchHit]:
         limit = depth or self.depth
@@ -218,6 +221,11 @@ class HybridRetriever:
                 queries.append(expanded)
         if variants:
             queries.extend(variants)
+        if self.rewrite_fn is not None:
+            try:
+                queries.extend(self.rewrite_fn(question))
+            except Exception:  # noqa: BLE001 - retrieval must survive a rewrite failure
+                pass
         unique = [item.strip() for item in dict.fromkeys(queries) if item and item.strip()]
         lists = [self.search(query, top_k=max(top_k, 20), rerank=False) for query in unique]
         if len(lists) == 1:
@@ -240,6 +248,27 @@ def _rows(path: Path) -> list[dict[str, Any]]:
     return [
         json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()
     ]
+
+
+def _llm_rewrite_fn(root: Path) -> Callable[[str], list[str]] | None:
+    """LLM query rewriting, enabled by SCS_FKB_REWRITE=on and a configured key."""
+    if os.environ.get("SCS_FKB_REWRITE", "").lower() not in {"on", "1", "true"}:
+        return None
+    try:
+        from ..llm import LLMClient, LLMConfig
+        from ..rag import LLMCache
+
+        client = LLMClient(LLMConfig.from_env())
+        cache = LLMCache(root / "llm-cache")
+    except Exception:  # noqa: BLE001 - optional feature
+        return None
+
+    def rewrite_fn(question: str) -> list[str]:
+        from .rewrite import rewrite
+
+        return rewrite(question, client, cache)
+
+    return rewrite_fn
 
 
 def build_retriever(
@@ -267,7 +296,12 @@ def build_retriever(
     if model == "BAAI/bge-large-zh-v1.5":
         from ..embed_st import SentenceTransformerEncoder
 
-        encoder = SentenceTransformerEncoder(model, cache_dir=str(root / "embeddings" / "models"))
+        encoder = SentenceTransformerEncoder(
+            model,
+            cache_dir=str(root / "embeddings" / "models"),
+            device=os.environ.get("SCS_FKB_DEVICE") or None,
+            fp16=True,
+        )
     else:
         encoder = FastEmbedEncoder(model_name=model, cache_dir=str(root / "embeddings" / "models"))
     dense_index = open_index(root, encoder)
@@ -281,6 +315,7 @@ def build_retriever(
         if reranker
         else None
     )
+    rewrite_fn = _llm_rewrite_fn(root)
     lexicon = load_lexicon(DEFAULT_LEXICON) if DEFAULT_LEXICON.is_file() else []
     registry = load_registry()
     priorities = {sid: str(entry.get("priority") or "") for sid, entry in registry.items()}
@@ -294,6 +329,7 @@ def build_retriever(
         lexicon=lexicon,
         priorities=priorities,
         doc_types=doc_types,
+        rewrite_fn=rewrite_fn,
     )
 
 

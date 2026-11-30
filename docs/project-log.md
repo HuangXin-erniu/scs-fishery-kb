@@ -2,6 +2,11 @@
 
 This log records material project changes by date. It does not use release versions and is not tied to GitHub Releases.
 
+## 2026-11-30 — development workspace consolidated
+
+- The public repository is now the sole development checkout. Private data and run roots remain outside Git.
+- Imported the knowledge-fusion results and acceptance standard v2 from the research programme.
+
 ## 2026-11-21 — development host moved
 
 - The working copy now lives on a private development host; this public

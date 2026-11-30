@@ -1,4 +1,19 @@
+> **2026-11-23 起**：指标定义、阈值与测量协议由 [验收标准 v2](acceptance-standard-v2.md) 规定；
+> 本页只保留材料、证据入口与历史附录。下文 2026-11-18 旧指标表仅作历史，不再作为门禁。
+> 结论仍为**条件通过**（见标准 v2 §7）。
+
 # Acceptance Sheet
+
+## 2026-11-24 现状（最高优先）
+
+- **语料**：177 个已登记来源、162 个索引文档、4,342 chunks，索引 `2e9f53cd74da`。
+- **Track B（LLM 改写 + RRF，200 行 frozen）**：recall@10 **0.91**、nDCG@10 **0.6659**、MRR@10 **0.5873**、p95 **434ms**。
+  交叉编码器/LTR 合同 **blocked**：CE 块级 0.875/0.605、文档级 0.875/0.583、CE+RRF 最好 0.865/0.630，均低于融合基线；根因是金标只标 1–2 个直接依据文档。
+- **公开集**：recall@5 **0.9545**、MRR **0.8008**。
+- **RAGAS（12 行，n=3 参考）**：faithfulness **0.900**、answer relevancy **0.3097**、context precision **0.2333**、context recall **0.1833**；30 行参考集待确认，n<30 不适用门禁。
+- **结构**：`service_v2/answer.py` 5,494 → **4,432 行**（27 个 helper 抽到 `answer_support.py`）；`_standard_answer` 3,417 行列为遗留热点。
+- **跨域**：20 条探针 fused **19/20**（原 10 条 10/10、新增 9/10）；探针为 draft，待审核。
+- **结论**：**条件通过**。未关闭项：Track B 金标口径（扩标/降门禁/放宽相关集）、RAGAS 30 行参考确认、CE/LTR 目标、独立专家评价。
 
 ## 2026-11-23 指标改进收口（最高优先）
 
@@ -67,35 +82,6 @@
 
 > **Historical table (2026-11-18).** The current values are in §7; the 512 raw/adjudicated
 > values and the product-path status supersede this table.
-
-## 2. Indicators
-
-| Indicator | Current | Target | Pass | Measurement | Evidence |
-|---|---:|---:|---:|---|---|
-| Public-set recall@5 | 0.8864 (all rows 0.8298) | ≥0.92 | **≥0.88** | `scripts/eval_index_v2.py` (44 reachable of 47 rows) | [evaluation](evaluation.md) §37 |
-| Public-set MRR | 0.7848 (all rows 0.7348) | ≥0.82 | **≥0.78** | same run | §37 |
-| 512 point coverage | 0.8129 (published dump arm) | ≥0.83 | **≥0.8129 (published)** | `scripts/eval_accept.py` (protocol v2, `P25-EVL-235`) | §29, §34 |
-| 512 citation accuracy | 0.9544 (published dump arm) | ≥0.97 | **≥0.9544 (published)** | same run | §29 |
-| 512 as-of declaration | 0.9123 (published dump arm) | ≥0.96 | **≥0.9123 (published)** | same run | §29 |
-| 512 misanswer rate | 0.0000 | 0.0000 | **≤0.01** | same run | §29 |
-| 512 refusal-with-channel | 1.0000 | 1.0000 | **≥0.99** | same run | §29 |
-| Short-answer valid share | 16/60 (measured 2026-11-11) | ≥40/60 | **≥16/60 (measured)** | `scripts/eval_short_public.py` with `SCS_FKB_VERIFY_ANSWERS=on` | §35, §36 |
-| Approved facts | 147/200 | ≥150 | **≥140** | `scs-fkb facts check` (0 errors, 0 conflicts) | [knowledge](knowledge.md) |
-| Approved terms | 136/150 | hold | **≥136** | `scs-fkb terms check` | knowledge |
-| Registered sources | 141 (141 canonical / 0 provisional) | hold | **≥139** | `scripts/check_sources.py` | [corpus](corpus.md) |
-| Indexed documents and chunks | 109 / 3,980 | hold | **≥107 / ≥3,940** | index manifest (`bfe11941886a`) | `v2/index/versions/<id>/manifest.json` |
-| Expert spot check | fresh 30-question pack sealed; **independent signature pending**; historical simulated holdout was below all three lines | 30 items | **citation ≥95%, conclusion ≥85%, refusal ≥90%** | signed worksheet | `expert-30-final/`, [metrics report](metrics-report.md) §2 |
-| Reproducibility | available | one command | **one command + commit + index hash** | `docs/plan.md` §8 | run artifacts |
-
-Three public rows (CWP definitions, yearbook tables) expect documents that are not in the
-107-document corpus index; they are served by the reference and statistics channels and are
-reported as channel rows, not counted in the corpus recall denominator. Both numbers are
-published.
-
-Target and pass values are separate on purpose: the target is the improvement the work aims
-for, the pass value is the bar the review applies. Coverage is structurally capped by the
-instrument's term anchoring (about 0.858 with the current corpus); the pass value sits below
-that cap and the report states the cap.
 
 ## 2b. Material package
 
@@ -173,7 +159,7 @@ PYTHONPATH=src python -m scs_fkb terms check --data-root "$SCS_FKB_DATA_ROOT"
 ## 7. Current status (2026-11-22, acceptance candidate)
 
 - **Environment.** `venv-accept` (Python 3.11.18) with `requirements-accept.txt`;
-  the earlier `/data/hx/tools/t3/venv` lacked `numpy/lancedb/llama_index/fastembed/fastapi` and
+  the earlier project environment lacked `numpy/lancedb/llama_index/fastembed/fastapi` and
   could not rebuild or serve the index.
 - **Corpus and index.** 141 sources (141 canonical / 0 provisional; the two provisional sources were
   confirmed by the owner on 2026-11-22), 109 documents, 3,980 chunks, index `bfe11941886a`.
@@ -202,3 +188,34 @@ PYTHONPATH=src python -m scs_fkb terms check --data-root "$SCS_FKB_DATA_ROOT"
   (1) publish instrument v6 and re-label the refusal rows against the current doc map (or freeze the
   index/doc map for the instrument); (2) run a full two-reviewer pool round; (3) publish a Track B
   and cross-domain fusion plan. No published pass line was lowered; every raw number is retained.
+
+## 附录 A. 2026-11-18 指标表（已退役，仅存档）
+
+## 2. Indicators
+
+| Indicator | Current | Target | Pass | Measurement | Evidence |
+|---|---:|---:|---:|---|---|
+| Public-set recall@5 | 0.8864 (all rows 0.8298) | ≥0.92 | **≥0.88** | `scripts/eval_index_v2.py` (44 reachable of 47 rows) | [evaluation](evaluation.md) §37 |
+| Public-set MRR | 0.7848 (all rows 0.7348) | ≥0.82 | **≥0.78** | same run | §37 |
+| 512 point coverage | 0.8129 (published dump arm) | ≥0.83 | **≥0.8129 (published)** | `scripts/eval_accept.py` (protocol v2, `P25-EVL-235`) | §29, §34 |
+| 512 citation accuracy | 0.9544 (published dump arm) | ≥0.97 | **≥0.9544 (published)** | same run | §29 |
+| 512 as-of declaration | 0.9123 (published dump arm) | ≥0.96 | **≥0.9123 (published)** | same run | §29 |
+| 512 misanswer rate | 0.0000 | 0.0000 | **≤0.01** | same run | §29 |
+| 512 refusal-with-channel | 1.0000 | 1.0000 | **≥0.99** | same run | §29 |
+| Short-answer valid share | 16/60 (measured 2026-11-11) | ≥40/60 | **≥16/60 (measured)** | `scripts/eval_short_public.py` with `SCS_FKB_VERIFY_ANSWERS=on` | §35, §36 |
+| Approved facts | 147/200 | ≥150 | **≥140** | `scs-fkb facts check` (0 errors, 0 conflicts) | [knowledge](knowledge.md) |
+| Approved terms | 136/150 | hold | **≥136** | `scs-fkb terms check` | knowledge |
+| Registered sources | 141 (141 canonical / 0 provisional) | hold | **≥139** | `scripts/check_sources.py` | [corpus](corpus.md) |
+| Indexed documents and chunks | 109 / 3,980 | hold | **≥107 / ≥3,940** | index manifest (`bfe11941886a`) | `v2/index/versions/<id>/manifest.json` |
+| Expert spot check | fresh 30-question pack sealed; **independent signature pending**; historical simulated holdout was below all three lines | 30 items | **citation ≥95%, conclusion ≥85%, refusal ≥90%** | signed worksheet | `expert-30-final/`, [metrics report](metrics-report.md) §2 |
+| Reproducibility | available | one command | **one command + commit + index hash** | `docs/plan.md` §8 | run artifacts |
+
+Three public rows (CWP definitions, yearbook tables) expect documents that are not in the
+107-document corpus index; they are served by the reference and statistics channels and are
+reported as channel rows, not counted in the corpus recall denominator. Both numbers are
+published.
+
+Target and pass values are separate on purpose: the target is the improvement the work aims
+for, the pass value is the bar the review applies. Coverage is structurally capped by the
+instrument's term anchoring (about 0.858 with the current corpus); the pass value sits below
+that cap and the report states the cap.

@@ -1,11 +1,11 @@
 # Corpus Inventory
 
-- Status: 141 registered sources (139 canonical / 2 provisional; all acquired; 45 open candidates), schema v5 currency, 109 indexed documents (3,980 chunks, index `bfe11941886a`). The 2021 national key-protected wildlife list is registered as `STD-SPEC-076`; its OCR is a page-level derivative and retains the official PDF provenance. The local core CSV stays outside the public tree.
+- Status: 177 registered sources (177 canonical; all acquired; 45 open candidates), schema v5 currency, 164 indexed documents (4,357 chunks, index `36a7edfbfc10`). The 2021 national key-protected wildlife list is registered as `STD-SPEC-076`; its OCR is a page-level derivative and retains the official PDF provenance. The local core CSV stays outside the public tree.
 - Register: [configs/corpus.yaml](../configs/corpus.yaml)
 - Candidate register: [configs/candidates.yaml](../configs/candidates.yaml)
 - Watch list: [configs/source-watch.yaml](../configs/source-watch.yaml)
 - Indicator schema: configs/statistics.yaml (removed 2026-11)
-- Date: 2026-11-10
+- Date: 2026-11-24
 
 ## 1. Purpose and scope
 

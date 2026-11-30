@@ -233,11 +233,21 @@ def current_version(data_root: Path | str) -> dict[str, Any] | None:
     return value if isinstance(value, dict) else None
 
 
+def contextual_text(title: str, section: str, text: str) -> str:
+    """Prefix a passage with its document title and section for embedding only."""
+    prefix = f"《{title}》" if title else ""
+    if section:
+        prefix = f"{prefix} §{section}" if prefix else f"§{section}"
+    return f"{prefix}\n{text}" if prefix else text
+
+
 def build_index_v2(
     data_root: Path | str,
     encoder: Any,
     *,
     force: bool = False,
+    text_fn: Any = None,
+    variant: str = "",
 ) -> IndexBuildResult:
     """Build an immutable version and switch the current pointer atomically."""
     root = Path(data_root).expanduser().resolve()
@@ -247,7 +257,7 @@ def build_index_v2(
     model = str(encoder.model_id)
     dim = int(encoder.dim)
     source_hash = _source_manifest_hash(root)
-    fingerprint = f"{model}|{dim}|{digest}|{source_hash}".encode()
+    fingerprint = f"{model}|{dim}|{digest}|{source_hash}|{variant}".encode()
     index_version = hashlib.sha256(fingerprint).hexdigest()[:12]
     version_dir = _version_dir(root, index_version)
     table_dir = version_dir / "lancedb"
@@ -286,7 +296,8 @@ def build_index_v2(
     if version_dir.exists():
         shutil.rmtree(version_dir)
     store = _store_at(table_dir, mode="overwrite")
-    vectors = encoder.embed_passages([chunk.text for chunk in chunks])
+    texts = [text_fn(chunk) if text_fn else chunk.text for chunk in chunks]
+    vectors = encoder.embed_passages(texts)
     store.add([_node(chunk, vector) for chunk, vector in zip(chunks, vectors, strict=True)])
     rows = _table_rows(store)
     manifest = _manifest_for(
@@ -304,6 +315,8 @@ def build_index_v2(
         build_seconds=time.perf_counter() - started,
         peak_rss_mb=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024 / 1024,
     )
+    if variant:
+        manifest["variant"] = variant
     write_json(version_dir / "manifest.json", manifest)
     write_json(root / MANIFEST, manifest)
     _write_current(root, index_version)
@@ -387,6 +400,14 @@ def rollback_index(data_root: Path | str) -> dict[str, Any]:
     }
 
 
+def _is_frozen(root: Path, index_version: str) -> bool:
+    manifest = root / VERSIONS / index_version / "manifest.json"
+    try:
+        return bool(json.loads(manifest.read_text(encoding="utf-8")).get("frozen"))
+    except (OSError, json.JSONDecodeError):
+        return False
+
+
 def prune_versions(data_root: Path | str, *, keep: int = 2) -> list[str]:
     root = Path(data_root).expanduser().resolve()
     if keep < 1:
@@ -397,7 +418,7 @@ def prune_versions(data_root: Path | str, *, keep: int = 2) -> list[str]:
     removed: list[str] = []
     retained = 0
     for row in versions:
-        if row["index_version"] == current_id:
+        if row["index_version"] == current_id or _is_frozen(root, row["index_version"]):
             retained += 1
             continue
         if retained < keep:

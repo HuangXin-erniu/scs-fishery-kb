@@ -51,16 +51,25 @@ def main() -> int:
     parser.add_argument("--out", required=True)
     parser.add_argument("--sample", type=int, default=12)
     parser.add_argument("--repeat", type=int, default=3)
+    parser.add_argument("--refs", default="", help="JSONL with id/question/reference_answer rows")
     args = parser.parse_args()
     root = Path(args.data_root)
     svc = build_service(data_root=root)
     client = LLMClient(LLMConfig.from_env())
     cache = LLMCache(root / "llm-cache")
-    rows = _rows(ROOT / "configs" / "eval-public.yaml")
-    references = [row for row in rows if row.get("reference_answer")]
-    plain = [row for row in rows if not row.get("reference_answer")]
-    keep_refs = references[: max(1, min(3, args.sample // 4))]
-    rows = (plain[: args.sample - len(keep_refs)] + keep_refs)[: args.sample]
+    if args.refs:
+        rows = [
+            json.loads(line)
+            for line in Path(args.refs).read_text(encoding="utf-8").splitlines()
+            if line.strip()
+        ]
+        rows = [row for row in rows if str(row.get("reference_answer") or "").strip()]
+    else:
+        rows = _rows(ROOT / "configs" / "eval-public.yaml")
+        references = [row for row in rows if row.get("reference_answer")]
+        plain = [row for row in rows if not row.get("reference_answer")]
+        keep_refs = references[: max(1, min(3, args.sample // 4))]
+        rows = (plain[: args.sample - len(keep_refs)] + keep_refs)[: args.sample]
     scores: dict[str, list[float]] = {
         "faithfulness": [],
         "answer_relevancy": [],
@@ -149,6 +158,8 @@ def main() -> int:
         "per_row": per_row,
     }
     report.update({f"ragas_{key}": value["mean"] for key, value in report["metrics"].items()})
+    report["refs"] = args.refs or "configs/eval-public.yaml"
+    report["status"] = "draft" if args.refs else "instrument"
     Path(args.out).write_text(json.dumps(report, ensure_ascii=False, indent=1), encoding="utf-8")
     print(json.dumps({k: v for k, v in report.items() if k != "per_row"}, ensure_ascii=False))
     return 0

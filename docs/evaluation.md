@@ -2636,3 +2636,16 @@ forecast. ENSO remains **partial**.
 Registry: **134 canonical / 2 provisional** (`POL-CMA-ENSO-221`,
 `POL-MOA-FORECAST-227`). Forecast gap stays `closed-no-public-source`, with the
 three search queries and date recorded in `configs/gap-register.yaml`.
+
+## 2026-11-24 索引基线修正（重要）
+
+- 旧索引 `bfe11941886a` 的 LanceDB 表只有 **2,797 行**，而当前语料是 **3,980 块**（缺 1,186 块，另有 3 个旧 id）。
+  抽查 50 块的向量与当前 fastembed（bge-small-zh-v1.5）重建结果余弦均为 1.0：向量可复现，
+  差异来自索引覆盖的语料范围，不是模型或 pooling。
+- 因此旧的 Track B 0.920 / 0.7124 / 0.6471 是在缺 30% 语料的子集索引上测得，**不能作为生产基线**；
+  完整索引（`6ef8a2916b95`，3,980 块）的基线为 **0.895 / 0.6544 / 0.5783**，公开集不变（0.9545 / 0.8163）。
+- 旧表已冻结为历史证据（`versions/bfe11941886a/`，manifest 标记 `frozen: true`），`prune_versions` 不删除冻结版本；
+  生产 `current.json` 指向完整索引。
+- 其他负结果：bge-large-zh-v1.5（含/不含上下文前缀）0.895/0.638，公开集 0.886–0.909，淘汰；
+  深度 200、原问+3 改写并集用文档分求和排序降到 0.885，说明深候选池必须交给 CE/LTR 使用；
+  深度 200 并集仍有 199/200 金标可命中（仅 IR-104 缺失）。

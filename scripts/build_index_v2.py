@@ -44,6 +44,10 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--data-root", default=os.environ.get("SCS_FKB_DATA_ROOT"))
     parser.add_argument("--run-root", default=os.environ.get("SCS_FKB_RUN_ROOT"))
     parser.add_argument("--model", default="BAAI/bge-small-zh-v1.5")
+    parser.add_argument("--device", default=None, help="cuda/cpu; default auto")
+    parser.add_argument(
+        "--contextual-prefix", action="store_true", help="embed title+section before the chunk text"
+    )
     parser.add_argument("--force", action="store_true")
     parser.add_argument("--rollback", action="store_true", help="switch to the previous version")
     parser.add_argument("--prune", action="store_true", help="keep only the last two versions")
@@ -67,8 +71,36 @@ def main(argv: list[str] | None = None) -> int:
         removed = prune_versions(root, keep=args.keep)
         print(json.dumps({"removed": removed}, ensure_ascii=False))
         return 0
-    encoder = build_encoder(args.model, cache_dir=str(root / "embeddings" / "models"))
-    result = build_index_v2(root, encoder, force=args.force)
+    encoder = build_encoder(
+        args.model, cache_dir=str(root / "embeddings" / "models"), device=args.device
+    )
+    text_fn = None
+    if args.contextual_prefix:
+        from scs_fkb.index_v2.store import contextual_text
+
+        documents = {
+            row["doc_id"]: row
+            for row in (
+                json.loads(line)
+                for line in (root / "v2" / "processed" / "documents.jsonl")
+                .read_text(encoding="utf-8")
+                .splitlines()
+                if line.strip()
+            )
+        }
+
+        def text_fn(chunk):  # type: ignore[no-redef]
+            meta = documents.get(chunk.doc_id) or {}
+            title = str(meta.get("title_zh") or meta.get("title") or "")
+            return contextual_text(title, str(chunk.section or ""), chunk.text)
+
+    result = build_index_v2(
+        root,
+        encoder,
+        force=args.force,
+        text_fn=text_fn,
+        variant="contextual" if args.contextual_prefix else "",
+    )
     if args.json:
         print(json.dumps(result.to_dict(), ensure_ascii=False, indent=2))
     else:

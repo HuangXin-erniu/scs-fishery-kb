@@ -27,8 +27,20 @@ class EncoderEmbedding(BaseEmbedding):
         return self._encoder.embed_passages([text])[0]
 
 
-def build_encoder(model_name: str = DEFAULT_MODEL, cache_dir: str | None = None) -> Any:
-    """Return the local encoder for the configured model."""
+def build_encoder(
+    model_name: str = DEFAULT_MODEL,
+    cache_dir: str | None = None,
+    device: str | None = None,
+) -> Any:
+    """Return the local encoder for the configured model and device."""
+    from ..embed_st import needs_sentence_transformers
+
+    if needs_sentence_transformers(model_name, device):
+        from ..embed_st import SentenceTransformerEncoder
+
+        return SentenceTransformerEncoder(
+            model_name, cache_dir=str(cache_dir) if cache_dir else None, device=device, fp16=True
+        )
     return FastEmbedEncoder(model_name=model_name, cache_dir=cache_dir)
 
 

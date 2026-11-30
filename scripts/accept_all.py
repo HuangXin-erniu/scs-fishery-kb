@@ -1,0 +1,597 @@
+#!/usr/bin/env python3
+"""Run the P03 acceptance protocol and emit acceptance.json + evidence.json.
+
+The normative definitions are in ``docs/acceptance-standard-v2.md``; the gates
+are read from ``configs/acceptance-v2.yaml``. Every step records its status,
+duration, artifacts and error text, so a failed step is visible instead of
+being silently skipped.
+"""
+
+from __future__ import annotations
+
+import argparse
+import csv
+import hashlib
+import json
+import os
+import subprocess
+import sys
+import time
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Any
+
+import yaml
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+
+PY = sys.executable
+STEPS = [
+    "public",
+    "trackb",
+    "slots",
+    "audit",
+    "consistency",
+    "pool",
+    "ragas",
+    "fusion",
+    "accept512",
+    "knowledge",
+]
+
+
+def _now() -> str:
+    return datetime.now(UTC).astimezone().isoformat(timespec="seconds")
+
+
+def _sha256(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        for block in iter(lambda: handle.read(1 << 20), b""):
+            digest.update(block)
+    return digest.hexdigest()
+
+
+def _read_json(path: Path) -> Any:
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def _extract_json(text: str) -> Any:
+    decoder = json.JSONDecoder()
+    best: Any = None
+    best_len = 0
+    for index, char in enumerate(text):
+        if char != "{":
+            continue
+        try:
+            payload, consumed = decoder.raw_decode(text[index:])
+        except json.JSONDecodeError:
+            continue
+        if isinstance(payload, dict) and consumed > best_len:
+            best = payload
+            best_len = consumed
+    if best is None:
+        raise ValueError("no JSON object in command output")
+    return best
+
+
+def _run(cmd: list[str], timeout: int = 7200) -> tuple[int, str, str, float]:
+    started = time.perf_counter()
+    proc = subprocess.run(
+        cmd,
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        timeout=timeout,
+        env=dict(os.environ),
+    )
+    return proc.returncode, proc.stdout, proc.stderr, time.perf_counter() - started
+
+
+def _dotted(metrics: dict[str, Any], path: str) -> Any:
+    node: Any = metrics
+    for part in path.split("."):
+        if not isinstance(node, dict) or part not in node:
+            return None
+        node = node[part]
+    return node
+
+
+def _compare(value: Any, op: str, threshold: float) -> bool:
+    if value is None:
+        return False
+    try:
+        number = float(value)
+    except (TypeError, ValueError):
+        return False
+    if op == ">=":
+        return number >= threshold
+    if op == "<=":
+        return number <= threshold
+    if op == "==":
+        return number == threshold
+    raise ValueError(f"unsupported operator: {op}")
+
+
+def evaluate_gates(config: dict[str, Any], metrics: dict[str, Any]) -> list[dict[str, Any]]:
+    rows: list[dict[str, Any]] = []
+    for gate in config.get("gates") or []:
+        metric = str(gate["metric"])
+        value = _dotted(metrics, metric)
+        rows.append(
+            {
+                "id": gate["id"],
+                "label": gate.get("label", ""),
+                "metric": metric,
+                "value": value,
+                "op": gate["op"],
+                "threshold": float(gate["threshold"]),
+                "level": gate.get("level", "gate"),
+                "passed": _compare(value, str(gate["op"]), float(gate["threshold"])),
+                "reason": ""
+                if value is not None
+                else "metric not available (step not_run or failed)",
+            }
+        )
+    return rows
+
+
+def _knowledge_metrics() -> dict[str, Any]:
+    from scs_fkb.registry import load_registry
+
+    facts = 0
+    for path in sorted((ROOT / "configs" / "facts").glob("*.yaml")):
+        payload = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+        stack: list[Any] = [payload]
+        while stack:
+            node = stack.pop()
+            if isinstance(node, dict):
+                if str(node.get("status") or "") == "approved":
+                    facts += 1
+                stack.extend(node.values())
+            elif isinstance(node, list):
+                stack.extend(node)
+    terms_payload = (
+        yaml.safe_load((ROOT / "configs" / "terms.yaml").read_text(encoding="utf-8")) or {}
+    )
+    terms = [
+        item
+        for item in terms_payload.get("terms") or []
+        if str(item.get("status") or "") == "approved"
+    ]
+    return {"sources": len(load_registry()), "facts": facts, "terms": len(terms)}
+
+
+def _step_public(ctx: dict[str, Any]) -> tuple[str, dict[str, Any], list[Path], str]:
+    code, out, err, _ = _run(
+        [PY, "scripts/eval_index_v2.py", "--data-root", str(ctx["data"]), "--json"]
+    )
+    if code != 0:
+        return "failed", {}, [], err.strip()[-800:]
+    payload = _extract_json(out)
+    return "ok", {"public": payload}, [], ""
+
+
+def _step_trackb(ctx: dict[str, Any]) -> tuple[str, dict[str, Any], list[Path], str]:
+    code, out, err, _ = _run(
+        [
+            PY,
+            "scripts/eval_trackb.py",
+            "--data-root",
+            str(ctx["data"]),
+            "--json",
+            "--profile",
+            "deep_rerank",
+        ]
+    )
+    if code != 0:
+        return "failed", {}, [], err.strip()[-800:]
+    payload = _extract_json(out)
+    profile = (payload.get("profiles") or {}).get("deep_rerank") or {}
+    metrics = {
+        "trackb": {
+            key: profile.get(key)
+            for key in (
+                "rows",
+                "reachable",
+                "recall_at_5",
+                "recall_at_10",
+                "mrr_at_10",
+                "ndcg_at_10",
+                "ndcg_at_10_first_gold",
+                "ndcg_at_10_all_gold",
+                "oracle_ndcg_at_10",
+                "p50_ms",
+                "p95_ms",
+            )
+        },
+        "latency": {
+            "retrieval_p95_ms": profile.get("p95_ms"),
+            "retrieval_p50_ms": profile.get("p50_ms"),
+        },
+    }
+    return "ok", metrics, [], ""
+
+
+def _step_slots(ctx: dict[str, Any]) -> tuple[str, dict[str, Any], list[Path], str]:
+    out_path = ctx["run"] / "slots.jsonl"
+    coverage_path = ctx["run"] / "coverage.json"
+    code, _out, err, _ = _run(
+        [
+            PY,
+            "scripts/build_slot_artifact.py",
+            "--data-root",
+            str(ctx["data"]),
+            "--out",
+            str(out_path),
+            "--coverage-out",
+            str(coverage_path),
+        ]
+    )
+    if code != 0:
+        return "failed", {}, [], err.strip()[-800:]
+    coverage = _read_json(coverage_path)
+    metrics = {
+        "slots": {
+            "total_coverage": coverage.get("total_coverage"),
+            "direct_rate": coverage.get("direct_coverage"),
+            "slots": coverage.get("slots"),
+            "direct": coverage.get("direct"),
+            "partial": coverage.get("partial"),
+            "gap": coverage.get("gap"),
+        }
+    }
+    return "ok", metrics, [out_path, coverage_path], ""
+
+
+def _step_audit(ctx: dict[str, Any]) -> tuple[str, dict[str, Any], list[Path], str]:
+    answers = ctx["run"] / "slots.jsonl"
+    if not answers.is_file():
+        return "not_run", {}, [], "slots.jsonl missing"
+    out_dir = ctx["run"] / "audit"
+    code, _out, err, _ = _run(
+        [
+            PY,
+            "scripts/run_audit.py",
+            "--answers",
+            str(answers),
+            "--out-dir",
+            str(out_dir),
+            "--data-root",
+            str(ctx["data"]),
+        ]
+    )
+    if code != 0:
+        return "failed", {}, [], err.strip()[-800:]
+    ledger = out_dir / "defect-ledger.csv"
+    s1 = s2 = 0
+    if ledger.is_file():
+        with ledger.open(encoding="utf-8-sig") as handle:
+            for row in csv.DictReader(handle):
+                if row.get("severity") == "S1":
+                    s1 += 1
+                elif row.get("severity") == "S2":
+                    s2 += 1
+    return "ok", {"slots": {"s1": s1, "s2": s2}}, [ledger], ""
+
+
+def _step_consistency(ctx: dict[str, Any]) -> tuple[str, dict[str, Any], list[Path], str]:
+    answers = ctx["run"] / "slots.jsonl"
+    if not answers.is_file():
+        return "not_run", {}, [], "slots.jsonl missing"
+    out_path = ctx["run"] / "consistency.json"
+    code, _out, err, _ = _run(
+        [
+            PY,
+            "scripts/check_answer_consistency.py",
+            "--answers",
+            str(answers),
+            "--out",
+            str(out_path),
+        ]
+    )
+    if code not in (0, 1):
+        return "failed", {}, [], err.strip()[-800:]
+    payload = _read_json(out_path)
+    return "ok", {"slots": {"dup_answer": len(payload.get("dup_answer") or [])}}, [out_path], ""
+
+
+def _step_pool(ctx: dict[str, Any]) -> tuple[str, dict[str, Any], list[Path], str]:
+    answers = ctx.get("pool_answers")
+    questions = ctx["data"] / "eval" / "pool-166.jsonl"
+    if not answers:
+        return "not_run", {}, [], "SCS_FKB_POOL_ANSWERS / --pool-answers not provided"
+    answers_path = Path(str(answers)).expanduser()
+    if not answers_path.is_file() or not questions.is_file():
+        return "not_run", {}, [], "pool answers or questions missing"
+    out_path = ctx["run"] / "pool-review.json"
+    code, _out, err, _ = _run(
+        [
+            PY,
+            "scripts/audit_pool.py",
+            "--questions",
+            str(questions),
+            "--answers",
+            str(answers_path),
+            "--data-root",
+            str(ctx["data"]),
+            "--out",
+            str(out_path),
+        ]
+    )
+    if code != 0:
+        return "failed", {}, [], err.strip()[-800:]
+    payload = _read_json(out_path)
+    rows = int(payload.get("rows") or 0)
+    accept = int(payload.get("accept") or 0)
+    return (
+        "ok",
+        {
+            "pool": {
+                "rows": rows,
+                "defect": int(payload.get("defect") or 0),
+                "accept": accept,
+                "partial": int(payload.get("partial") or 0),
+                "gap": int(payload.get("gap") or 0),
+                "accept_rate": round(accept / rows, 4) if rows else None,
+            }
+        },
+        [out_path],
+        "",
+    )
+
+
+def _step_ragas(
+    ctx: dict[str, Any], sample: int, repeat: int
+) -> tuple[str, dict[str, Any], list[Path], str]:
+    out_path = ctx["run"] / "ragas.json"
+    code, _out, err, _ = _run(
+        [
+            PY,
+            "scripts/eval_ragas_slot.py",
+            "--data-root",
+            str(ctx["data"]),
+            "--out",
+            str(out_path),
+            "--sample",
+            str(sample),
+            "--repeat",
+            str(repeat),
+        ]
+    )
+    if code != 0:
+        return "failed", {}, [], err.strip()[-800:]
+    payload = _read_json(out_path)
+    metrics = payload.get("metrics") or {}
+    values: dict[str, Any] = {"ragas": {}}
+    for key in ("faithfulness", "answer_relevancy", "context_precision", "context_recall"):
+        block = metrics.get(key) or {}
+        values["ragas"][key] = block.get("mean")
+        values["ragas"][f"{key}_n"] = block.get("n")
+        values["ragas"][f"{key}_range"] = block.get("range")
+    ranges = [
+        values["ragas"].get(f"{key}_range")
+        for key in ("faithfulness", "answer_relevancy", "context_precision", "context_recall")
+    ]
+    numeric = [float(item) for item in ranges if isinstance(item, (int, float))]
+    values["ragas"]["judge_range_max"] = max(numeric) if numeric else None
+    values["ragas"]["n_reference"] = payload.get("n_reference")
+    if "citation_validity" in payload:
+        values["ragas"]["citation_validity"] = payload.get("citation_validity")
+    return "ok", values, [out_path], ""
+
+
+def _step_fusion(ctx: dict[str, Any], original: int) -> tuple[str, dict[str, Any], list[Path], str]:
+    out_path = ctx["run"] / "fusion.json"
+    code, _out, err, _ = _run(
+        [PY, "scripts/probe_fusion.py", "--data-root", str(ctx["data"]), "--out", str(out_path)]
+    )
+    if code != 0:
+        return "failed", {}, [], err.strip()[-800:]
+    payload = _read_json(out_path)
+    probes = payload.get("probes") or []
+    fused_flags = [bool(item.get("fused")) for item in probes]
+    original_flags = fused_flags[:original]
+    new_flags = fused_flags[original:]
+    metrics = {
+        "fusion": {
+            "n": int(payload.get("n") or len(probes)),
+            "fused": int(payload.get("fused") or sum(fused_flags)),
+            "original_fused": sum(original_flags),
+            "new_fused": sum(new_flags) if new_flags else None,
+        }
+    }
+    return "ok", metrics, [out_path], ""
+
+
+def _step_accept512(ctx: dict[str, Any]) -> tuple[str, dict[str, Any], list[Path], str]:
+    path = ctx.get("accept512_json")
+    if not path:
+        return "not_run", {}, [], "SCS_FKB_ACCEPT512_JSON / --accept512-json not provided"
+    json_path = Path(str(path)).expanduser()
+    if not json_path.is_file():
+        return "not_run", {}, [], f"missing: {json_path}"
+    payload = _read_json(json_path)
+    metrics = {
+        "accept512": {
+            "citation_resolution": payload.get("citation_resolution"),
+            "misanswer_rate": payload.get("misanswer_rate"),
+            "refusal_channel": payload.get("refusal_channel"),
+            "llm_citation_validity": payload.get("llm_citation_validity"),
+        }
+    }
+    return "ok", metrics, [json_path], ""
+
+
+def _step_knowledge(ctx: dict[str, Any]) -> tuple[str, dict[str, Any], list[Path], str]:
+    try:
+        metrics = _knowledge_metrics()
+    except Exception as exc:  # noqa: BLE001 - reported, not swallowed
+        return "failed", {}, [], f"{type(exc).__name__}: {exc}"
+    return "ok", {"knowledge": metrics}, [], ""
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--data-root", default=os.environ.get("SCS_FKB_DATA_ROOT"))
+    parser.add_argument("--run-root", default=os.environ.get("SCS_FKB_RUN_ROOT"))
+    parser.add_argument("--config", default=str(ROOT / "configs" / "acceptance-v2.yaml"))
+    parser.add_argument("--only", default="", help="comma-separated step names")
+    parser.add_argument("--skip", default="", help="comma-separated step names")
+    parser.add_argument("--pool-answers", default=os.environ.get("SCS_FKB_POOL_ANSWERS", ""))
+    parser.add_argument("--accept512-json", default=os.environ.get("SCS_FKB_ACCEPT512_JSON", ""))
+    parser.add_argument(
+        "--baseline",
+        action="store_true",
+        help="record the current state; gate failures do not fail the run",
+    )
+    parser.add_argument("--json", action="store_true", help="print acceptance.json to stdout")
+    return parser
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = build_parser().parse_args(argv)
+    if not args.data_root:
+        print("error: set SCS_FKB_DATA_ROOT or pass --data-root", file=sys.stderr)
+        return 2
+    data_root = Path(args.data_root).expanduser().resolve()
+    run_root = Path(args.run_root or ROOT / "runs").expanduser().resolve()
+    run_dir = run_root / "accept"
+    run_dir.mkdir(parents=True, exist_ok=True)
+    config = yaml.safe_load(Path(args.config).read_text(encoding="utf-8")) or {}
+    ctx: dict[str, Any] = {
+        "data": data_root,
+        "run": run_dir,
+        "pool_answers": args.pool_answers,
+        "accept512_json": args.accept512_json,
+    }
+    protocol = config.get("protocol") or {}
+    ragas_cfg = protocol.get("ragas") or {}
+    fusion_cfg = protocol.get("fusion") or {}
+    only = {item.strip() for item in args.only.split(",") if item.strip()}
+    skip = {item.strip() for item in args.skip.split(",") if item.strip()}
+    selected = [name for name in STEPS if (not only or name in only) and name not in skip]
+
+    steps: dict[str, Any] = {}
+    metrics: dict[str, Any] = {}
+    artifacts: list[Path] = []
+    for name in selected:
+        started = time.perf_counter()
+        try:
+            if name == "public":
+                status, values, files, detail = _step_public(ctx)
+            elif name == "trackb":
+                status, values, files, detail = _step_trackb(ctx)
+            elif name == "slots":
+                status, values, files, detail = _step_slots(ctx)
+            elif name == "audit":
+                status, values, files, detail = _step_audit(ctx)
+            elif name == "consistency":
+                status, values, files, detail = _step_consistency(ctx)
+            elif name == "pool":
+                status, values, files, detail = _step_pool(ctx)
+            elif name == "ragas":
+                status, values, files, detail = _step_ragas(
+                    ctx, int(ragas_cfg.get("sample") or 30), int(ragas_cfg.get("repeat") or 3)
+                )
+            elif name == "fusion":
+                status, values, files, detail = _step_fusion(
+                    ctx, int(fusion_cfg.get("original_probes") or 10)
+                )
+            elif name == "accept512":
+                status, values, files, detail = _step_accept512(ctx)
+            elif name == "knowledge":
+                status, values, files, detail = _step_knowledge(ctx)
+            else:
+                status, values, files, detail = "failed", {}, [], f"unknown step: {name}"
+        except Exception as exc:  # noqa: BLE001 - a broken step must not hide the rest
+            status, values, files, detail = "failed", {}, [], f"{type(exc).__name__}: {exc}"
+        for key, value in values.items():
+            if isinstance(value, dict) and isinstance(metrics.get(key), dict):
+                metrics[key].update(value)
+            else:
+                metrics[key] = value
+        artifacts.extend(files)
+        steps[name] = {
+            "status": status,
+            "seconds": round(time.perf_counter() - started, 2),
+            "artifacts": [str(path) for path in files],
+            "detail": detail,
+        }
+
+    complete = 1 if all(step["status"] == "ok" for step in steps.values()) else 0
+    metrics.setdefault("reproducibility", {})["complete"] = complete
+    gates = evaluate_gates(config, metrics)
+    failed = [gate for gate in gates if gate["level"] == "gate" and not gate["passed"]]
+    evidence = {
+        "commit": _git_commit(),
+        "index_version": _index_version(data_root),
+        "standard": config.get("standard"),
+        "config_sha256": _sha256(Path(args.config)),
+        "generated_at": _now(),
+        "files": [],
+    }
+    for path in artifacts:
+        if path.is_file():
+            evidence["files"].append(
+                {"path": str(path), "sha256": _sha256(path), "bytes": path.stat().st_size}
+            )
+
+    payload = {
+        "schema_version": 2,
+        "standard": config.get("standard"),
+        "mode": "baseline" if args.baseline else "acceptance",
+        "generated_at": _now(),
+        "commit": evidence["commit"],
+        "index_version": evidence["index_version"],
+        "steps": steps,
+        "metrics": metrics,
+        "gates": gates,
+        "summary": {
+            "gates": len([gate for gate in gates if gate["level"] == "gate"]),
+            "passed": len([gate for gate in gates if gate["level"] == "gate" and gate["passed"]]),
+            "failed": [gate["id"] for gate in failed],
+        },
+    }
+    out_name = "acceptance-baseline.json" if args.baseline else "acceptance.json"
+    out_path = run_root / out_name
+    evidence_path = run_root / "evidence.json"
+    out_path.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    evidence["acceptance"] = {"path": str(out_path), "sha256": _sha256(out_path)}
+    evidence_path.write_text(
+        json.dumps(evidence, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
+    if args.json:
+        print(json.dumps(payload, ensure_ascii=False, indent=2))
+    else:
+        print(f"acceptance: {out_path}")
+        print(f"evidence:   {evidence_path}")
+        summary = payload["summary"]
+        print(f"gates: {summary['passed']}/{summary['gates']} passed; failed={summary['failed']}")
+    if args.baseline:
+        return 0
+    return 1 if failed else 0
+
+
+def _git_commit() -> str:
+    try:
+        return subprocess.run(
+            ["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True, check=True
+        ).stdout.strip()
+    except (subprocess.CalledProcessError, FileNotFoundError):
+        return ""
+
+
+def _index_version(data_root: Path) -> str:
+    current = data_root / "v2" / "index" / "current.json"
+    if not current.is_file():
+        return ""
+    try:
+        return str(_read_json(current).get("index_version") or "")
+    except (OSError, json.JSONDecodeError):
+        return ""
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

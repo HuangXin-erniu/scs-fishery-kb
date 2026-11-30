@@ -1,6 +1,6 @@
 # Data and run artifacts must never enter the repository.
-/data/
-/runs/
+data/
+runs/
 
 # Local secrets
 .env
