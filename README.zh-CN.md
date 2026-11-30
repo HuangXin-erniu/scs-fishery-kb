@@ -105,7 +105,7 @@ pip install -r requirements-dev.txt
 make check
 ```
 
-`make check` 运行 lint、格式检查、测试与公开树校验。`requirements.txt` 列出登记册所需的读取工具（PyYAML、openpyxl、xlrd）以及可选的 fastembed ONNX 编码器（用于稠密检索）；CI 安装 `requirements-dev.txt`，不下载模型。
+`make check` 运行 lint、格式检查、测试与公开树校验。核心、检索服务和开发依赖分别见 `requirements.txt`、`requirements-rag.txt` 与 `requirements-dev.txt`。CI 安装开发清单，不下载模型；Linux 固定版本环境与离线边界见[开发环境指南](docs/development-environment.md)。
 
 管线从 `SCS_FKB_DATA_ROOT` 读取来源、把处理结果写回该目录，数据与索引都不进入仓库：
 

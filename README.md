@@ -100,6 +100,8 @@ Data and run artifacts are local-only and never enter the published tree.
 
 ## Quick start
 
+For the pinned Linux development and retrieval environment, see [the environment guide](docs/development-environment.md).
+
 ```sh
 git clone https://github.com/HuangXin-erniu/scs-fishery-kb.git
 cd scs-fishery-kb
@@ -111,7 +113,7 @@ pip install -r requirements-dev.txt
 make check
 ```
 
-`make check` runs lint, format check, tests and the public-tree validation. Dependencies are declared in `pyproject.toml` as a core set plus `rag`, `service` and `dev` extras; the plain requirements files mirror them (`requirements.txt` core, `requirements-rag.txt` retrieval and HTTP service, `requirements-dev.txt` tests and linting). CI installs only `requirements-dev.txt` and runs the public checks without a model download. Installable as `pip install -e ".[rag,service]"`; the model client is the `openai` SDK and reads `LLM_BASE_URL`, `LLM_API_KEY`, `LLM_MODEL`, `LLM_TIMEOUT` and `SCS_FKB_LLM_SESSION`.
+`make check` runs lint, format check, tests and the public-tree validation. Dependencies are declared in `pyproject.toml` as a core set plus `rag`, `service` and `dev` extras; the requirements files overlap but are not identical (`requirements.txt` core, `requirements-rag.txt` retrieval, document processing and HTTP service, `requirements-dev.txt` tests and linting); the Linux lock resolves their union with the project extras. CI installs only `requirements-dev.txt` and runs the public checks without a model download. Installable as `pip install -e ".[rag,service]"`; the model client is the `openai` SDK and reads `LLM_BASE_URL`, `LLM_API_KEY`, `LLM_MODEL`, `LLM_TIMEOUT` and `SCS_FKB_LLM_SESSION`.
 
 The pipeline reads sources from `SCS_FKB_DATA_ROOT` and writes the processed store there; no data and no index enter the repository:
 

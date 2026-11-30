@@ -53,3 +53,6 @@ select = ["E", "F", "I", "W", "UP", "B"]
 testpaths = ["tests"]
 addopts = "-ra"
 pythonpath = ["src"]
+
+[tool.setuptools.package-data]
+"scs_fkb.service_v2" = ["templates/*.html"]
