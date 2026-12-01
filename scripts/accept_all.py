@@ -181,6 +181,7 @@ def _step_trackb(ctx: dict[str, Any]) -> tuple[str, dict[str, Any], list[Path], 
             "--data-root",
             str(ctx["data"]),
             "--json",
+            "--ablation",
             "--profile",
             "deep_rerank",
         ]
@@ -189,23 +190,30 @@ def _step_trackb(ctx: dict[str, Any]) -> tuple[str, dict[str, Any], list[Path], 
         return "failed", {}, [], err.strip()[-800:]
     payload = _extract_json(out)
     profile = (payload.get("profiles") or {}).get("deep_rerank") or {}
+    trackb_metrics: dict[str, Any] = {
+        key: profile.get(key)
+        for key in (
+            "rows",
+            "reachable",
+            "graded_queries",
+            "recall_at_5",
+            "recall_at_10",
+            "mrr_at_10",
+            "ndcg_at_10",
+            "ndcg_at_10_first_gold",
+            "ndcg_at_10_all_gold",
+            "oracle_recall_at_10",
+            "oracle_ndcg_at_10",
+            "ci95",
+            "p50_ms",
+            "p95_ms",
+        )
+    }
+    trackb_metrics["split"] = payload.get("split")
+    trackb_metrics["test_split"] = payload.get("test_split")
+    trackb_metrics["ablation"] = payload.get("ablation")
     metrics = {
-        "trackb": {
-            key: profile.get(key)
-            for key in (
-                "rows",
-                "reachable",
-                "recall_at_5",
-                "recall_at_10",
-                "mrr_at_10",
-                "ndcg_at_10",
-                "ndcg_at_10_first_gold",
-                "ndcg_at_10_all_gold",
-                "oracle_ndcg_at_10",
-                "p50_ms",
-                "p95_ms",
-            )
-        },
+        "trackb": trackb_metrics,
         "latency": {
             "retrieval_p95_ms": profile.get("p95_ms"),
             "retrieval_p50_ms": profile.get("p50_ms"),
@@ -343,23 +351,25 @@ def _step_pool(ctx: dict[str, Any]) -> tuple[str, dict[str, Any], list[Path], st
 
 
 def _step_ragas(
-    ctx: dict[str, Any], sample: int, repeat: int
+    ctx: dict[str, Any], sample: int, repeat: int, dataset_rel: str = "eval/ragas-ref-30.jsonl"
 ) -> tuple[str, dict[str, Any], list[Path], str]:
     out_path = ctx["run"] / "ragas.json"
-    code, _out, err, _ = _run(
-        [
-            PY,
-            "scripts/eval_ragas_slot.py",
-            "--data-root",
-            str(ctx["data"]),
-            "--out",
-            str(out_path),
-            "--sample",
-            str(sample),
-            "--repeat",
-            str(repeat),
-        ]
-    )
+    cmd = [
+        PY,
+        "scripts/eval_ragas_slot.py",
+        "--data-root",
+        str(ctx["data"]),
+        "--out",
+        str(out_path),
+        "--sample",
+        str(sample),
+        "--repeat",
+        str(repeat),
+    ]
+    refs_path = ctx["data"] / dataset_rel
+    if refs_path.is_file():
+        cmd.extend(["--refs", str(refs_path)])
+    code, _out, err, _ = _run(cmd)
     if code != 0:
         return "failed", {}, [], err.strip()[-800:]
     payload = _read_json(out_path)
@@ -379,6 +389,8 @@ def _step_ragas(
     values["ragas"]["n_reference"] = payload.get("n_reference")
     if "citation_validity" in payload:
         values["ragas"]["citation_validity"] = payload.get("citation_validity")
+    if payload.get("status") == "not_run":
+        return "not_run", values, [out_path], str(payload.get("reason") or "ragas not run")
     return "ok", values, [out_path], ""
 
 
@@ -400,6 +412,7 @@ def _step_fusion(ctx: dict[str, Any], original: int) -> tuple[str, dict[str, Any
             "fused": int(payload.get("fused") or sum(fused_flags)),
             "original_fused": sum(original_flags),
             "new_fused": sum(new_flags) if new_flags else None,
+            "dual_citation_validity": payload.get("dual_citation_validity"),
         }
     }
     return "ok", metrics, [out_path], ""
@@ -493,7 +506,10 @@ def main(argv: list[str] | None = None) -> int:
                 status, values, files, detail = _step_pool(ctx)
             elif name == "ragas":
                 status, values, files, detail = _step_ragas(
-                    ctx, int(ragas_cfg.get("sample") or 30), int(ragas_cfg.get("repeat") or 3)
+                    ctx,
+                    int(ragas_cfg.get("sample") or 30),
+                    int(ragas_cfg.get("repeat") or 3),
+                    str(ragas_cfg.get("dataset") or "eval/ragas-ref-30.jsonl"),
                 )
             elif name == "fusion":
                 status, values, files, detail = _step_fusion(
@@ -574,13 +590,19 @@ def main(argv: list[str] | None = None) -> int:
     return 1 if failed else 0
 
 
-def _git_commit() -> str:
-    try:
-        return subprocess.run(
-            ["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True, check=True
-        ).stdout.strip()
-    except (subprocess.CalledProcessError, FileNotFoundError):
-        return ""
+def _git_commit(repo_root: Path = ROOT) -> str:
+    for safe_arg in (f"safe.directory={repo_root}", "safe.directory=*"):
+        try:
+            return subprocess.run(
+                ["git", "-c", safe_arg, "rev-parse", "HEAD"],
+                cwd=repo_root,
+                capture_output=True,
+                text=True,
+                check=True,
+            ).stdout.strip()
+        except (subprocess.CalledProcessError, FileNotFoundError):
+            continue
+    return ""
 
 
 def _index_version(data_root: Path) -> str:

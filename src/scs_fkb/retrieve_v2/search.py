@@ -251,15 +251,35 @@ def _rows(path: Path) -> list[dict[str, Any]]:
 
 
 def _llm_rewrite_fn(root: Path) -> Callable[[str], list[str]] | None:
-    """LLM query rewriting, enabled by SCS_FKB_REWRITE=on and a configured key."""
-    if os.environ.get("SCS_FKB_REWRITE", "").lower() not in {"on", "1", "true"}:
+    """LLM query rewriting, enabled by SCS_FKB_REWRITE=on (live or cache-only)."""
+    if os.environ.get("SCS_FKB_REWRITE", "").strip().lower() not in {"on", "1", "true"}:
         return None
+    cache_only = os.environ.get("SCS_FKB_LLM_CACHE_ONLY", "").strip().lower() in {
+        "on",
+        "1",
+        "true",
+        "yes",
+    }
+    cache_dir = root / "llm-cache"
+    if cache_only:
+        from ..rag import LLMCache
+        from .rewrite import DEFAULT_CACHE_MODEL
+
+        cache = LLMCache(cache_dir) if cache_dir.is_dir() else None
+        cache_model = os.environ.get("LLM_MODEL", "").strip() or DEFAULT_CACHE_MODEL
+
+        def rewrite_cache_only(question: str) -> list[str]:
+            from .rewrite import rewrite
+
+            return rewrite(question, None, cache, cache_model=cache_model)
+
+        return rewrite_cache_only
     try:
         from ..llm import LLMClient, LLMConfig
         from ..rag import LLMCache
 
         client = LLMClient(LLMConfig.from_env())
-        cache = LLMCache(root / "llm-cache")
+        cache = LLMCache(cache_dir)
     except Exception:  # noqa: BLE001 - optional feature
         return None
 

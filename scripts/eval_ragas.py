@@ -55,8 +55,8 @@ def _key(
 
 
 def _judge(
-    client: LLMClient,
-    cache: LLMCache,
+    client: LLMClient | None,
+    cache: LLMCache | None,
     kind: str,
     system: str,
     question: str,
@@ -64,11 +64,17 @@ def _judge(
     contexts: str,
     *,
     variant: str = "",
+    model_name: str = "",
 ) -> float | None:
-    key = _key(kind, question, answer, contexts, client.config.model, variant)
-    cached = cache.get(key)
+    model = client.config.model if client is not None else model_name.strip()
+    if not model:
+        return None
+    key = _key(kind, question, answer, contexts, model, variant)
+    cached = cache.get(key) if cache is not None else None
     if cached is not None:
         value = cached
+    elif client is None:
+        return None
     else:
         system_text = f"{system}\n独立判分 {variant}。" if variant else system
         messages = [
@@ -85,7 +91,8 @@ def _judge(
             value = parse_json_object(client.chat(messages, max_tokens=500))
         except LLMError:
             return None
-        cache.put(key, value)
+        if cache is not None:
+            cache.put(key, value)
     try:
         score = float(value.get("score"))
     except (TypeError, ValueError):
