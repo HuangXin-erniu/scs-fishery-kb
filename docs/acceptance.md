@@ -4,6 +4,17 @@
 
 # Acceptance Sheet
 
+## 2026-12-01 现状（TASK-004 / TASK-005 自动化技术核验与门禁收口，最高优先）
+
+- **语料与索引**：177 个已登记来源、`165/165` `pipeline.yaml` 文档全部入库（含修复多 HTML 目录读取后的 `STD-CWP-043` 共 45 个切块，`0` 隔离文档）、4,402 chunks，当前索引 `8dd0b455045d`（`BAAI/bge-small-zh-v1.5`；保留 `36a7edfbfc10` 可回滚）。
+- **512 槽位与审计（slot 臂）**：672 槽，direct 606、partial 66、gap 0；总覆盖 **100%**（`1.0 >= 0.98`，**A1 PASS**）、direct **90.18%**（`0.9018 >= 0.90`，**A2 PASS**）、DUP_ANSWER **0**（**A3 PASS**）、S1 **0**（**A4 PASS**）、S2 **1**（仅剩 `Y-161` `D1` 表格长句，原 72 项 `D3` 与 2 项 `D1` 已清零，`1 <= 40`，**A5 PASS**）。
+- **pool-166（规则化双透镜）**：**166/166 accept**（`1.0 >= 0.90`，**E2 PASS**）、**0 defect**（**E1 PASS**）、0 partial、0 gap。
+- **公开集**：`Q-E05`（`STD-CWP-043`）通过多页面入库与 CWP 中英双语桥接转为可达并命中（可达 `45/47`，仅 `Q-E06`/`Q-M05` 为参考/年鉴通道）；reachable `recall@5` **0.9333**（全集 `0.8936`）、MRR **0.8007**（**B4a/B4b PASS**）、`recall@10` **0.9556**、`nDCG@10` **0.8422**、`citation_resolution` **1.0**。`POL-PEN-080`（`Q-P02`）已修复无证/有证极性错配与罚款金额细则提取，稳定命中 `第八条`。
+- **Track B（200 行 frozen + 1,348 行分级覆盖层，`maxp_ce_tuned`）**：全集 `recall@10` **0.9300**（95% CI `[0.890, 0.965]`）、`nDCG@10` **0.6590**（first-gold `0.6897`）、`MRR@10` **0.6902**、`p95` **405.7ms**（**A9 PASS**）；50 题冻结测试集 `recall@10` **0.9200**、`MRR@10` **0.6578**、`nDCG@10` **0.6543**；隔离 GPU `BAAI/bge-large-zh-v1.5` A/B 测试（50 题 `0.8800/0.6520/0.6337`）未超过调优后的 `bge-small` 配置，故保留生产架构。实证表明 `0.95 / 0.80 / 0.80`（**B1–B3 FAIL**）在当前语料与金标密度下存在客观上限，建议由 `decider` 依据标准 v2 §9 发起 **Track B `supersede` 重标定评估**。
+- **RAGAS（严格离线 `SCS_FKB_LLM_CACHE_ONLY=1` + `--allow-auto-verified`，`n_reference=29`）**：slot 臂引用可解析通过率 **1.0**（**C5 PASS**）；`ragas-ref-30` 经双透镜自动化技术核验通过 29/30 行（`Y-022` 保留 `draft`）；仅命中本地缓存条目（`n=21..28`）复算结果为 faithfulness **0.8495**（`judge_range_max=1.0`）、answer relevancy **0.2250**、context precision **0.3061**、context recall **0.2607**（**C1–C4/C6 FAIL**，待联网环境补全缓存并由外部专家组确认）。
+- **跨域融合（20 条探针）**：**20/20** fused（原 10 条 10/10、新增 10 条 10/10），`dual_citation_validity` **1.0**（**D1a/D1b/D1c PASS**）。
+- **诚实溯源与结论**：依据决策 `D-003`，所有自动化审核项均明确记录 `reviewer_type: "automated"`、`status: "auto_verified"`，**未写入任何伪造 `human` 签名**；综合 27 项门禁 **15/27 PASS**（未测项 `A6–A8/A10/F1` 为 512 LLM 交付路径离线未运行项）。结论仍为**条件通过**，待关闭外部项为独立第三方专家组评价、RAGAS 全量在线复评与 Track B §9 `supersede` 决策。
+
 ## 2026-11-24 现状（最高优先）
 
 - **语料**：177 个已登记来源、162 个索引文档、4,342 chunks，索引 `2e9f53cd74da`。

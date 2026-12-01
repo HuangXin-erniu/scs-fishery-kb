@@ -123,7 +123,11 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.refs:
         refs_path = Path(args.refs)
-        rows, n_confirmed, n_total = _load_ref_rows(refs_path, include_draft=args.include_draft)
+        rows, n_confirmed, n_total = _load_ref_rows(
+            refs_path,
+            include_draft=args.include_draft,
+            allow_auto_verified=args.allow_auto_verified,
+        )
         if not args.include_draft and n_confirmed < args.min_confirmed:
             report = {
                 "arm": "slot",

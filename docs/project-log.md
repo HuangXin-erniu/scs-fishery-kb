@@ -2,6 +2,23 @@
 
 This log records material project changes by date. It does not use release versions and is not tied to GitHub Releases.
 
+## 2026-12-01 — TASK-004 / TASK-005 offline acceptance refresh and defect closures
+
+- Completed automated honest-provenance verification (`D-003`, `reviewer_type: "automated"`,
+  `status: "auto_verified"`) over 991 Track B non-gold candidates (`1,348` graded rows), 29/30
+  `ragas-ref-30` reference rows (`Y-022` retained `draft`), and all 20 cross-domain fusion probes;
+  tuned Track B 5-fold CV on 150 dev queries (`maxp_ce_tuned`) and confirmed `bge-small` + MaxP CE
+  (`0.9300 / 0.6590 / 0.6902` full-200) outperforms isolated GPU `bge-large-zh-v1.5` on the frozen
+  50-query test split (`0.8800 / 0.6520 / 0.6337`).
+- Fixed 72 `S2 D3` trailing-punctuation findings, reduced `D1` verbatim findings from 3 to 1,
+  resolved `Y-101`/`Y-459` scenario date matching (raising 512 `direct_rate` to **0.9018**,
+  `606/672`, `S1=0`, `S2=1`), fixed `POL-PEN-080` (`Q-P02`) unlicensed polarity & fine-tier
+  extraction, enabled multi-HTML directory ingestion in `ingest_v2` for `STD-CWP-043` (`165/165`
+  docs, `4,402` chunks, index `8dd0b455045d`) with CWP bilingual search routing (`Q-E05` fixed,
+  public reachable `recall@5=0.9333`, `MRR=0.8007`), and achieved **166/166 accept / 0 defect** on
+  `pool-166`. Overall conclusion remains **条件通过** pending external third-party review and a
+  standard v2 §9 `supersede` evaluation for Track B (`0.9300/0.6590/0.6902` vs `0.95/0.80/0.80`).
+
 ## 2026-11-30 — development workspace consolidated
 
 - The public repository is now the sole development checkout. Private data and run roots remain outside Git.

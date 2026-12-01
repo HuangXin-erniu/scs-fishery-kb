@@ -9,7 +9,7 @@ from typing import Any
 from ..bm25 import BM25Index
 from ..config import DEFAULT_LEXICON
 from ..fusion import reciprocal_rank_fusion
-from ..lexicon import expand_query, load_lexicon
+from ..lexicon import expand_cwp_bilingual, expand_query, load_lexicon
 from ..models import Chunk, SearchHit
 from ..retrieve import lexical_gate
 from ..text import tokenize
@@ -144,11 +144,21 @@ class HybridRetriever:
         ceiling = (filters or RetrievalFilters()).sensitivity_ceiling
         candidate_depth = max(self.depth, int(depth or 0))
         expanded = expand_query(question, self.lexicon) if self.lexicon else question
-        lexical = self.bm25.search(expanded, top_k=candidate_depth, sensitivity_ceiling=ceiling)
-        dense = self._dense_hits(expanded, ceiling, depth=candidate_depth)
+        cwp_expanded = expand_cwp_bilingual(expanded)
+        lexical = self.bm25.search(cwp_expanded, top_k=candidate_depth, sensitivity_ceiling=ceiling)
+        dense = self._dense_hits(cwp_expanded, ceiling, depth=candidate_depth)
+        lists = [lexical, dense]
+        weights = [self.bm25_weight, self.dense_weight]
+        if cwp_expanded != expanded:
+            en_query = " ".join(tok for tok in cwp_expanded.split() if tok.isascii())
+            if en_query:
+                lists.append(
+                    self.bm25.search(en_query, top_k=candidate_depth, sensitivity_ceiling=ceiling)
+                )
+                weights.append(self.bm25_weight)
         fused = reciprocal_rank_fusion(
-            [lexical, dense],
-            [self.bm25_weight, self.dense_weight],
+            lists,
+            weights,
             k=self.fusion_k,
             top_k=candidate_depth,
         )

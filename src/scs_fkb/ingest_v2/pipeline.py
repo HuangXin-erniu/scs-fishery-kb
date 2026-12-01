@@ -10,6 +10,8 @@ from typing import Any
 import yaml
 
 from ..models import Document
+from ..parsers import Page as ParsedPage
+from ..parsers import ParsedDocument
 from ..registry import load_registry
 from ..store import StoreError, read_json, read_jsonl, write_json, write_jsonl
 from .chunking import Hierarchy, hierarchical_chunks
@@ -155,18 +157,16 @@ def _document(source: dict[str, Any], snapshot: dict[str, Any], page_count: int)
     )
 
 
-def _snapshot_file(root: Path, snapshot: dict[str, Any]) -> Path:
+def _snapshot_files(root: Path, snapshot: dict[str, Any]) -> list[Path]:
     path = root / str(snapshot["snapshot_path"])
     if path.is_dir():
         files = sorted(item for item in path.rglob("*") if item.is_file())
-        if len(files) != 1:
-            raise LoaderError(
-                f"loader.directory: expected one file in {path.name}, found {len(files)}"
-            )
-        return files[0]
+        if not files:
+            raise LoaderError(f"loader.directory: expected files in {path.name}, found 0")
+        return files
     if not path.is_file():
         raise LoaderError(f"loader.missing: {snapshot['snapshot_path']}")
-    return path
+    return [path]
 
 
 def _chunk_digest(children: list[Any]) -> str:
@@ -203,20 +203,37 @@ def _source_rows(
     snapshot: dict[str, Any],
     pipeline: dict[str, Any],
 ) -> tuple[Document, Hierarchy, str, str]:
-    path = _snapshot_file(root, snapshot)
+    files = _snapshot_files(root, snapshot)
     retrieval = source.get("retrieval") or {}
     kind = "corpus" if retrieval.get("channel") == "main" else str(retrieval.get("channel"))
+    fmt = str(source.get("format") or "")
     meta = _source_meta(source, snapshot)
-    loaded = load_document(path, str(source.get("format") or ""), source_kind=kind)
-    document = _document(source, snapshot, len(loaded.parsed.pages))
+    if len(files) == 1:
+        loaded = load_document(files[0], fmt, source_kind=kind)
+        pages = loaded.parsed.pages
+        parser_name = loaded.parser
+    else:
+        combined_pages: list[ParsedPage] = []
+        parsers_used: list[str] = []
+        page_num = 1
+        for file_path in files:
+            loaded = load_document(file_path, fmt, source_kind=kind)
+            if loaded.parser not in parsers_used:
+                parsers_used.append(loaded.parser)
+            for pg in loaded.parsed.pages:
+                combined_pages.append(ParsedPage(number=page_num, lines=pg.lines))
+                page_num += 1
+        pages = ParsedDocument(pages=combined_pages, parser="+".join(parsers_used)).pages
+        parser_name = "+".join(parsers_used)
+    document = _document(source, snapshot, len(pages))
     hierarchy = hierarchical_chunks(
         document,
-        loaded.parsed.pages,
+        pages,
         int(pipeline["chunking"]["max_fallback_chars"]),
         kind=meta["kind"],
         review_due=meta["review_due"],
     )
-    return document, hierarchy, loaded.parser, _chunk_digest(hierarchy.children)
+    return document, hierarchy, parser_name, _chunk_digest(hierarchy.children)
 
 
 def build_v2(

@@ -58,3 +58,28 @@ def expand_query(text: str, groups: list[dict[str, object]] | None) -> str:
     if not additions:
         return text
     return f"{text} {' '.join(additions)}"
+
+
+_CWP_BRIDGE: tuple[tuple[str, tuple[str, ...]], ...] = (
+    ("CWP", ("catch", "landings", "nominal catch", "fishing effort")),
+    ("上岸量", ("landings", "nominal catch")),
+    ("捕捞努力量", ("fishing effort",)),
+)
+
+
+def expand_cwp_bilingual(text: str) -> str:
+    """Append bilingual CWP statistical terms only when CWP appears."""
+    lower = text.lower()
+    if "cwp" not in lower:
+        return text
+    additions: list[str] = []
+    for term, variants in _CWP_BRIDGE:
+        matched = (term.lower() in lower) if term.isascii() else (term in text)
+        if not matched:
+            continue
+        for variant in variants:
+            if variant.lower() not in lower and variant not in additions:
+                additions.append(variant)
+    if not additions:
+        return text
+    return f"{text} {' '.join(additions)}"
