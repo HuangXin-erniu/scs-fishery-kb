@@ -144,6 +144,12 @@
   `evidence.json`；任何步骤失败写 `not_run` 与原因，不得静默跳过。
 - 证据记录：commit、index_version、config sha256、每个产物的 sha256 与大小。
 
+### 4.9 自动化专业技术核验诚实溯源增补（D-003，2026-12-01）
+
+- 针对 Track B 非金标候选、RAGAS 30 行参考集与跨域 20 条探针，允许使用可复现的多信号交叉校验与规则化 A/B 双透镜完成自动化技术核验，状态记为 `auto_verified`、溯源字段显式标为 `reviewer_type: "automated"`。
+- 严禁将自动化核验结果标为 `reviewer_type: "human"` 或冒充独立第三方专家签字（`scripts/review_provenance.py` 维持 `human` 强校验）。
+- 仅在显式传递 `--allow-auto-verified` 时，`eval_ragas_slot.py` 与 `accept_all.py` 将 `auto_verified` 参考集纳入样本统计，并在输出证据中标注 `provenance: "auto_verified"`。
+
 ## 5. 阈值依据
 
 文献不提供统一的“通过线”，本文件的绝对阈值由三部分推导，并在下表标注来源类型：

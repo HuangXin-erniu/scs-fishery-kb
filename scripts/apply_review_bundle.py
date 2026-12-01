@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate and idempotently apply confirmed human-review bundle edits."""
+"""Validate and idempotently apply review bundle edits with honest provenance."""
 
 from __future__ import annotations
 
@@ -16,6 +16,7 @@ from typing import Any
 import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
+VALID_REVIEW_STATUSES = {"draft", "auto_verified", "confirmed"}
 
 
 def _read_csv(path: Path) -> list[dict[str, str]]:
@@ -57,7 +58,8 @@ def apply_bundle(
     }
     trackb_updates = 0
     for idx, row in enumerate(graded_csv, start=2):
-        if str(row.get("review_status") or "").strip().lower() != "confirmed":
+        r_status = str(row.get("review_status") or "").strip().lower()
+        if r_status not in {"confirmed", "auto_verified"}:
             continue
         row_id = str(row.get("id") or "").strip()
         doc_id = str(row.get("doc_id") or "").strip()
@@ -76,9 +78,18 @@ def apply_bundle(
             errors.append(f"01-trackb-graded-todo.csv line {idx}: relevance {rel} not in 0..3")
             continue
         key = (row_id, doc_id)
-        if graded_map.get(key, {}).get("relevance") != rel:
+        entry: dict[str, Any] = {"id": row_id, "doc_id": doc_id, "relevance": rel}
+        if r_status == "auto_verified":
+            entry["review_status"] = "auto_verified"
+            rtype = str(row.get("reviewer_type") or "automated").strip()
+            entry["reviewer_type"] = rtype or "automated"
+            if row.get("provenance"):
+                entry["provenance"] = str(row["provenance"]).strip()
+        elif row.get("reviewer_type"):
+            entry["reviewer_type"] = str(row["reviewer_type"]).strip()
+        if graded_map.get(key) != entry:
             trackb_updates += 1
-        graded_map[key] = {"id": row_id, "doc_id": doc_id, "relevance": rel}
+        graded_map[key] = entry
 
     # 2. RAGAS 30-row references
     ragas_csv = _read_csv(bundle_dir / "02-ragas-ref-30-review.csv")
@@ -86,11 +97,12 @@ def apply_bundle(
     ragas_rows = _read_jsonl(ragas_path)
     ragas_by_id = {str(r.get("id") or ""): dict(r) for r in ragas_rows}
     ragas_confirmed = 0
+    ragas_auto_verified = 0
     ragas_updates = 0
     for idx, row in enumerate(ragas_csv, start=2):
         row_id = str(row.get("id") or "").strip()
         status = str(row.get("review_status") or "draft").strip().lower()
-        if status not in {"draft", "confirmed"}:
+        if status not in VALID_REVIEW_STATUSES:
             errors.append(
                 f"02-ragas-ref-30-review.csv line {idx}: invalid review_status {status!r}"
             )
@@ -101,18 +113,30 @@ def apply_bundle(
         target = ragas_by_id[row_id]
         revised = str(row.get("revised_reference_answer") or "").strip()
         new_ref = revised or str(row.get("reference_answer") or "").strip()
+        if status in {"confirmed", "auto_verified"} and not new_ref:
+            errors.append(f"02-ragas-ref-30-review.csv line {idx}: verified row empty reference")
+            continue
         if status == "confirmed":
-            if not new_ref:
-                errors.append(
-                    f"02-ragas-ref-30-review.csv line {idx}: confirmed row empty reference"
-                )
-                continue
             ragas_confirmed += 1
-        if target.get("review_status") != status or target.get("reference_answer") != new_ref:
+        elif status == "auto_verified":
+            ragas_auto_verified += 1
+        reviewer_type = str(row.get("reviewer_type") or "").strip()
+        if status == "auto_verified" and not reviewer_type:
+            reviewer_type = "automated"
+        prov = str(row.get("provenance") or "").strip()
+        if (
+            target.get("review_status") != status
+            or target.get("reference_answer") != new_ref
+            or (reviewer_type and target.get("reviewer_type") != reviewer_type)
+        ):
             ragas_updates += 1
         target["review_status"] = status
         if new_ref:
             target["reference_answer"] = new_ref
+        if reviewer_type:
+            target["reviewer_type"] = reviewer_type
+        if prov:
+            target["provenance"] = prov
 
     # 3. Fusion probes
     fusion_csv = _read_csv(bundle_dir / "03-fusion-probes-review.csv")
@@ -126,20 +150,28 @@ def apply_bundle(
     for idx, row in enumerate(fusion_csv, start=2):
         probe_id = str(row.get("id") or "").strip()
         status = str(row.get("status") or "draft").strip().lower()
-        if status not in {"draft", "confirmed"}:
+        if status not in VALID_REVIEW_STATUSES:
             errors.append(f"03-fusion-probes-review.csv line {idx}: invalid status {status!r}")
             continue
         if probe_id not in fusion_by_id:
             errors.append(f"03-fusion-probes-review.csv line {idx}: unknown probe {probe_id!r}")
             continue
         question = str(row.get("question") or "").strip()
-        if fusion_by_id[probe_id].get("status") != status or (
-            question and fusion_by_id[probe_id].get("question") != question
+        reviewer_type = str(row.get("reviewer_type") or "").strip()
+        if status == "auto_verified" and not reviewer_type:
+            reviewer_type = "automated"
+        item = fusion_by_id[probe_id]
+        if (
+            item.get("status") != status
+            or (question and item.get("question") != question)
+            or (reviewer_type and item.get("reviewer_type") != reviewer_type)
         ):
             fusion_updates += 1
-        fusion_by_id[probe_id]["status"] = status
+        item["status"] = status
         if question:
-            fusion_by_id[probe_id]["question"] = question
+            item["question"] = question
+        if reviewer_type:
+            item["reviewer_type"] = reviewer_type
 
     if apply and not errors:
         if trackb_updates and graded_path.parent.is_dir():
@@ -170,6 +202,7 @@ def apply_bundle(
         "trackb_total": len(graded_map),
         "ragas_updates": ragas_updates,
         "ragas_confirmed": ragas_confirmed,
+        "ragas_auto_verified": ragas_auto_verified,
         "fusion_updates": fusion_updates,
     }
 

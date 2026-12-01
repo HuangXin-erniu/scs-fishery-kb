@@ -369,6 +369,8 @@ def _step_ragas(
     refs_path = ctx["data"] / dataset_rel
     if refs_path.is_file():
         cmd.extend(["--refs", str(refs_path)])
+    if ctx.get("allow_auto_verified"):
+        cmd.append("--allow-auto-verified")
     code, _out, err, _ = _run(cmd)
     if code != 0:
         return "failed", {}, [], err.strip()[-800:]
@@ -459,6 +461,11 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="record the current state; gate failures do not fail the run",
     )
+    parser.add_argument(
+        "--allow-auto-verified",
+        action="store_true",
+        help="accept auto_verified refs",
+    )
     parser.add_argument("--json", action="store_true", help="print acceptance.json to stdout")
     return parser
 
@@ -478,6 +485,7 @@ def main(argv: list[str] | None = None) -> int:
         "run": run_dir,
         "pool_answers": args.pool_answers,
         "accept512_json": args.accept512_json,
+        "allow_auto_verified": bool(args.allow_auto_verified),
     }
     protocol = config.get("protocol") or {}
     ragas_cfg = protocol.get("ragas") or {}

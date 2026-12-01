@@ -66,6 +66,7 @@ def _load_ref_rows(
     refs_path: Path,
     *,
     include_draft: bool = False,
+    allow_auto_verified: bool = False,
 ) -> tuple[list[dict[str, Any]], int, int]:
     all_rows = [
         json.loads(line)
@@ -75,10 +76,9 @@ def _load_ref_rows(
     with_ref = [row for row in all_rows if str(row.get("reference_answer") or "").strip()]
     if include_draft:
         return with_ref, len(with_ref), len(all_rows)
+    allowed = {"confirmed", "auto_verified"} if allow_auto_verified else {"confirmed"}
     confirmed = [
-        row
-        for row in with_ref
-        if str(row.get("review_status") or "").strip().lower() == "confirmed"
+        row for row in with_ref if str(row.get("review_status") or "").strip().lower() in allowed
     ]
     return confirmed, len(confirmed), len(all_rows)
 
@@ -115,6 +115,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--refs", default="", help="JSONL with id/question/reference_answer rows")
     parser.add_argument("--min-confirmed", type=int, default=20)
     parser.add_argument("--include-draft", action="store_true")
+    parser.add_argument("--allow-auto-verified", action="store_true")
     args = parser.parse_args(argv)
     root = Path(args.data_root)
     out_path = Path(args.out)
@@ -152,6 +153,7 @@ def main(argv: list[str] | None = None) -> int:
             "status": "not_run",
             "reason": f"judge client unavailable: {client_err}",
             "refs": args.refs or "configs/eval-public.yaml",
+            "provenance": "auto_verified" if args.allow_auto_verified else "human_or_instrument",
             "n_reference": 0,
             "citation_validity": None,
             "metrics": {},
@@ -254,6 +256,7 @@ def main(argv: list[str] | None = None) -> int:
         "metrics": {key: _stats(values) for key, values in scores.items()},
         "per_row": per_row,
         "refs": args.refs or "configs/eval-public.yaml",
+        "provenance": "auto_verified" if args.allow_auto_verified else "human_or_instrument",
     }
     report.update({f"ragas_{key}": value["mean"] for key, value in report["metrics"].items()})
     out_path.write_text(json.dumps(report, ensure_ascii=False, indent=1), encoding="utf-8")

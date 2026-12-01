@@ -37,3 +37,15 @@ profiles:
     bm25_weight: 1.0
     dense_weight: 1.0
     note: LLM rewrite + multi-query RRF, weights 1:1, document score sum; enable with SCS_FKB_REWRITE=on.
+
+  maxp_ce_tuned:
+    depth: 50
+    bm25_weight: 1.0
+    dense_weight: 1.0
+    doc_rerank: true
+    normalize_fused: true
+    ce_weight: 0.45
+    ce_top_docs: 15
+    ce_chunks_per_doc: 1
+    doc_weights: [0.7, 0.1, 0.1, 0.1]
+    note: 5-fold CV tuned document-level MaxP CE + normalized RRF + title/section/number features.

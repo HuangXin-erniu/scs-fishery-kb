@@ -27,7 +27,7 @@ if str(ROOT / "src") not in sys.path:
     sys.path.insert(0, str(ROOT / "src"))
 
 from scs_fkb.retrieve_v2 import build_retriever  # noqa: E402
-from scs_fkb.retrieve_v2.doc_rank import DEFAULT_WEIGHTS, rank_documents  # noqa: E402
+from scs_fkb.retrieve_v2.doc_rank import DEFAULT_WEIGHTS, rank_documents, score_doc_maxp_ce  # noqa: E402
 from scs_fkb.retrieve_v2.rerank import DEFAULT_RERANKER, Reranker  # noqa: E402
 
 
@@ -172,9 +172,21 @@ def _rank_from_hits(
     doc_rerank: bool = False,
     documents: dict[str, dict[str, Any]] | None = None,
     doc_weights: tuple[float, ...] = DEFAULT_WEIGHTS,
+    ce_scores: dict[str, float] | None = None,
+    ce_weight: float = 0.0,
+    normalize_fused: bool = False,
 ) -> list[str]:
     if doc_rerank:
-        ranked = rank_documents(question, hits, documents, weights=doc_weights, top_k=10)
+        ranked = rank_documents(
+            question,
+            hits,
+            documents,
+            weights=doc_weights,
+            top_k=10,
+            ce_scores=ce_scores,
+            ce_weight=ce_weight,
+            normalize_fused=normalize_fused,
+        )
         return [doc_id for doc_id, _score in ranked]
     scores: dict[str, float] = {}
     for hit in hits:
@@ -302,16 +314,36 @@ def _measure(
     )
     doc_rerank = bool(profile.get("doc_rerank")) or mode == "ltr"
     doc_weights = tuple(profile.get("doc_weights") or DEFAULT_WEIGHTS)
-    rankings = {
-        str(row.get("id") or ""): _rank_from_hits(
-            str(row["question"]),
-            hits_by_id[str(row.get("id") or "")],
+    ce_weight = float(profile.get("ce_weight") or 0.0)
+    normalize_fused = bool(profile.get("normalize_fused"))
+    ce_top_docs = int(profile.get("ce_top_docs") or 15)
+    ce_chunks = int(profile.get("ce_chunks_per_doc") or 1)
+    rankings: dict[str, list[str]] = {}
+    for row in reachable:
+        row_id = str(row.get("id") or "")
+        question = str(row["question"])
+        row_hits = hits_by_id[row_id]
+        ce_scores = (
+            score_doc_maxp_ce(
+                question,
+                row_hits,
+                getattr(retriever, "reranker", None),
+                top_docs=ce_top_docs,
+                chunks_per_doc=ce_chunks,
+            )
+            if (doc_rerank and ce_weight > 0.0)
+            else None
+        )
+        rankings[row_id] = _rank_from_hits(
+            question,
+            row_hits,
             doc_rerank=doc_rerank,
             documents=documents,
             doc_weights=doc_weights,
+            ce_scores=ce_scores,
+            ce_weight=ce_weight,
+            normalize_fused=normalize_fused,
         )
-        for row in reachable
-    }
     full = _aggregate_scores(
         reachable,
         len(frozen_rows),
