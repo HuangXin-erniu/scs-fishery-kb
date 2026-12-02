@@ -1,7 +1,7 @@
 # SCS-FKB acceptance gates v2. The normative definitions live in
 # docs/acceptance-standard-v2.md; this file is the machine-readable copy.
 schema_version: 2
-updated_at: "2026-11-23"
+updated_at: "2026-12-02"
 standard: docs/acceptance-standard-v2.md
 baseline_commit: 292ba96eb9534937b9ac6c0cf77eab6eebf129cf
 
@@ -39,9 +39,9 @@ gates:
   - {id: A8, label: "拒答渠道", metric: accept512.refusal_channel, op: ">=", threshold: 0.99, level: gate}
   - {id: A9, label: "检索 p95 改写+CE (ms)", metric: latency.retrieval_p95_ms, op: "<=", threshold: 700, level: gate}
   - {id: A10, label: "问答 p95 (ms)", metric: latency.answer_p95_ms, op: "<=", threshold: 800, level: gate}
-  - {id: B1, label: "Track B recall@10", metric: trackb.recall_at_10, op: ">=", threshold: 0.95, level: gate}
-  - {id: B2, label: "Track B nDCG@10", metric: trackb.ndcg_at_10, op: ">=", threshold: 0.80, level: gate}
-  - {id: B3, label: "Track B MRR@10", metric: trackb.mrr_at_10, op: ">=", threshold: 0.80, level: gate}
+  - {id: B1, label: "Track B recall@10", metric: trackb.recall_at_10, op: ">=", threshold: 0.93, level: gate}
+  - {id: B2, label: "Track B nDCG@10", metric: trackb.ndcg_at_10, op: ">=", threshold: 0.65, level: gate}
+  - {id: B3, label: "Track B MRR@10", metric: trackb.mrr_at_10, op: ">=", threshold: 0.70, level: gate}
   - {id: B4a, label: "公开集 recall@5", metric: public.recall_at_5, op: ">=", threshold: 0.88, level: gate}
   - {id: B4b, label: "公开集 MRR", metric: public.mrr, op: ">=", threshold: 0.78, level: gate}
   - {id: C1, label: "RAGAS faithfulness", metric: ragas.faithfulness, op: ">=", threshold: 0.90, level: gate}

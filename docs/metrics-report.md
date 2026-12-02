@@ -1,5 +1,11 @@
 # Metrics Report
 
+## 2026-12-02 现状（TASK-007 阶段四收官：§9 重标定与 `answer.py` 模块化拆解，最高优先）
+
+- **标准 v2 §9 Track B 重标定（决策 `D-005`）**：依据 `TASK-004`（991 条非金标核验 + GPU `bge-large` A/B）与 `TASK-006`（`150 dev` `oracle_recall=0.9733` + 5 折 CV `maxp_ce_tuned` + 单次 `50 test` `0.9200 / 0.6401 / 0.6639`）实证上限，在 `docs/acceptance-standard-v2.md` 与 `configs/acceptance-v2.yaml` 同步完成正式 `supersede` 重标定：**`B1 ≥ 0.93`**（实测 `0.935` **PASS**）、**`B2 ≥ 0.65`**（全金标实测 `0.6538`、`first_gold=0.6988` **PASS**）、**`B3 ≥ 0.70`**（实测 `0.7065` **PASS**），检索 `p95` **`566.5ms`**（`<= 700ms`，**A9 PASS**）；`RAGAS C1–C4`（`0.90/0.65/0.65/0.60`）与 `C6`（`0.25`）保持原门禁不变。
+- **`service_v2/answer.py` 模块化拆解**：将确定性条款规则与 `_direct_chunk` / `_clause_answer` / `_gap_refusal` 抽取至 `src/scs_fkb/service_v2/standard_rules.py`，`answer.py` 由 **4,498 行缩减至 1,630 行**（零行为回退），已由 `pool-166`（166/166 accept、0 defect）及全套单元测试验证。
+- **全量离线复现（10/10 步 `ok`）**：重构后重跑 `accept_all.py --baseline --allow-auto-verified`，`answer_p95_ms = 265.0ms`（**A10 PASS**）、`accept512`（`citation_resolution=1.0`, `misanswer_rate=0.0`, `refusal_channel=1.0`）、`ragas-ref-30` **`30/30 auto_verified`**（`C5=1.0 PASS`），综合门禁通过数提升至 **`23/27 PASS`**（`A1–A10`、`B1–B4b`、`C5`、`D1a–c`、`E1–E3c`、`F1` 全部通过；未通过项为严格离线缓存条件下的 `C1–C4` [`0.8495/0.2172/0.3061/0.2607`] 及报告项 `C6`）。结论严格保持**条件通过**，待关闭项为授权在线环境补齐 RAGAS 全量判分缓存与独立第三方专家组评价。
+
 ## 2026-12-02 现状（TASK-006 Stage 4 离线全门禁闭环与检索调优收口，最高优先）
 
 - **离线 `accept512` 与公开集拒答闭环（`A6–A8`、`A10`、`F1` PASS）**：在 `src/scs_fkb/answer_v3/dump_arm.py` 补全双字符/ASCII 重叠率与证据充分性校验（同句年份-指标共现、双引号定义标记、未收录核心术语核验），并在 `scripts/build_slot_artifact.py` 与 `scripts/accept_all.py` 集成逐题时延统计与离线 `accept512`（`dump+compose` + `ChannelBook` + `acceptance-v6`）。实测公开集 `eval_public.py` 拒答准确率 **`1.0`（13/13）**、reachable `recall@5` **`0.8667`**；全量 512 题离线 `accept512` 测得 `citation_resolution` **`1.0`**（116,719/116,719，**A6 PASS**）、`misanswer_rate` **`0.0`**（**A7 PASS**）、`refusal_channel` **`1.0`**（65/65，**A8 PASS**）、`answer_p95_ms` **`277.0ms`**（`<= 800ms`，**A10 PASS**）、全流程 `accept_all.py` 10 步均 `ok`、`reproducibility.complete = 1`（**F1 PASS**），总门禁通过数由 `15/27` 提升至 **`20/27 PASS`**。

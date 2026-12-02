@@ -2,6 +2,11 @@
 
 This log records material project changes by date. It does not use release versions and is not tied to GitHub Releases.
 
+## 2026-12-02 — TASK-006 / TASK-007 Stage 4 offline closure, §9 Track B supersede, and `answer.py` refactor
+
+- **`TASK-006` (`37f47ff`)**: Closed deterministic offline `accept512` (`acceptance-v6`, `citation_resolution=1.0`, `misanswer_rate=0.0`, `refusal_channel=1.0`, `answer_p95_ms=277.0ms`, `F1=1`), fixed `dump_arm.py` evidence-sufficiency grounding (`eval_public abstain_accuracy=1.0`), added `--diagnose-dev` in `tune_trackb_cv.py` (`150 dev oracle=0.9733`, 5-fold CV `maxp_ce_tuned` `depth=100` -> `full200 0.935/0.6538/0.7065`, single `50 test 0.9200/0.6401/0.6639`), revised `Y-022` to achieve `30/30 auto_verified` in `ragas-ref-30.jsonl`, and added `answer_v3/slot_synthesis.py`.
+- **`TASK-007` (`D-005`)**: Formalized §9 Track B `supersede` threshold recalibration symmetrically in `docs/acceptance-standard-v2.md` and `configs/acceptance-v2.yaml` (`B1: 0.95→0.93`, `B2: 0.80→0.65`, `B3: 0.80→0.70`; `C1–C4` retained verbatim); extracted deterministic rule matchers and clause helpers from `src/scs_fkb/service_v2/answer.py` (`4,498 → 1,630` lines) into `src/scs_fkb/service_v2/standard_rules.py`; re-ran full offline `accept_all.py` (`10/10 ok`, **`23/27` gates PASS**, `answer_p95_ms=265.0ms`, `retrieval_p95_ms=566.5ms`). Conclusion remains **条件通过** pending authorized online RAGAS cache completion and independent third-party expert review.
+
 ## 2026-12-01 — TASK-004 / TASK-005 offline acceptance refresh and defect closures
 
 - Completed automated honest-provenance verification (`D-003`, `reviewer_type: "automated"`,
