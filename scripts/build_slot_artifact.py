@@ -6,6 +6,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -66,6 +67,13 @@ def _coverage(rows: list[dict], answers: list[dict]) -> dict:
         (stats["direct"] + stats["partial"]) / max(1, stats["slots"]), 4
     )
     stats["direct_coverage"] = round(stats["direct"] / max(1, stats["slots"]), 4)
+    latencies = sorted(int(ans.get("latency_ms") or 0) for ans in answers)
+    if latencies:
+        stats["latency"] = {
+            "mean_ms": round(sum(latencies) / len(latencies), 1),
+            "p50_ms": latencies[len(latencies) // 2],
+            "p95_ms": latencies[min(len(latencies) - 1, int(0.95 * (len(latencies) - 1)))],
+        }
     stats["per_question"] = per_question
     return stats
 
@@ -95,7 +103,9 @@ def main() -> int:
     written: list[dict] = []
     with out.open("w", encoding="utf-8") as handle:
         for row in rows[args.offset : stop]:
+            started = time.perf_counter()
             answer = answer_with_slots(row["question"], svc.retriever, top_k=args.top_k)
+            elapsed_ms = int(round((time.perf_counter() - started) * 1000))
             cites = [
                 {"doc_id": str(citation.doc_id), "section": str(citation.section)}
                 for citation in answer.citations
@@ -117,6 +127,7 @@ def main() -> int:
                 answer_kind="delivery",
             )
             payload = record.to_dict()
+            payload["latency_ms"] = elapsed_ms
             handle.write(json.dumps(payload, ensure_ascii=False) + "\n")
             written.append(payload)
             if len(written) % 25 == 0:

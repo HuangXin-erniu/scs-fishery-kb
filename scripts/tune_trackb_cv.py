@@ -117,6 +117,71 @@ def eval_config_on_rows(
     }
 
 
+def diagnose_dev(
+    dev_rows: list[dict[str, Any]],
+    hits_by_id: dict[str, list[Any]],
+    ce_by_id: dict[str, dict[str, float]],
+    documents: dict[str, dict[str, Any]],
+    graded_map: dict[str, dict[str, int]],
+    indexed: set[str],
+    *,
+    weights: tuple[float, float, float, float],
+    ce_weight: float,
+    normalize_fused: bool,
+) -> dict[str, Any]:
+    """Diagnose misses and oracle-vs-ranked gap strictly on 150-dev without reading test_rows."""
+    misses: list[dict[str, Any]] = []
+    low_mrr: list[dict[str, Any]] = []
+    oracle_hits = 0
+    eligible = 0
+    for row in dev_rows:
+        row_id = str(row.get("id") or "")
+        rels = row_relevances(row, graded_map, indexed)
+        gold_docs = sorted(doc_id for doc_id, rel in rels.items() if rel >= 2)
+        if not gold_docs:
+            continue
+        eligible += 1
+        raw_hits = hits_by_id.get(row_id, [])
+        pool_docs: list[str] = []
+        for h in raw_hits:
+            if h.chunk.doc_id not in pool_docs:
+                pool_docs.append(h.chunk.doc_id)
+        in_pool = [d for d in gold_docs if d in pool_docs]
+        if in_pool:
+            oracle_hits += 1
+        ranked = rank_documents(
+            str(row["question"]),
+            raw_hits,
+            documents,
+            weights=weights,
+            top_k=10,
+            ce_scores=ce_by_id.get(row_id),
+            ce_weight=ce_weight,
+            normalize_fused=normalize_fused,
+        )
+        top10 = [doc_id for doc_id, _ in ranked]
+        res = score_ranking(top10, rels)
+        if res["hit10"] < 1.0:
+            misses.append(
+                {
+                    "id": row_id,
+                    "gold_docs": gold_docs,
+                    "in_pool_rank": {d: pool_docs.index(d) + 1 for d in in_pool},
+                    "top5": top10[:5],
+                }
+            )
+        elif res["mrr"] < 0.5:
+            low_mrr.append({"id": row_id, "mrr": res["mrr"], "ndcg": res["ndcg_all"]})
+    return {
+        "dev_eligible": eligible,
+        "oracle_recall_in_depth": round(oracle_hits / eligible, 4) if eligible else 0.0,
+        "miss_count": len(misses),
+        "low_mrr_count": len(low_mrr),
+        "misses": misses,
+        "low_mrr": low_mrr[:20],
+    }
+
+
 def cv_search(
     dev_rows: list[dict[str, Any]],
     hits_by_id: dict[str, list[Any]],
@@ -324,6 +389,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--run-root", default=os.environ.get("SCS_FKB_RUN_ROOT"))
     parser.add_argument("--seed", type=int, default=20261123)
     parser.add_argument("--depth", type=int, default=50)
+    parser.add_argument("--diagnose-dev", action="store_true")
     parser.add_argument("--with-bge-large", action="store_true")
     parser.add_argument("--cleanup-iso", action="store_true")
     args = parser.parse_args(argv)
@@ -350,10 +416,11 @@ def main(argv: list[str] | None = None) -> int:
     indexed = {chunk.doc_id for chunk in retriever.chunks}
     dev_rows, test_rows = stratified_split(rows, test_size=50, seed=args.seed)
 
-    all_rows = dev_rows + test_rows
+    eval_rows = dev_rows if args.diagnose_dev else dev_rows + test_rows
+    top_k = max(50, int(args.depth))
     hits_by_id = {
-        str(r["id"]): retriever.search_fused(str(r["question"]), top_k=50, rerank=False)
-        for r in all_rows
+        str(r["id"]): retriever.search_fused(str(r["question"]), top_k=top_k, rerank=False)
+        for r in eval_rows
     }
 
     ce_cache_path = run_root / "trackb_maxp_ce_cache.json"
@@ -374,9 +441,27 @@ def main(argv: list[str] | None = None) -> int:
                 top_docs=15,
                 chunks_per_doc=1,
             )
-            for r in all_rows
+            for r in eval_rows
         }
         ce_cache_path.write_text(json.dumps(ce_by_id, ensure_ascii=False), encoding="utf-8")
+
+    if args.diagnose_dev:
+        diag = diagnose_dev(
+            dev_rows,
+            hits_by_id,
+            ce_by_id,
+            documents,
+            graded_map,
+            indexed,
+            weights=(0.6, 0.15, 0.15, 0.1),
+            ce_weight=0.55,
+            normalize_fused=True,
+        )
+        (run_root / "dev-diagnosis.json").write_text(
+            json.dumps(diag, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+        )
+        print(json.dumps(diag, ensure_ascii=False, indent=2))
+        return 0
 
     best_cfg, top10 = cv_search(
         dev_rows, hits_by_id, ce_by_id, documents, graded_map, indexed, seed=args.seed
@@ -408,7 +493,7 @@ def main(argv: list[str] | None = None) -> int:
         n_boot=2000,
     )
     tuned_full = eval_config_on_rows(
-        all_rows,
+        eval_rows,
         hits_by_id,
         ce_by_id,
         documents,

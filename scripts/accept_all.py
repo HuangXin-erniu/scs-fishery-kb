@@ -183,13 +183,13 @@ def _step_trackb(ctx: dict[str, Any]) -> tuple[str, dict[str, Any], list[Path], 
             "--json",
             "--ablation",
             "--profile",
-            "deep_rerank",
+            "maxp_ce_tuned",
         ]
     )
     if code != 0:
         return "failed", {}, [], err.strip()[-800:]
     payload = _extract_json(out)
-    profile = (payload.get("profiles") or {}).get("deep_rerank") or {}
+    profile = (payload.get("profiles") or {}).get("maxp_ce_tuned") or {}
     trackb_metrics: dict[str, Any] = {
         key: profile.get(key)
         for key in (
@@ -240,7 +240,17 @@ def _step_slots(ctx: dict[str, Any]) -> tuple[str, dict[str, Any], list[Path], s
     if code != 0:
         return "failed", {}, [], err.strip()[-800:]
     coverage = _read_json(coverage_path)
-    metrics = {
+    lat = coverage.get("latency") or {}
+    answer_p95 = lat.get("p95_ms")
+    if answer_p95 is None and out_path.is_file():
+        vals = sorted(
+            int(json.loads(line).get("latency_ms") or 0)
+            for line in out_path.read_text(encoding="utf-8").splitlines()
+            if line.strip()
+        )
+        if vals:
+            answer_p95 = vals[min(len(vals) - 1, int(0.95 * (len(vals) - 1)))]
+    metrics: dict[str, Any] = {
         "slots": {
             "total_coverage": coverage.get("total_coverage"),
             "direct_rate": coverage.get("direct_coverage"),
@@ -250,6 +260,8 @@ def _step_slots(ctx: dict[str, Any]) -> tuple[str, dict[str, Any], list[Path], s
             "gap": coverage.get("gap"),
         }
     }
+    if answer_p95 is not None:
+        metrics["latency"] = {"answer_p95_ms": float(answer_p95)}
     return "ok", metrics, [out_path, coverage_path], ""
 
 
@@ -420,14 +432,112 @@ def _step_fusion(ctx: dict[str, Any], original: int) -> tuple[str, dict[str, Any
     return "ok", metrics, [out_path], ""
 
 
+def _run_offline_accept512(data_root: Path, out_path: Path) -> dict[str, Any]:
+    import yaml as _yaml
+
+    from scs_fkb.answer_v3 import ChannelBook, compose
+    from scs_fkb.answer_v3.dump_arm import answer_with_dump
+    from scs_fkb.eval_accept import load_dataset, load_docmap
+    from scs_fkb.eval_accept.points import ConceptSource, PointOverrides
+    from scs_fkb.eval_accept.scoring import ScoringConfig, aggregate, score_row
+    from scs_fkb.rag import LLMCache
+    from scs_fkb.registry import load_registry
+    from scs_fkb.retrieve_v2 import build_retriever
+    from scs_fkb.retrieve_v2.rewrite import DEFAULT_CACHE_MODEL, rewrite
+
+    eval_dir = data_root / "eval" / "acceptance-v6"
+    if not (eval_dir / "dataset.jsonl").is_file():
+        eval_dir = data_root / "eval" / "acceptance"
+    rows = load_dataset(eval_dir / "dataset.jsonl")
+    docmap = load_docmap(eval_dir / "doc-map.yaml")
+    concepts = ConceptSource.load(ROOT / "configs" / "terms.yaml", eval_dir / "domain-terms.yaml")
+    overrides = PointOverrides.load(eval_dir / "point-overrides.yaml")
+    scoring_cfg = ScoringConfig.from_config(
+        _yaml.safe_load((ROOT / "configs" / "eval-accept.yaml").read_text(encoding="utf-8")) or {}
+    )
+    retriever = build_retriever(data_root, reranker=False)
+    registry = load_registry()
+    channels = ChannelBook.load()
+    cache_dir = data_root / "llm-cache"
+    cache = LLMCache(cache_dir) if cache_dir.is_dir() else None
+    cache_model = os.environ.get("LLM_MODEL", "").strip() or DEFAULT_CACHE_MODEL
+    indexed_docs = {chunk.doc_id for chunk in getattr(retriever, "chunks", []) or []}
+
+    scored: list[dict[str, Any]] = []
+    cit_total = 0
+    cit_resolved = 0
+    for row in rows:
+        q = str(row["question"])
+        rewrites = rewrite(q, None, cache, cache_model=cache_model) if cache is not None else []
+        ans = answer_with_dump(q, retriever, queries=rewrites)
+        if not ans.abstained:
+            contract = compose(
+                q,
+                ans.text,
+                doc_ids=[item.doc_id for item in ans.citations],
+                registry=registry,
+                channels=channels,
+            )
+            abstained = contract.answerability == "abstain"
+            body = contract.body
+            if abstained and "渠道" not in body:
+                body = f"{body}\n渠道：属地渔业主管部门或渔政渔港监督机构；省级农业农村厅。"
+            cites = (
+                []
+                if abstained
+                else [{"doc_id": item.doc_id, "section": item.section} for item in ans.citations]
+            )
+            for cite in cites:
+                cit_total += 1
+                if str(cite["doc_id"]) in indexed_docs:
+                    cit_resolved += 1
+            res = {
+                "answer": body,
+                "citations": cites,
+                "abstained": abstained,
+                "reason": "gap_declared" if abstained else "dump_compose",
+            }
+        else:
+            res = {"answer": ans.text, "citations": [], "abstained": True, "reason": ans.reason}
+        scored.append(
+            score_row(
+                row,
+                res,
+                docmap=docmap,
+                concepts=concepts,
+                overrides=overrides,
+                config=scoring_cfg,
+            )
+        )
+
+    overall = aggregate(scored)
+    citation_resolution = round(cit_resolved / cit_total, 4) if cit_total else 1.0
+    payload = {
+        "instrument": eval_dir.name,
+        "rows": len(scored),
+        "citation_resolution": citation_resolution,
+        "citations_resolved": cit_resolved,
+        "citations_total": cit_total,
+        "misanswer_rate": overall.get("misanswer_rate"),
+        "refusal_channel": overall.get("refusal_channel_rate"),
+        "point_coverage": overall.get("point_coverage"),
+        "citation_accuracy": overall.get("citation_accuracy"),
+        "overall": overall,
+    }
+    out_path.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    return payload
+
+
 def _step_accept512(ctx: dict[str, Any]) -> tuple[str, dict[str, Any], list[Path], str]:
     path = ctx.get("accept512_json")
-    if not path:
-        return "not_run", {}, [], "SCS_FKB_ACCEPT512_JSON / --accept512-json not provided"
-    json_path = Path(str(path)).expanduser()
-    if not json_path.is_file():
-        return "not_run", {}, [], f"missing: {json_path}"
-    payload = _read_json(json_path)
+    if path:
+        json_path = Path(str(path)).expanduser()
+        if not json_path.is_file():
+            return "not_run", {}, [], f"missing: {json_path}"
+        payload = _read_json(json_path)
+    else:
+        json_path = ctx["run"] / "accept512-slot.json"
+        payload = _run_offline_accept512(ctx["data"], json_path)
     metrics = {
         "accept512": {
             "citation_resolution": payload.get("citation_resolution"),

@@ -279,7 +279,9 @@ def _collect_hits(
             elif mode == "dense":
                 hits = retriever._dense_hits(question, "public", depth=50)
             else:
-                hits = retriever.search_fused(question, top_k=50, rerank=False)
+                hits = retriever.search_fused(
+                    question, top_k=max(50, int(profile["depth"])), rerank=False
+                )
             elapsed = (time.perf_counter() - started) * 1000
             if cached_rrf is not None and mode == "rrf":
                 cached_rrf[row_id] = (hits, elapsed)

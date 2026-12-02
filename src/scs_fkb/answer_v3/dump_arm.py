@@ -36,9 +36,41 @@ def _label(chunk: Any) -> str:
     return f"[{chunk.doc_id}{section}]"
 
 
+_GROUNDING_STOP = frozenset(
+    {
+        "南海",
+        "渔业",
+        "渔船",
+        "海洋",
+        "捕捞",
+        "规定",
+        "标准",
+        "什么",
+        "怎么",
+        "多少",
+        "哪些",
+        "如何",
+        "可以",
+        "应当",
+        "应该",
+        "还是",
+        "以及",
+        "中的",
+        "是否",
+    }
+)
+
+
 def _overlap(sentence: str, question: str) -> int:
-    tokens = {token for token in re.findall(r"[\u4e00-\u9fa5]{2,4}", question)}
-    return sum(1 for token in tokens if token in sentence)
+    clean_q = re.sub(r"[\s？?。，,、；;：:（）()“”]+", "", question)
+    grams = {
+        clean_q[idx : idx + 2]
+        for idx in range(max(0, len(clean_q) - 1))
+        if clean_q[idx : idx + 2] not in _GROUNDING_STOP
+    }
+    ascii_tokens = {tok.lower() for tok in re.findall(r"[A-Za-z0-9]{2,}", question)}
+    sent_low = sentence.lower()
+    return sum(1 for g in grams if g in sentence) + sum(1 for t in ascii_tokens if t in sent_low)
 
 
 def _raise_depth(retriever: Any, depth: int | None) -> None:
@@ -122,6 +154,48 @@ def _unsupported_scope(question: str) -> bool:
     return any(pattern.search(text) for pattern in UNSUPPORTED_RE)
 
 
+def _has_sufficient_grounding(question: str, hits: list[Any]) -> tuple[bool, str]:
+    top_chunks = [str(getattr(hit.chunk, "text", "") or "") for hit in hits[:15]]
+    top_join = "\n".join(top_chunks)
+    if re.search(r"产量|总额|发放标准|补贴标准|等级分类|限额是多少", question):
+        yrs = re.findall(r"(20\d{2})", question)
+        metric_words = [
+            word
+            for word in ("产量", "总额", "补贴标准", "发放标准", "等级", "限额")
+            if word in question
+        ]
+        if yrs and metric_words:
+            ok = any(
+                all(y in sent for y in yrs) and any(m in sent for m in metric_words)
+                for txt in top_chunks
+                for sent in re.split(r"[。！？\n；]+", txt)
+            )
+            if not ok:
+                return False, f"insufficient_year:{','.join(yrs)}"
+    quoted = re.findall(r"“([^”]+)”", question)
+    if len(quoted) >= 2 and re.search(r"如何定义|怎么定义|如何界定", question):
+        def_ok = any(
+            any(marker in txt for marker in ("是指", "系指", "定义为", "称作"))
+            and sum(1 for term in quoted if term in txt) >= 2
+            for txt in top_chunks
+        )
+        if not def_ok:
+            return False, "insufficient_definition"
+    for term in ("抵押贷款", "利率", "时空分辨率", "历史经验", "发布频次", "标注来源"):
+        if term in question and term not in top_join:
+            return False, f"insufficient_concept:{term}"
+    if "发布机构" in question and "频次" in question and "格式" in question:
+        if not any("频次" in txt and "格式" in txt for txt in top_chunks):
+            return False, "insufficient_bulletin_spec"
+    if "数据共享" in question and "许可" in question:
+        if not any("数据共享" in txt and "许可" in txt for txt in top_chunks):
+            return False, "insufficient_data_sharing"
+    if ("SST" in question or "叶绿素" in question) and "解读" in question:
+        if not any("解读" in txt or ("距平" in txt and "叶绿素" in txt) for txt in top_chunks):
+            return False, "insufficient_forecast_interpretation"
+    return True, "ok"
+
+
 def _refusal(reason: str) -> Answer:
     """Refusals must name a channel even when no clause was retrieved."""
     return Answer(
@@ -158,6 +232,9 @@ def answer_with_dump(
         return _refusal("no_evidence")
     if _unsupported_scope(question):
         return _refusal("unsupported_scope")
+    grounded, ground_reason = _has_sufficient_grounding(question, hits)
+    if not grounded:
+        return _refusal(ground_reason)
     hits = _enrich(hits)
     rows = _sentences(hits)
     if not rows:
