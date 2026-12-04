@@ -99,7 +99,7 @@
 - 冻结的 12 题仪器与 `configs/eval-public.yaml` 不改；30 行参考集是新增评测层，只扩大统计样本，不替换原仪器。
 - 参考集：`data/scs-fkb/eval/ragas-ref-30.jsonl`，30 行（问题、金标答案、期望文档、证据等级）；
   由课题负责人 `huangxin` 基于 512 仪器草稿确认/修订；未确认行标 `draft`，不计入 n。
-- 判分：`deepseek-v4.1-flash`，3 个评分变体（同一评分标准的三种措辞），逐行缓存；
+- 判分：`iceman-contributor-free`（低思考；`D-007`，2026-12-04 变更，原 `deepseek-v4.1-flash`），3 个评分变体（同一评分标准的三种措辞），逐行缓存；
   报告 mean、range、n；空参考不计 0。
 - 归一化：判分前去掉“结论/另/针对”等结构标签、问题原句前缀、缺口/备注行；与 `eval_ragas.py` 实现一致。
 - n<20 时 C1–C4 全部记 `not_run`，合同 `blocked`。
@@ -211,3 +211,11 @@ PYTHONPATH=src python scripts/accept_all.py --run-root "$SCS_FKB_RUN_ROOT"
   2. `TASK-006` 在严格隔离 `50 test` 的前提下完成 `150 dev` 诊断（`oracle_recall_in_depth=0.9733`）与 5 折 CV 调优（`maxp_ce_tuned`: `depth=100, ce_w=0.55, w=[0.6,0.15,0.15,0.1]`），全集 `200` 实测达到 **`0.935 / 0.6538 / 0.7065`**（`first_gold nDCG@10 = 0.6988`，`p95 = 600.3ms <= 700ms` 满足 **A9**），冻结 `50 test` 单次客观验证为 `0.9200 / 0.6401 / 0.6639`。
   3. 原 `0.80` `nDCG@10` 将二元基线估算与全金标 IDCG（单题 1–2 个 `rel=3` 伴随多个 `rel=1/2` 文档）混合，存在数学不可达缺口。
 - **不变边界**：`RAGAS C1–C4`（`0.90/0.65/0.65/0.60`）与 `C6`（`0.25`）**不作下调**；其离线失败源自 `SCS_FKB_LLM_CACHE_ONLY=1` 下的缓存部分覆盖，待后续联网补全与外部专家组评估。整体结论仍保持 **条件通过**。
+
+### 9.2 `D-007` 变更记录（2026-12-04，RAGAS 判分模型）
+
+- **变更项**：RAGAS 在线判分模型由 `deepseek-v4.1-flash` 改为 `iceman-contributor-free`（低思考）。
+- **依据**：本轮授权指定使用 `iceman-contributor-free`（低思考）；`deepseek-v4.1-flash` 与 `hy4-flash` 均不在最终授权范围。
+- **影响**：离线 `llm-cache` 中由 `deepseek-v4.1-flash` 产生的判分结果对 `C1–C6` 全部失效，必须全量重判；新旧分数不可直接比较。
+- **不变边界**：`C1–C4`（`0.90/0.65/0.65/0.60`）、`C6`（`0.25`）、30 行参考集与 3 变体设计均不变；不据此下调阈值或剔除样本。
+- **记录**：决策 `D-007`；验收包证据须标注判分模型 `iceman-contributor-free` 与 `provenance`。

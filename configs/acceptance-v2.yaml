@@ -18,7 +18,7 @@ protocol:
     dataset: eval/ragas-ref-30.jsonl
     sample: 30
     repeat: 3
-    judge_model: deepseek-v4.1-flash
+    judge_model: iceman-contributor-free
   slots:
     total: 672
   pool:
