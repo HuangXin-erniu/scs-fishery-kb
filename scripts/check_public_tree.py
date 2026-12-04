@@ -121,19 +121,22 @@ LINK_RE = re.compile(r"\[[^\]]*\]\(([^)]+)\)")
 FENCE_RE = re.compile(r"```.*?```", re.DOTALL)
 
 
-def tracked_files() -> list[Path]:
+def tracked_files() -> tuple[list[Path], str | None]:
+    """Return repository-relative tracked files, or an error when git cannot list them.
+
+    A git failure used to fall back to a filesystem walk; on this deployment the
+    absolute path starts with /data, so every file was skipped and the guard
+    passed with zero files. The guard is expected to fail closed instead.
+    """
     result = subprocess.run(
-        ["git", "-C", str(ROOT), "ls-files", "-z"],
+        ["git", "-c", "safe.directory=*", "-C", str(ROOT), "ls-files", "-z"],
         capture_output=True,
         check=False,
     )
     if result.returncode != 0:
-        return [
-            path.relative_to(ROOT)
-            for path in ROOT.rglob("*")
-            if path.is_file() and not any(part in SKIP_PARTS for part in path.parts)
-        ]
-    return [Path(item.decode("utf-8")) for item in result.stdout.split(b"\0") if item]
+        detail = result.stderr.decode("utf-8", "replace").strip()
+        return [], detail or f"git ls-files exited {result.returncode}"
+    return [Path(item.decode("utf-8")) for item in result.stdout.split(b"\0") if item], None
 
 
 def is_text(path: Path) -> bool:
@@ -265,7 +268,9 @@ def check_no_tags(errors: list[str]) -> None:
 
 def main() -> int:
     errors: list[str] = []
-    files = tracked_files()
+    files, list_error = tracked_files()
+    if list_error:
+        errors.append(f"cannot list tracked files: {list_error}")
     check_required(errors)
     check_tracked(files, errors)
     check_content(files, errors)

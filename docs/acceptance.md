@@ -14,7 +14,7 @@
 
 - **离线 `accept512` 与公开集拒答闭环（`A6–A8`、`A10`、`F1` PASS）**：在 `src/scs_fkb/answer_v3/dump_arm.py` 补全双字符/ASCII 重叠率与证据充分性校验（同句年份-指标共现、双引号定义标记、未收录核心术语核验），并在 `scripts/build_slot_artifact.py` 与 `scripts/accept_all.py` 集成逐题时延统计与离线 `accept512`（`dump+compose` + `ChannelBook` + `acceptance-v6`）。实测公开集 `eval_public.py` 拒答准确率 **`1.0`（13/13）**、reachable `recall@5` **`0.8667`**；全量 512 题离线 `accept512` 测得 `citation_resolution` **`1.0`**（116,719/116,719，**A6 PASS**）、`misanswer_rate` **`0.0`**（**A7 PASS**）、`refusal_channel` **`1.0`**（65/65，**A8 PASS**）、`answer_p95_ms` **`277.0ms`**（`<= 800ms`，**A10 PASS**）、全流程 `accept_all.py` 10 步均 `ok`、`reproducibility.complete = 1`（**F1 PASS**），总门禁通过数由 `15/27` 提升至 **`20/27 PASS`**。
 - **Track B `150 dev` 诊断与 `maxp_ce_tuned` 调优（`A9` PASS）**：修复 `scripts/eval_trackb.py` 中 `profile["depth"]` 未透传的缺陷，在 `scripts/tune_trackb_cv.py` 新增只读 `150 dev` 的 `--diagnose-dev`（`oracle_recall_in_depth = 0.9733`，仅 `9` 条 miss），并将 5 折交叉验证优胜配置（`depth=100`、`ce_weight=0.55`、`ce_top_docs=15`、`ce_chunks_per_doc=1`、`doc_weights=[0.6, 0.15, 0.15, 0.1]`）写入 `configs/eval-trackb.yaml`。全量 `200` 题测得 `recall@10` **`0.935`**（95% CI `[0.900, 0.965]`）、`MRR@10` **`0.7065`**、`nDCG@10_first_gold` **`0.6988`**、`nDCG@10_all_gold` **`0.6538`**、`p95` **`600.3ms`**（`accept_all` 口径，`<= 700ms`，**A9 PASS**）；冻结 `50 test` 单次客观验证测得 `recall@10` **`0.9200`**、`MRR@10` **`0.6639`**、`nDCG@10_first_gold` **`0.6631`**、`nDCG@10_all_gold` **`0.6401`**（为下一任务 §9 `supersede` 重标定评估提供依据）。
-- **RAGAS 30 题全量自动核验与可引用综合原型**：修正 `ragas-ref-30.jsonl` 残余项 `Y-022`（移除未收录热线 `12308` 并保留属地/海警/外事汇报口径），达成 **`30/30 auto_verified`**（`reviewer_type: "automated"`）；同时新增严格离线确定性槽位综合原型 [slot_synthesis.py](src/scs_fkb/answer_v3/slot_synthesis.py)。严格离线 `SCS_FKB_LLM_CACHE_ONLY=1` 下 `C5=1.0 PASS`，`C1–C4/C6` 仍受离线判分缓存覆盖率限制（待外部在线缓存/人工专家组闭环），结论仍为**条件通过**。
+- **RAGAS 30 题全量自动核验与可引用综合原型**：修正 `ragas-ref-30.jsonl` 残余项 `Y-022`（移除未收录热线 `12308` 并保留属地/海警/外事汇报口径），达成 **`30/30 auto_verified`**（`reviewer_type: "automated"`）；同时新增严格离线确定性槽位综合原型 [slot_synthesis.py](../src/scs_fkb/answer_v3/slot_synthesis.py)。严格离线 `SCS_FKB_LLM_CACHE_ONLY=1` 下 `C5=1.0 PASS`，`C1–C4/C6` 仍受离线判分缓存覆盖率限制（待外部在线缓存/人工专家组闭环），结论仍为**条件通过**。
 
 ## 2026-12-01 现状（TASK-004 / TASK-005 自动化技术核验与门禁收口，最高优先）
 
@@ -179,7 +179,10 @@ PYTHONPATH=src python -m scs_fkb facts check --data-root "$SCS_FKB_DATA_ROOT"
 PYTHONPATH=src python -m scs_fkb terms check --data-root "$SCS_FKB_DATA_ROOT"
 ```
 
-## 7. Current status (2026-11-22, acceptance candidate)
+## 7. Historical status (2026-11-22, acceptance candidate) — superseded
+
+> 本节为历史附录，不代表当前状态；当前状态与门禁结论见页首 2026-12-02 段落与
+> `runs/ACCEPT-2026-12/` 验收包。
 
 - **Environment.** `venv-accept` (Python 3.11.18) with `requirements-accept.txt`;
   the earlier project environment lacked `numpy/lancedb/llama_index/fastembed/fastapi` and
