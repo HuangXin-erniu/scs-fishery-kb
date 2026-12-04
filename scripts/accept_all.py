@@ -446,14 +446,16 @@ def _step_ragas(
         values["ragas"][key] = block.get("mean")
         values["ragas"][f"{key}_n"] = block.get("n")
         values["ragas"][f"{key}_range"] = block.get("range")
-    ranges = [
-        values["ragas"].get(f"{key}_range")
-        for key in ("faithfulness", "answer_relevancy", "context_precision", "context_recall")
-    ]
-    numeric = [float(item) for item in ranges if isinstance(item, (int, float))]
-    values["ragas"]["judge_range_max"] = max(numeric) if numeric else None
+    values["ragas"]["judge_range_max"] = payload.get("judge_range_max")
+    values["ragas"]["judge_range_mean"] = payload.get("judge_range_mean")
+    values["ragas"]["variant_complete_rows"] = payload.get("variant_complete_rows")
     values["ragas"]["n_reference"] = payload.get("n_reference")
-    if "citation_validity" in payload:
+    if payload.get("cache_only"):
+        # C5 is the LLM cited arm; a cache-only run cannot measure it.
+        values["ragas"]["citation_validity"] = None
+    elif "llm_citation_validity" in payload:
+        values["ragas"]["citation_validity"] = payload.get("llm_citation_validity")
+    elif "citation_validity" in payload:
         values["ragas"]["citation_validity"] = payload.get("citation_validity")
     if payload.get("status") == "not_run":
         return "not_run", values, [out_path], str(payload.get("reason") or "ragas not run")

@@ -102,23 +102,44 @@ def _judge(
 
 _LABEL_RE = re.compile(r"^(?:结论|另|针对[^：]*)[：:]\s*")
 _GAP_PREFIXES = ("缺口：", "备注：", "时效：")
+_ECHO_CUES = re.compile(
+    r"多少|多久|几年|几天|几个|怎么|怎样|如何|哪里|哪个|谁|什么|是否|能否|"
+    r"能不能|可不可以|要不要|会不会|有没有|算不算|吗|吧|呢"
+)
 
 
-def normalize_answer(text: str, *, drop_gap: bool = True) -> str:
-    """Remove structural labels and question restatements before judging.
+def _squash(text: str) -> str:
+    """Drop punctuation and spacing so an echoed slot can be compared to the question."""
+    return re.sub(r"[\s，,。.！!？?：:；;、“”（）()《》\-—]", "", text)
 
-    This does not change facts, citations or numbers; it only drops labels and
-    the question prefix that the judge otherwise counts as an unsupported or
-    irrelevant claim.
+
+def normalize_answer(text: str, *, drop_gap: bool = True, question: str = "") -> str:
+    """Remove structural labels and the slot-question echo before judging.
+
+    The slot arm renders ``结论：<slot>：<clause>``; the echoed slot is only a
+    part of the question, and its trailing ``？`` becomes ``：``. Matching is
+    therefore punctuation-insensitive containment plus an interrogative cue,
+    with the old ``？``-in-head rule kept for callers that pass no question.
     """
     lines = []
+    q_squash = _squash(question)
     for line in text.splitlines():
         if drop_gap and line.startswith(_GAP_PREFIXES):
             continue
         line = _LABEL_RE.sub("", line, count=1)
-        if "？" in line and "：" in line:
+        if "：" in line:
             head, rest = line.split("：", 1)
-            if "？" in head:
+            head_squash = _squash(head)
+            echo = "？" in head or "?" in head
+            if (
+                not echo
+                and question
+                and len(head_squash) >= 4
+                and head_squash in q_squash
+                and (q_squash.startswith(head_squash) or bool(_ECHO_CUES.search(head_squash)))
+            ):
+                echo = True
+            if echo:
                 line = rest
         lines.append(line)
     return "\n".join(lines).strip()

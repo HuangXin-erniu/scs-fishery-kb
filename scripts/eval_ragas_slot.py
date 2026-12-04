@@ -92,6 +92,85 @@ def _citations_valid(result: Any, indexed_docs: set[str]) -> bool:
     return all(str(getattr(item, "doc_id", "")) in indexed_docs for item in citations)
 
 
+_METRIC_KEYS = ("faithfulness", "answer_relevancy", "context_precision", "context_recall")
+
+
+def _variant_summary(per_row: list[dict[str, Any]], repeat: int) -> dict[str, Any]:
+    """C6: per-row range across judge variants, over rows that have all variants."""
+    complete = [
+        row
+        for row in per_row
+        if all(int((row.get(key) or {}).get("n") or 0) == repeat for key in _METRIC_KEYS)
+    ]
+    ranges = [
+        float((row.get(key) or {}).get("range"))
+        for row in complete
+        for key in _METRIC_KEYS
+        if isinstance((row.get(key) or {}).get("range"), (int, float))
+    ]
+    return {
+        "variant_complete_rows": len(complete),
+        "judge_range_max": round(max(ranges), 4) if ranges else None,
+        "judge_range_mean": round(sum(ranges) / len(ranges), 4) if ranges else None,
+    }
+
+
+def _c5_stats(rows: list[tuple[str, list[str]]], indexed_docs: set[str]) -> dict[str, Any]:
+    """C5: share of LLM cited-arm answers whose citations all resolve."""
+    attempts = len(rows)
+    traceable = 0
+    fallbacks = 0
+    for reason, citations in rows:
+        if reason != "cited_llm" or not citations:
+            fallbacks += 1
+            continue
+        if all(doc in indexed_docs for doc in citations):
+            traceable += 1
+        else:
+            fallbacks += 1
+    return {
+        "llm_attempts": attempts,
+        "llm_traceable": traceable,
+        "fallbacks": fallbacks,
+        "citation_validity": round(traceable / attempts, 4) if attempts else None,
+    }
+
+
+def _measure_llm_arm(svc: Any, rows: list[dict[str, Any]]) -> list[tuple[str, list[str]]]:
+    """Run the optional LLM cited arm; a crashed or rejected arm counts as a fallback."""
+    previous_arm = os.environ.get("SCS_FKB_ANSWER_ARM")
+    previous_cache = os.environ.get("SCS_FKB_ANSWER_CACHE")
+    os.environ["SCS_FKB_ANSWER_ARM"] = "auto"
+    os.environ["SCS_FKB_ANSWER_CACHE"] = "off"
+    results: list[tuple[str, list[str]]] = []
+    try:
+        for row in rows:
+            try:
+                response = svc.query(str(row.get("question") or ""))
+            except Exception:  # noqa: BLE001 - a crashed arm is a fallback, not a run failure
+                results.append(("fallback", []))
+                continue
+            results.append(
+                (
+                    str(getattr(response, "reason", "")),
+                    [
+                        str(getattr(item, "doc_id", ""))
+                        for item in getattr(response, "citations", []) or []
+                    ],
+                )
+            )
+    finally:
+        if previous_arm is None:
+            os.environ.pop("SCS_FKB_ANSWER_ARM", None)
+        else:
+            os.environ["SCS_FKB_ANSWER_ARM"] = previous_arm
+        if previous_cache is None:
+            os.environ.pop("SCS_FKB_ANSWER_CACHE", None)
+        else:
+            os.environ["SCS_FKB_ANSWER_CACHE"] = previous_cache
+    return results
+
+
 def _resolve_judge_client(
     cache_dir: Path,
 ) -> tuple[LLMClient | None, LLMCache | None, str, str | None]:
@@ -183,7 +262,7 @@ def main(argv: list[str] | None = None) -> int:
         result = answer_with_slots(question, svc.retriever)
         if _citations_valid(result, indexed_docs):
             valid_citations += 1
-        answer = normalize_answer(result.text, drop_gap=True)
+        answer = normalize_answer(result.text, drop_gap=True, question=question)
         contexts = _contexts(svc, result)
         reference = str(row.get("reference_answer") or "")
         has_reference = bool(reference.strip())
@@ -239,7 +318,18 @@ def main(argv: list[str] | None = None) -> int:
         per_row.append(row_values)
         print(index, row.get("id"), row_values, flush=True)
 
-    citation_validity = round(valid_citations / len(rows), 4) if rows else None
+    slot_citation_validity = round(valid_citations / len(rows), 4) if rows else None
+    c5 = (
+        _c5_stats(_measure_llm_arm(svc, rows), indexed_docs)
+        if client is not None
+        else {
+            "llm_attempts": 0,
+            "llm_traceable": 0,
+            "fallbacks": 0,
+            "citation_validity": None,
+        }
+    )
+    variant = _variant_summary(per_row, args.repeat)
     all_empty = all(not values for values in scores.values())
     status = (
         "not_run" if (client is None and all_empty) else ("draft" if args.include_draft else "ok")
@@ -255,8 +345,16 @@ def main(argv: list[str] | None = None) -> int:
         "repeat": args.repeat,
         "cache_only": client is None,
         "cache_misses": cache_misses,
-        "citation_validity": citation_validity,
-        "normalization": "strip labels/question prefix; gap lines excluded from judging",
+        "citation_validity": slot_citation_validity,
+        "slot_citation_validity": slot_citation_validity,
+        "llm_citation_validity": c5["citation_validity"],
+        "llm_attempts": c5["llm_attempts"],
+        "llm_traceable": c5["llm_traceable"],
+        "fallbacks": c5["fallbacks"],
+        "judge_range_max": variant["judge_range_max"],
+        "judge_range_mean": variant["judge_range_mean"],
+        "variant_complete_rows": variant["variant_complete_rows"],
+        "normalization": "strip labels/question echo; gap lines excluded from judging",
         "metrics": {key: _stats(values) for key, values in scores.items()},
         "per_row": per_row,
         "refs": args.refs or "configs/eval-public.yaml",
