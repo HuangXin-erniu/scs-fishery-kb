@@ -38,7 +38,11 @@ STEPS = [
     "fusion",
     "accept512",
     "knowledge",
+    "guards",
 ]
+
+
+_STEP_RUNS: list[dict[str, Any]] = []
 
 
 def _now() -> str:
@@ -86,7 +90,51 @@ def _run(cmd: list[str], timeout: int = 7200) -> tuple[int, str, str, float]:
         timeout=timeout,
         env=dict(os.environ),
     )
+    _STEP_RUNS.append({"command": " ".join(cmd), "exit_code": proc.returncode})
     return proc.returncode, proc.stdout, proc.stderr, time.perf_counter() - started
+
+
+def _git_dirty(root: Path = ROOT) -> bool:
+    """Report whether the authority tree carries uncommitted changes."""
+    try:
+        proc = subprocess.run(
+            ["git", "-c", "safe.directory=*", "status", "--porcelain"],
+            cwd=root,
+            capture_output=True,
+            text=True,
+            timeout=60,
+        )
+    except Exception:  # noqa: BLE001 - evidence must not fail the run
+        return True
+    return bool(proc.stdout.strip())
+
+
+def _gpu_name() -> str:
+    try:
+        proc = subprocess.run(
+            ["nvidia-smi", "--query-gpu=name", "--format=csv,noheader"],
+            capture_output=True,
+            text=True,
+            timeout=15,
+        )
+        return "; ".join(line.strip() for line in proc.stdout.splitlines() if line.strip())
+    except Exception:  # noqa: BLE001 - optional hardware probe
+        return ""
+
+
+def _environment() -> dict[str, Any]:
+    import platform
+
+    return {
+        "python": sys.version.split()[0],
+        "platform": platform.platform(),
+        "gpu": _gpu_name(),
+    }
+
+
+def _judge_mode() -> str:
+    value = os.environ.get("SCS_FKB_LLM_CACHE_ONLY", "").strip().lower()
+    return "cache-only" if value in {"1", "on", "true", "yes"} else "online"
 
 
 def _dotted(metrics: dict[str, Any], path: str) -> Any:
@@ -184,6 +232,8 @@ def _step_trackb(ctx: dict[str, Any]) -> tuple[str, dict[str, Any], list[Path], 
             "--ablation",
             "--profile",
             "maxp_ce_tuned",
+            "--latency-repeats",
+            os.environ.get("SCS_FKB_LATENCY_REPEATS", "3"),
         ]
     )
     if code != 0:
@@ -212,6 +262,8 @@ def _step_trackb(ctx: dict[str, Any]) -> tuple[str, dict[str, Any], list[Path], 
     trackb_metrics["split"] = payload.get("split")
     trackb_metrics["test_split"] = payload.get("test_split")
     trackb_metrics["ablation"] = payload.get("ablation")
+    trackb_metrics["environment"] = payload.get("environment")
+    trackb_metrics["latency_repeats"] = payload.get("latency_repeats")
     metrics = {
         "trackb": trackb_metrics,
         "latency": {
@@ -549,6 +601,51 @@ def _step_accept512(ctx: dict[str, Any]) -> tuple[str, dict[str, Any], list[Path
     return "ok", metrics, [json_path], ""
 
 
+def _step_guards(ctx: dict[str, Any]) -> tuple[str, dict[str, Any], list[Path], str]:
+    """Run the F2 document and public-tree guards and count their findings."""
+    out_dir = ctx["run"] / "guards"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    checks = (
+        ("docs", "scripts/check_acceptance_docs.py", "acceptance docs check"),
+        ("public_tree", "scripts/check_public_tree.py", "PUBLIC TREE CHECK"),
+    )
+    artifacts: list[Path] = []
+    guards: dict[str, Any] = {}
+    combined: int | None = 0
+    crashed = False
+    for name, script, marker in checks:
+        code, out, err, _ = _run([PY, script], timeout=900)
+        text = (out or "") + (err or "")
+        log_path = out_dir / f"{name}.log"
+        log_path.write_text(text, encoding="utf-8")
+        artifacts.append(log_path)
+        if code == 0:
+            hits: int | None = 0
+        elif code == 1:
+            hits = max(
+                1,
+                len(
+                    [
+                        line
+                        for line in text.splitlines()
+                        if line.strip() and not line.strip().startswith(marker)
+                    ]
+                ),
+            )
+        else:
+            hits = None
+            crashed = True
+        guards[f"{name}_ok"] = code == 0
+        guards[f"{name}_hits"] = hits
+        if hits is None:
+            combined = None
+        elif combined is not None:
+            combined += hits
+    guards["combined_hits"] = combined
+    detail = "guard checker crashed; see guards/*.log" if crashed else ""
+    return ("failed" if crashed else "ok"), {"guards": guards}, artifacts, detail
+
+
 def _step_knowledge(ctx: dict[str, Any]) -> tuple[str, dict[str, Any], list[Path], str]:
     try:
         metrics = _knowledge_metrics()
@@ -608,6 +705,7 @@ def main(argv: list[str] | None = None) -> int:
     metrics: dict[str, Any] = {}
     artifacts: list[Path] = []
     for name in selected:
+        _STEP_RUNS.clear()
         started = time.perf_counter()
         try:
             if name == "public":
@@ -637,6 +735,8 @@ def main(argv: list[str] | None = None) -> int:
                 status, values, files, detail = _step_accept512(ctx)
             elif name == "knowledge":
                 status, values, files, detail = _step_knowledge(ctx)
+            elif name == "guards":
+                status, values, files, detail = _step_guards(ctx)
             else:
                 status, values, files, detail = "failed", {}, [], f"unknown step: {name}"
         except Exception as exc:  # noqa: BLE001 - a broken step must not hide the rest
@@ -647,23 +747,33 @@ def main(argv: list[str] | None = None) -> int:
             else:
                 metrics[key] = value
         artifacts.extend(files)
+        runs = list(_STEP_RUNS)
         steps[name] = {
             "status": status,
             "seconds": round(time.perf_counter() - started, 2),
             "artifacts": [str(path) for path in files],
             "detail": detail,
+            "command": [item["command"] for item in runs],
+            "exit_code": [item["exit_code"] for item in runs] or [0 if status == "ok" else 1],
         }
 
-    complete = 1 if all(step["status"] == "ok" for step in steps.values()) else 0
-    metrics.setdefault("reproducibility", {})["complete"] = complete
-    gates = evaluate_gates(config, metrics)
-    failed = [gate for gate in gates if gate["level"] == "gate" and not gate["passed"]]
-    evidence = {
+    environment = _environment()
+    standard_rel = str(config.get("standard") or "")
+    standard_path = ROOT / standard_rel if standard_rel else None
+    evidence: dict[str, Any] = {
         "commit": _git_commit(),
         "index_version": _index_version(data_root),
         "standard": config.get("standard"),
+        "standard_sha256": (
+            _sha256(standard_path)
+            if standard_path is not None and standard_path.is_file()
+            else None
+        ),
         "config_sha256": _sha256(Path(args.config)),
         "generated_at": _now(),
+        "environment": environment,
+        "judge_mode": _judge_mode(),
+        "git_dirty": _git_dirty(),
         "files": [],
     }
     for path in artifacts:
@@ -671,6 +781,25 @@ def main(argv: list[str] | None = None) -> int:
             evidence["files"].append(
                 {"path": str(path), "sha256": _sha256(path), "bytes": path.stat().st_size}
             )
+    evidence_complete = (
+        all(
+            evidence.get(key)
+            for key in ("commit", "index_version", "config_sha256", "standard_sha256")
+        )
+        and isinstance(environment, dict)
+        and "gpu" in environment
+    )
+    all_steps_ran = all(name in steps for name in STEPS)
+    complete = (
+        1
+        if all_steps_ran
+        and all(step["status"] == "ok" for step in steps.values())
+        and evidence_complete
+        else 0
+    )
+    metrics.setdefault("reproducibility", {})["complete"] = complete
+    gates = evaluate_gates(config, metrics)
+    failed = [gate for gate in gates if gate["level"] == "gate" and not gate["passed"]]
 
     payload = {
         "schema_version": 2,

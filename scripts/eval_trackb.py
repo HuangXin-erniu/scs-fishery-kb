@@ -14,6 +14,8 @@ import json
 import math
 import os
 import random
+import statistics
+import subprocess
 import sys
 import time
 from collections import defaultdict
@@ -194,6 +196,35 @@ def _rank_from_hits(
     return [doc_id for doc_id, _score in sorted(scores.items(), key=lambda item: -item[1])[:10]]
 
 
+def _environment() -> dict[str, Any]:
+    """Record the timing host; an absent GPU probe is reported as an empty string."""
+    try:
+        proc = subprocess.run(
+            ["nvidia-smi", "--query-gpu=name", "--format=csv,noheader"],
+            capture_output=True,
+            text=True,
+            timeout=15,
+        )
+        gpu = "; ".join(line.strip() for line in proc.stdout.splitlines() if line.strip())
+    except Exception:  # noqa: BLE001 - optional hardware probe
+        gpu = ""
+    return {"python": sys.version.split()[0], "gpu": gpu}
+
+
+def _warmup(
+    retriever: Any, rows: list[dict[str, Any]], profile: dict[str, Any], count: int = 5
+) -> None:
+    """Warm the GPU/encoder before timed passes (standard v2 section 4.6)."""
+    retriever.depth = int(profile["depth"])
+    for row in rows[:count]:
+        try:
+            retriever.search_fused(
+                str(row["question"]), top_k=max(50, int(profile["depth"])), rerank=False
+            )
+        except Exception:  # noqa: BLE001 - warmup must never fail the run
+            return
+
+
 def _aggregate_scores(
     rows: list[dict[str, Any]],
     frozen_count: int,
@@ -245,7 +276,11 @@ def _aggregate_scores(
             "ndcg_at_10": bootstrap_ci(ndcg_all_list, n_boot=n_boot, seed=seed),
         },
         "p50_ms": round(sorted_lat[len(sorted_lat) // 2], 1) if sorted_lat else None,
-        "p95_ms": round(sorted_lat[int(len(sorted_lat) * 0.95)], 1) if sorted_lat else None,
+        "p95_ms": (
+            round(sorted_lat[min(len(sorted_lat) - 1, int(len(sorted_lat) * 0.95))], 1)
+            if sorted_lat
+            else None
+        ),
     }
 
 
@@ -301,6 +336,7 @@ def _measure(
     seed: int = 20261123,
     n_boot: int = 2000,
     cached_rrf: dict[str, tuple[list[Any], float]] | None = None,
+    latency_repeats: int = 1,
     subset_rows: list[dict[str, Any]] | None = None,
 ) -> tuple[dict[str, Any], dict[str, Any] | None]:
     indexed = {chunk.doc_id for chunk in getattr(retriever, "chunks", []) or []}
@@ -314,6 +350,13 @@ def _measure(
     hits_by_id, latencies = _collect_hits(
         retriever, reachable, profile, mode=mode, cached_rrf=cached_rrf
     )
+    if latency_repeats > 1 and reachable:
+        # Standard v2 section 4.6: report the median over timed passes, not one pass.
+        passes = [latencies]
+        for _ in range(latency_repeats - 1):
+            _, extra = _collect_hits(retriever, reachable, profile, mode=mode, cached_rrf=None)
+            passes.append(extra)
+        latencies = [statistics.median(values) for values in zip(*passes, strict=True)]
     doc_rerank = bool(profile.get("doc_rerank")) or mode == "ltr"
     doc_weights = tuple(profile.get("doc_weights") or DEFAULT_WEIGHTS)
     ce_weight = float(profile.get("ce_weight") or 0.0)
@@ -428,6 +471,12 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--profile", action="append", default=[])
     parser.add_argument("--seed", type=int, default=20261123)
     parser.add_argument("--bootstrap", type=int, default=2000)
+    parser.add_argument(
+        "--latency-repeats",
+        type=int,
+        default=1,
+        help="timed retrieval passes per query; acceptance uses 3 and reports the median",
+    )
     parser.add_argument("--ablation", action="store_true")
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args(argv)
@@ -453,6 +502,11 @@ def main(argv: list[str] | None = None) -> int:
     dev_rows, test_rows = stratified_split(frozen, test_size=50, seed=args.seed)
     primary_name = selected[0]
     primary_profile = profiles[primary_name]
+    if args.latency_repeats < 1:
+        print("error: --latency-repeats must be >= 1", file=sys.stderr)
+        return 2
+    if args.latency_repeats > 1:
+        _warmup(retriever, frozen, primary_profile)
 
     cached_rrf: dict[str, tuple[list[Any], float]] = {}
     profile_reports: dict[str, Any] = {}
@@ -475,6 +529,7 @@ def main(argv: list[str] | None = None) -> int:
             seed=args.seed,
             n_boot=args.bootstrap,
             cached_rrf=cache_dict,
+            latency_repeats=args.latency_repeats,
             subset_rows=test_rows if name == primary_name else None,
         )
         profile_reports[name] = full
@@ -487,6 +542,8 @@ def main(argv: list[str] | None = None) -> int:
         "graded_entries": sum(len(items) for items in graded_map.values()),
         "target_recall_at_10": dataset.get("target_recall_at_10"),
         "split": {"seed": args.seed, "dev_rows": len(dev_rows), "test_rows": len(test_rows)},
+        "environment": _environment(),
+        "latency_repeats": args.latency_repeats,
         "profiles": profile_reports,
         "test_split": test_report,
     }

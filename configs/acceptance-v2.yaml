@@ -1,7 +1,7 @@
 # SCS-FKB acceptance gates v2. The normative definitions live in
 # docs/acceptance-standard-v2.md; this file is the machine-readable copy.
 schema_version: 2
-updated_at: "2026-12-02"
+updated_at: "2026-12-04"
 standard: docs/acceptance-standard-v2.md
 baseline_commit: 292ba96eb9534937b9ac6c0cf77eab6eebf129cf
 
@@ -44,6 +44,10 @@ gates:
   - {id: B3, label: "Track B MRR@10", metric: trackb.mrr_at_10, op: ">=", threshold: 0.70, level: gate}
   - {id: B4a, label: "公开集 recall@5", metric: public.recall_at_5, op: ">=", threshold: 0.88, level: gate}
   - {id: B4b, label: "公开集 MRR", metric: public.mrr, op: ">=", threshold: 0.78, level: gate}
+  # 50-question frozen test split: disclosure rows only, never hard gates.
+  - {id: B1t, label: "50 题冻结测试 recall@10", metric: trackb.test_split.recall_at_10, op: ">=", threshold: 0.93, level: report}
+  - {id: B2t, label: "50 题冻结测试 nDCG@10", metric: trackb.test_split.ndcg_at_10, op: ">=", threshold: 0.65, level: report}
+  - {id: B3t, label: "50 题冻结测试 MRR@10", metric: trackb.test_split.mrr_at_10, op: ">=", threshold: 0.70, level: report}
   - {id: C1, label: "RAGAS faithfulness", metric: ragas.faithfulness, op: ">=", threshold: 0.90, level: gate}
   - {id: C2, label: "RAGAS answer relevancy", metric: ragas.answer_relevancy, op: ">=", threshold: 0.65, level: gate}
   - {id: C3, label: "RAGAS context precision", metric: ragas.context_precision, op: ">=", threshold: 0.65, level: gate}
@@ -53,9 +57,11 @@ gates:
   - {id: D1a, label: "跨域原 10 条融合", metric: fusion.original_fused, op: ">=", threshold: 10, level: gate}
   - {id: D1b, label: "跨域新增 10 条融合", metric: fusion.new_fused, op: ">=", threshold: 8, level: gate}
   - {id: D1c, label: "跨域合计融合", metric: fusion.fused, op: ">=", threshold: 18, level: gate}
+  - {id: D2, label: "双类引用完整率", metric: fusion.dual_citation_validity, op: ">=", threshold: 1.0, level: gate}
   - {id: E1, label: "pool 缺陷", metric: pool.defect, op: "<=", threshold: 0, level: gate}
   - {id: E2, label: "pool accept 占比", metric: pool.accept_rate, op: ">=", threshold: 0.90, level: report}
   - {id: E3a, label: "facts", metric: knowledge.facts, op: ">=", threshold: 140, level: gate}
   - {id: E3b, label: "terms", metric: knowledge.terms, op: ">=", threshold: 136, level: gate}
   - {id: E3c, label: "sources", metric: knowledge.sources, op: ">=", threshold: 139, level: gate}
   - {id: F1, label: "可复现证据完整", metric: reproducibility.complete, op: ">=", threshold: 1, level: gate}
+  - {id: F2, label: "文档与公开树守卫", metric: guards.combined_hits, op: "<=", threshold: 0, level: gate}
