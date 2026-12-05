@@ -19,7 +19,7 @@ def test_public_tree_check() -> None:
     )
     assert result.returncode == 0, result.stdout + result.stderr
     assert "PUBLIC TREE CHECK OK" in result.stdout
-    assert "0 tracked files" not in result.stdout
+    assert "PUBLIC TREE CHECK OK (0 tracked files)" not in result.stdout
 
 
 def test_tracked_files_fails_closed(monkeypatch) -> None:
