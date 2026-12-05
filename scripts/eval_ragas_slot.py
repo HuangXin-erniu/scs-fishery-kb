@@ -146,16 +146,20 @@ def _measure_llm_arm(svc: Any, rows: list[dict[str, Any]]) -> list[tuple[str, li
     try:
         for row in rows:
             try:
-                response = svc.query(str(row.get("question") or ""))
+                result = svc.cited_answer(str(row.get("question") or ""))
             except Exception:  # noqa: BLE001 - a crashed arm is a fallback, not a run failure
                 results.append(("fallback", []))
                 continue
+            if result is None:
+                results.append(("fallback", []))
+                continue
+            answer = getattr(result, "answer", None)
             results.append(
                 (
-                    str(getattr(response, "reason", "")),
+                    "cited_llm",
                     [
                         str(getattr(item, "doc_id", ""))
-                        for item in getattr(response, "citations", []) or []
+                        for item in getattr(answer, "citations", []) or []
                     ],
                 )
             )

@@ -433,6 +433,14 @@ class AnswerService:
             },
         )
 
+    def cited_answer(self, question: str, filters: Any = None) -> StandardResult | None:
+        """Public entry to the optional LLM cited arm.
+
+        Exactly one model call: no standard-arm fallback, answer cache or
+        self-check. Used by the C5 citation-validity measurement.
+        """
+        return self._cited_answer(question, filters)
+
     def _answer_cache_obj(self) -> AnswerCache | None:
         if os.environ.get("SCS_FKB_ANSWER_CACHE", "").strip().lower() in {
             "off",
