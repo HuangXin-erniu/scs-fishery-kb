@@ -1,4 +1,4 @@
-"""RAGAS variant and C5 regression tests.
+"""RAGAS variant, normalization and C5 regression tests.
 
 C6 must be the per-row range across judge variants (standard v2 section 3.3),
 and C5 must be measured on the LLM cited arm, not on the slot arm.
@@ -6,13 +6,18 @@ and C5 must be measured on the LLM cited arm, not on the slot arm.
 
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from scripts.eval_ragas import normalize_answer  # noqa: E402
-from scripts.eval_ragas_slot import _c5_stats, _variant_summary  # noqa: E402
+from scripts.eval_ragas_slot import (  # noqa: E402
+    _c5_stats,
+    _measure_llm_arm,
+    _variant_summary,
+)
 
 KEYS = ("faithfulness", "answer_relevancy", "context_precision", "context_recall")
 
@@ -89,3 +94,39 @@ def test_c5_stats_empty_is_null() -> None:
     result = _c5_stats([], set())
     assert result["citation_validity"] is None
     assert result["llm_attempts"] == 0
+
+
+class _FakeService:
+    def __init__(self) -> None:
+        self.calls: list[str] = []
+
+    def cited_answer(self, question: str):
+        self.calls.append(question)
+        if question == "answerable":
+            return SimpleNamespace(
+                answer=SimpleNamespace(
+                    citations=[SimpleNamespace(doc_id="DOC-1"), SimpleNamespace(doc_id="DOC-2")]
+                )
+            )
+        return None
+
+
+def test_measure_llm_arm_uses_one_cited_call_per_row() -> None:
+    service = _FakeService()
+    rows = [{"question": "answerable"}, {"question": "falls-back"}]
+    result = _measure_llm_arm(service, rows)
+    assert result == [
+        ("cited_llm", ["DOC-1", "DOC-2"]),
+        ("fallback", []),
+    ]
+    assert service.calls == ["answerable", "falls-back"]
+
+
+def test_measure_llm_arm_restores_environment(monkeypatch) -> None:
+    import os
+
+    monkeypatch.delenv("SCS_FKB_ANSWER_ARM", raising=False)
+    monkeypatch.delenv("SCS_FKB_ANSWER_CACHE", raising=False)
+    _measure_llm_arm(_FakeService(), [{"question": "falls-back"}])
+    assert "SCS_FKB_ANSWER_ARM" not in os.environ
+    assert "SCS_FKB_ANSWER_CACHE" not in os.environ

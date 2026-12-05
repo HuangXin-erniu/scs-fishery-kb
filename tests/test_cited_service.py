@@ -24,3 +24,16 @@ def test_cited_arm_falls_back_without_hits(monkeypatch):
     service = _service()
     monkeypatch.setattr(service, "_standard_hits", lambda *a, **k: [])
     assert service._cited_answer("休渔时间？", None) is None
+
+
+def test_cited_answer_delegates_to_private_arm(monkeypatch):
+    service = _service()
+    calls = []
+
+    def fake(self, question, filters=None):
+        calls.append((question, filters))
+        return "sentinel"
+
+    monkeypatch.setattr(AnswerService, "_cited_answer", fake)
+    assert service.cited_answer("休渔时间？") == "sentinel"
+    assert calls == [("休渔时间？", None)]
