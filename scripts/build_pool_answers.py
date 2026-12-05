@@ -16,6 +16,7 @@ import os
 import signal
 import sys
 from pathlib import Path
+from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
@@ -43,6 +44,23 @@ def _existing(path: Path) -> set[str]:
     }
 
 
+def _slot_record(question_id: str, source: str, question: str, answer: Any) -> dict[str, Any]:
+    """Shape one slot-arm answer the same way the pool audit expects."""
+    return {
+        "id": question_id,
+        "source": source,
+        "question": question,
+        "visible_answer": str(getattr(answer, "text", "")),
+        "citations": [
+            {"doc_id": str(cite.doc_id), "section": str(getattr(cite, "section", ""))}
+            for cite in (getattr(answer, "citations", []) or [])
+        ],
+        "abstained": bool(getattr(answer, "abstained", False)),
+        "reason": str(getattr(answer, "reason", "")),
+        "answerability": "",
+    }
+
+
 def main(argv: list[str] | None = None) -> int:
     args = _args(argv)
     questions = Path(args.questions)
@@ -60,6 +78,20 @@ def main(argv: list[str] | None = None) -> int:
                 break
             question_id = str(row["id"]).strip()
             if question_id in done:
+                continue
+            if args.answer_mode == "slot":
+                from scs_fkb.answer_v3.slots import answer_with_slots
+
+                answer = answer_with_slots(row["question"], service.retriever)
+                handle.write(
+                    json.dumps(
+                        _slot_record(question_id, questions.stem, row["question"], answer),
+                        ensure_ascii=False,
+                    )
+                    + "\n"
+                )
+                handle.flush()
+                generated += 1
                 continue
 
             def _alarm(*_args: object) -> None:
