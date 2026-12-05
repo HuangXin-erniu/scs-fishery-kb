@@ -462,6 +462,11 @@ def _run_ablation(
     return ablation
 
 
+def _needs_reranker(names: list[str], profiles: dict[str, Any]) -> bool:
+    """A profile with a positive CE weight cannot be measured without a reranker."""
+    return any(float((profiles.get(name) or {}).get("ce_weight") or 0.0) > 0.0 for name in names)
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--data-root", default=os.environ.get("SCS_FKB_DATA_ROOT"))
@@ -496,7 +501,7 @@ def main(argv: list[str] | None = None) -> int:
     if unknown:
         print(f"error: unknown profiles: {unknown}", file=sys.stderr)
         return 2
-    retriever = build_retriever(root, reranker=False)
+    retriever = build_retriever(root, reranker=_needs_reranker(selected, profiles))
     documents = {row["doc_id"]: row for row in _rows(root / "v2" / "processed" / "documents.jsonl")}
     frozen = [row for row in rows if row.get("status", "frozen") == "frozen" and _gold(row)]
     dev_rows, test_rows = stratified_split(frozen, test_size=50, seed=args.seed)
