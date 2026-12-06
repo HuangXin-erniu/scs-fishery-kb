@@ -49,3 +49,15 @@ profiles:
     ce_chunks_per_doc: 1
     doc_weights: [0.6, 0.15, 0.15, 0.1]
     note: 5-fold CV tuned document-level MaxP CE + normalized RRF + title/section/number features.
+
+  maxp_ce_dw1:
+    depth: 100
+    bm25_weight: 1.0
+    dense_weight: 1.0
+    doc_rerank: true
+    normalize_fused: true
+    ce_weight: 0.55
+    ce_top_docs: 15
+    ce_chunks_per_doc: 1
+    doc_weights: [0.7, 0.1, 0.1, 0.1]
+    note: 150-dev document-weight screen winner (dev recall@10 0.9267, full 0.92); CE retained for nDCG/MRR.
