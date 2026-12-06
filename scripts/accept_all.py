@@ -765,6 +765,7 @@ def main(argv: list[str] | None = None) -> int:
     evidence: dict[str, Any] = {
         "commit": _git_commit(),
         "index_version": _index_version(data_root),
+        "fingerprints": _data_fingerprints(data_root),
         "standard": config.get("standard"),
         "standard_sha256": (
             _sha256(standard_path)
@@ -862,6 +863,37 @@ def _index_version(data_root: Path) -> str:
         return str(_read_json(current).get("index_version") or "")
     except (OSError, json.JSONDecodeError):
         return ""
+
+
+def _data_fingerprints(data_root: Path) -> dict[str, str | None]:
+    """Hash the index manifest and the processed corpora.
+
+    ``index_version`` is a label read from ``current.json``; it does not by
+    itself prove the files under it are unchanged. These hashes make a changed
+    index or corpus visible in the evidence package.
+    """
+    fingerprints: dict[str, str | None] = {
+        "index_manifest_sha256": None,
+        "processed_sha256": None,
+    }
+    index_dir = data_root / "v2" / "index"
+    current = index_dir / "current.json"
+    if current.is_file():
+        try:
+            manifest_name = str(_read_json(current).get("manifest") or "")
+        except (OSError, json.JSONDecodeError):
+            manifest_name = ""
+        manifest = index_dir / manifest_name if manifest_name else None
+        if manifest is not None and manifest.is_file():
+            fingerprints["index_manifest_sha256"] = _sha256(manifest)
+    processed = data_root / "v2" / "processed"
+    parts = [processed / name for name in ("documents.jsonl", "chunks.jsonl", "parents.jsonl")]
+    if all(part.is_file() for part in parts):
+        digest = hashlib.sha256()
+        for part in parts:
+            digest.update(_sha256(part).encode("ascii"))
+        fingerprints["processed_sha256"] = digest.hexdigest()
+    return fingerprints
 
 
 if __name__ == "__main__":

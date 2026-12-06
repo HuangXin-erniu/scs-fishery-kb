@@ -133,3 +133,31 @@ def test_trackb_test_split_rows_are_report_only() -> None:
 
 def test_measure_supports_latency_repeats() -> None:
     assert "latency_repeats" in inspect.signature(eval_trackb._measure).parameters
+
+
+def test_data_fingerprints_hash_manifest_and_processed(tmp_path) -> None:
+    index = tmp_path / "v2" / "index"
+    processed = tmp_path / "v2" / "processed"
+    index.mkdir(parents=True)
+    processed.mkdir(parents=True)
+    (index / "current.json").write_text(
+        '{"index_version": "abc", "manifest": "versions/abc/manifest.json"}', encoding="utf-8"
+    )
+    manifest = index / "versions" / "abc" / "manifest.json"
+    manifest.parent.mkdir(parents=True)
+    manifest.write_text('{"chunks": 1}', encoding="utf-8")
+    for name in ("documents.jsonl", "chunks.jsonl", "parents.jsonl"):
+        (processed / name).write_text(name + "\n", encoding="utf-8")
+
+    fingerprints = accept_all._data_fingerprints(tmp_path)
+
+    assert fingerprints["index_manifest_sha256"] == accept_all._sha256(manifest)
+    assert fingerprints["processed_sha256"]
+    assert fingerprints["processed_sha256"] != accept_all._sha256(processed / "documents.jsonl")
+
+
+def test_data_fingerprints_are_null_without_data(tmp_path) -> None:
+    assert accept_all._data_fingerprints(tmp_path) == {
+        "index_manifest_sha256": None,
+        "processed_sha256": None,
+    }
