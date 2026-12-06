@@ -2,6 +2,16 @@
 
 This log records material project changes by date. It does not use release versions and is not tied to GitHub Releases.
 
+## 2026-12-06 — closure pass: resource guards, `C5` fix, `B1` verdict, `C1–C4` ceiling, `D-008`
+
+- **`TASK-016` (`2373977`)**: shared-host resource guards — thread budget (`SCS_FKB_THREADS`, default 8), CPU-only ONNX default (`SCS_FKB_DEVICE=gpu` opt-in), non-blocking single-instance lock, load/memory preflight with `--force`/`SCS_FKB_FORCE`, and peak-RSS reporting; `eval_trackb` and `accept_all` start through the guard.
+- **`TASK-017` (`808dbc5`)**: verified the authority state database and backed it up; acceptance evidence now carries index-manifest and processed-corpus sha256 so a stale `index_version` cannot hide changed content; baseline written to `runs/ACCEPT-FINAL/baseline.json`.
+- **`TASK-018` (`721f7d6`)**: `C5` root cause was a `1600`-token budget on a reasoning model (empty completions) plus a no-op retry; budget raised to `4096` with doubling escalation to `8192`, four hard prompt constraints, JSON and validation repair rounds, punctuation-tolerant quote matching, and `llm_fallback_reasons`. `C5` measured **`30/30`, `1.0`** (was `0.1333`).
+- **`TASK-019` (`eef5c20`)**: the `D-005` basis `0.935` is not reproducible — three runs at `37f47ff` are `0.915`; cross-encoder weight does not move recall; dev-only weight screening caps at `0.9267` dev / `0.92` full; LLM rewriting reaches `0.935` but retrieval `p95 = 21.9s` violates `A9`. Added the `maxp_ce_dw1` profile.
+- **`TASK-020` (blocked)**: `C1–C4` diagnostic — `60/60` citations resolve to chunks; the low scores come from long non-answering clauses, a structural composer limitation rather than a fixable defect.
+- **Formal pass2 (`eef5c20`)**: **`24/29` gates**; `C5=1.0`; public `0.9333/0.8007`; Track B `0.915/0.6664/0.7195` with `p95 = 145.1ms`; `C1–C4 = 0.889/0.2901/0.3264/0.2411`; evidence in `runs/ACCEPT-FINAL/pass2/`.
+- **`D-008`**: thresholds unchanged; `B1` and `C1–C4` disclosed as open items; conclusion remains **条件通过**. Host reboots and the proxy outage are recorded in `runs/ACCEPT-FINAL/host-stability.json`.
+
 ## 2026-12-02 — TASK-006 / TASK-007 Stage 4 offline closure, §9 Track B supersede, and `answer.py` refactor
 
 - **`TASK-006` (`37f47ff`)**: Closed deterministic offline `accept512` (`acceptance-v6`, `citation_resolution=1.0`, `misanswer_rate=0.0`, `refusal_channel=1.0`, `answer_p95_ms=277.0ms`, `F1=1`), fixed `dump_arm.py` evidence-sufficiency grounding (`eval_public abstain_accuracy=1.0`), added `--diagnose-dev` in `tune_trackb_cv.py` (`150 dev oracle=0.9733`, 5-fold CV `maxp_ce_tuned` `depth=100` -> `full200 0.935/0.6538/0.7065`, single `50 test 0.9200/0.6401/0.6639`), revised `Y-022` to achieve `30/30 auto_verified` in `ragas-ref-30.jsonl`, and added `answer_v3/slot_synthesis.py`.
