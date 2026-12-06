@@ -12,10 +12,18 @@ import re
 from typing import Any
 
 _NUMBER_RE = re.compile(r"\d+(?:\.\d+)?")
+#: Punctuation that OCR, markdown and model formatting routinely add or drop.
+#: It is ignored when matching a quote so that a verbatim quote still verifies.
+_QUOTE_NOISE = re.compile(r"[\s，,。.！!？?：:；;、“”‘’\"'（）()《》〈〉【】\[\]{}<>—\-…·~`|｜]")
 
 
 def normalize(text: str) -> str:
     return re.sub(r"\s+", "", text or "")
+
+
+def normalize_quote(text: str) -> str:
+    """Drop punctuation so a verbatim quote still matches after formatting drift."""
+    return _QUOTE_NOISE.sub("", text or "")
 
 
 def numbers(text: str) -> set[str]:
@@ -47,7 +55,7 @@ def validate_answer(payload: dict[str, Any], chunks: dict[str, str]) -> tuple[bo
         cited = " ".join(chunks[item] for item in citations)
         if not quote:
             errors.append(f"sentence {index}: no quote")
-        elif normalize(quote) not in normalize(cited):
+        elif normalize_quote(quote) not in normalize_quote(cited):
             errors.append(f"sentence {index}: quote not found in cited text")
         ungrounded = [number for number in numbers(text) if number not in numbers(cited)]
         if ungrounded:

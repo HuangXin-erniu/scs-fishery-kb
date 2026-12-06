@@ -13,6 +13,11 @@ from .config import load_dotenv
 
 PROMPT_VERSION = "rag-v3"
 
+#: Upper bound for the empty-completion retry escalation. A reasoning model can
+#: spend the whole ``max_tokens`` budget on hidden reasoning and return an empty
+#: ``content``; retrying with the same (or a smaller) budget cannot recover.
+EMPTY_RETRY_CAP = 8192
+
 
 class LLMError(RuntimeError):
     """Raised when the configured LLM endpoint cannot be used."""
@@ -217,7 +222,10 @@ class LLMClient:
                 elapsed_ms=elapsed_ms,
                 outcome="empty",
             )
-            budget = max(budget, 1500)
+            # The previous ``max(budget, 1500)`` was a no-op for any caller that
+            # already asked for 1500+ tokens, so an empty completion repeated the
+            # same request and failed again. Escalate the budget instead.
+            budget = min(max(budget * 2, 2048), EMPTY_RETRY_CAP)
         raise LLMError(f"model returned an empty completion after 2 attempts ({stage or 'call'})")
 
     def chat_json(

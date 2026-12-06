@@ -120,18 +120,25 @@ def _c5_stats(rows: list[tuple[str, list[str]]], indexed_docs: set[str]) -> dict
     attempts = len(rows)
     traceable = 0
     fallbacks = 0
+    reasons: dict[str, int] = {}
     for reason, citations in rows:
         if reason != "cited_llm" or not citations:
             fallbacks += 1
+            key = reason if reason != "cited_llm" else "fallback:empty_citations"
+            reasons[key] = reasons.get(key, 0) + 1
             continue
         if all(doc in indexed_docs for doc in citations):
             traceable += 1
         else:
             fallbacks += 1
+            reasons["fallback:unresolved_citation"] = (
+                reasons.get("fallback:unresolved_citation", 0) + 1
+            )
     return {
         "llm_attempts": attempts,
         "llm_traceable": traceable,
         "fallbacks": fallbacks,
+        "llm_fallback_reasons": reasons,
         "citation_validity": round(traceable / attempts, 4) if attempts else None,
     }
 
@@ -143,15 +150,21 @@ def _measure_llm_arm(svc: Any, rows: list[dict[str, Any]]) -> list[tuple[str, li
     os.environ["SCS_FKB_ANSWER_ARM"] = "auto"
     os.environ["SCS_FKB_ANSWER_CACHE"] = "off"
     results: list[tuple[str, list[str]]] = []
+    detailed = getattr(svc, "cited_answer_detailed", None)
     try:
         for row in rows:
+            question = str(row.get("question") or "")
             try:
-                result = svc.cited_answer(str(row.get("question") or ""))
+                if callable(detailed):
+                    result, status = detailed(question)
+                else:
+                    result = svc.cited_answer(question)
+                    status = "cited_llm" if result is not None else "fallback"
             except Exception:  # noqa: BLE001 - a crashed arm is a fallback, not a run failure
-                results.append(("fallback", []))
+                results.append(("fallback:exception", []))
                 continue
             if result is None:
-                results.append(("fallback", []))
+                results.append((status or "fallback", []))
                 continue
             answer = getattr(result, "answer", None)
             results.append(
@@ -355,6 +368,7 @@ def main(argv: list[str] | None = None) -> int:
         "llm_attempts": c5["llm_attempts"],
         "llm_traceable": c5["llm_traceable"],
         "fallbacks": c5["fallbacks"],
+        "llm_fallback_reasons": c5.get("llm_fallback_reasons") or {},
         "judge_range_max": variant["judge_range_max"],
         "judge_range_mean": variant["judge_range_mean"],
         "variant_complete_rows": variant["variant_complete_rows"],

@@ -375,21 +375,32 @@ class AnswerService:
 
     def _cited_answer(self, question: str, filters: Any) -> StandardResult | None:
         """Optional LLM arm: every sentence must carry a verified citation."""
+        return self.cited_answer_detailed(question, filters)[0]
+
+    def cited_answer_detailed(
+        self, question: str, filters: Any = None
+    ) -> tuple[StandardResult | None, str]:
+        """Optional LLM arm plus a machine-readable fallback reason."""
         if os.environ.get("SCS_FKB_ANSWER_ARM", "").strip().lower() not in {"auto", "llm"}:
-            return None
+            return None, "disabled"
         try:
             hits = self._standard_hits(question, filters)
-            if not hits:
-                return None
+        except Exception as exc:  # noqa: BLE001 - optional arm must never break the slot path
+            return None, f"hits_error:{type(exc).__name__}"
+        if not hits:
+            return None, "no_hits"
+        try:
             pack = build_evidence_pack(
                 hits, max_items=8, registry=self._registry, index_version=self.index_version
             )
             client = LLMClient(LLMConfig.from_env())
             result = answer_with_citations(question, pack, client)
-        except Exception:  # noqa: BLE001 - optional arm must never break the slot path
-            return None
+        except Exception as exc:  # noqa: BLE001 - optional arm must never break the slot path
+            return None, f"llm_error:{type(exc).__name__}"
         if not result.get("ok"):
-            return None
+            errors = [str(item) for item in result.get("errors") or []]
+            code = errors[0].split(":")[0] if errors else "invalid"
+            return None, f"validation:{code}"
         payload = result.get("payload") or {}
         labels = {
             str(item.chunk.chunk_id): f"{item.chunk.doc_id} §{item.chunk.section}"
@@ -431,7 +442,7 @@ class AnswerService:
                 "conclusion": "",
                 "gap": list(payload.get("gaps") or []),
             },
-        )
+        ), "cited_llm"
 
     def cited_answer(self, question: str, filters: Any = None) -> StandardResult | None:
         """Public entry to the optional LLM cited arm.
