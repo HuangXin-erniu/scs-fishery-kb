@@ -468,6 +468,9 @@ def _needs_reranker(names: list[str], profiles: dict[str, Any]) -> bool:
 
 
 def main(argv: list[str] | None = None) -> int:
+    from scs_fkb.resources import peak_rss_mb
+    from scs_fkb.resources import start as start_resources
+
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--data-root", default=os.environ.get("SCS_FKB_DATA_ROOT"))
     parser.add_argument("--config", default="configs/eval-trackb.yaml")
@@ -483,10 +486,20 @@ def main(argv: list[str] | None = None) -> int:
         help="timed retrieval passes per query; acceptance uses 3 and reports the median",
     )
     parser.add_argument("--ablation", action="store_true")
+    parser.add_argument(
+        "--force",
+        action="store_true",
+        help="run even when the shared host is above its load or memory guardrail",
+    )
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args(argv)
     if not args.data_root:
         print("error: set SCS_FKB_DATA_ROOT or pass --data-root", file=sys.stderr)
+        return 2
+    try:
+        resources = start_resources("eval-trackb", force=args.force)
+    except RuntimeError as exc:
+        print(f"error: {exc}", file=sys.stderr)
         return 2
     root = Path(args.data_root).expanduser().resolve()
     config = yaml.safe_load(Path(args.config).read_text(encoding="utf-8"))
@@ -570,6 +583,7 @@ def main(argv: list[str] | None = None) -> int:
             n_boot=args.bootstrap,
             cached_rrf=cached_rrf if same_base else {},
         )
+    report["resources"] = {**resources, "peak_rss_mb": peak_rss_mb()}
     print(json.dumps(report, ensure_ascii=False, indent=2))
     if args.run_root:
         directory = Path(args.run_root).expanduser().resolve() / "P26-PHASE4"

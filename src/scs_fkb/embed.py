@@ -4,6 +4,8 @@ import hashlib
 import math
 from typing import Protocol
 
+from .resources import default_threads, force_cpu
+
 DEFAULT_MODEL = "BAAI/bge-small-zh-v1.5"
 
 
@@ -54,7 +56,12 @@ class FastEmbedEncoder:
         from fastembed import TextEmbedding
 
         self.model_id = model_name
-        self._model = TextEmbedding(model_name=model_name, cache_dir=cache_dir)
+        kwargs: dict[str, object] = {"threads": default_threads()}
+        if force_cpu():
+            # The host GPU is shared with other tenants; evaluations stay on CPU.
+            kwargs["providers"] = ["CPUExecutionProvider"]
+            kwargs["cuda"] = False
+        self._model = TextEmbedding(model_name=model_name, cache_dir=cache_dir, **kwargs)
         self.dim = int(self._model.embedding_size)
 
     def embed_passages(self, texts: list[str]) -> list[list[float]]:

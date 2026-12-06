@@ -675,14 +675,27 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="accept auto_verified refs",
     )
+    parser.add_argument(
+        "--force",
+        action="store_true",
+        help="run even when the shared host is above its load or memory guardrail",
+    )
     parser.add_argument("--json", action="store_true", help="print acceptance.json to stdout")
     return parser
 
 
 def main(argv: list[str] | None = None) -> int:
+    from scs_fkb.resources import peak_rss_mb
+    from scs_fkb.resources import start as start_resources
+
     args = build_parser().parse_args(argv)
     if not args.data_root:
         print("error: set SCS_FKB_DATA_ROOT or pass --data-root", file=sys.stderr)
+        return 2
+    try:
+        resources = start_resources("accept-all", force=args.force)
+    except RuntimeError as exc:
+        print(f"error: {exc}", file=sys.stderr)
         return 2
     data_root = Path(args.data_root).expanduser().resolve()
     run_root = Path(args.run_root or ROOT / "runs").expanduser().resolve()
@@ -810,6 +823,7 @@ def main(argv: list[str] | None = None) -> int:
         "generated_at": _now(),
         "commit": evidence["commit"],
         "index_version": evidence["index_version"],
+        "resources": {**resources, "peak_rss_mb": peak_rss_mb()},
         "steps": steps,
         "metrics": metrics,
         "gates": gates,

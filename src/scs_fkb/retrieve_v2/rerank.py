@@ -4,6 +4,8 @@ from collections.abc import Callable, Sequence
 from dataclasses import replace
 from typing import Any
 
+from ..resources import default_threads, force_cpu
+
 DEFAULT_RERANKER = "BAAI/bge-reranker-v2-m3-int8"
 
 
@@ -32,7 +34,13 @@ class Reranker:
         if self._model is None:
             from fastembed.rerank.cross_encoder import TextCrossEncoder
 
-            self._model = TextCrossEncoder(model_name=self.model_name, cache_dir=self.cache_dir)
+            kwargs: dict[str, object] = {"threads": default_threads()}
+            if force_cpu():
+                kwargs["providers"] = ["CPUExecutionProvider"]
+                kwargs["cuda"] = False
+            self._model = TextCrossEncoder(
+                model_name=self.model_name, cache_dir=self.cache_dir, **kwargs
+            )
         return [float(value) for value in self._model.rerank(query, texts)]
 
     def score_pairs(self, query: str, texts: Sequence[str]) -> list[float]:
