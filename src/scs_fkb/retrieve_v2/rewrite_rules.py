@@ -48,6 +48,29 @@ RULES: tuple[tuple[tuple[str, ...], str], ...] = (
         ("程序", "流程", "步骤", "手续", "告知", "听证"),
         "程序 告知 听证 决定 送达",
     ),
+    # Species and hydrology bridges: the corpus names the protected species and the
+    # oceanographic products, while questions often use market or colloquial wording.
+    # These rules only append domain terms; they never remove or rewrite the query.
+    (
+        ("鲎",),
+        "鲎 中国鲎 保护动物 国家重点保护 名录 时间效力",
+    ),
+    (
+        ("海马",),
+        "海马 保护动物 野生动物 名录 捕捞 经营",
+    ),
+    (
+        ("海温", "水温"),
+        "海温 水温 渔场 变动 作业区 遥感",
+    ),
+    (
+        ("海洋牧场",),
+        "海洋牧场 用海 下网 休渔 管理",
+    ),
+    (
+        ("轮机长", "大管轮"),
+        "船员 职务 配备 空缺 临时 任职",
+    ),
 )
 
 
