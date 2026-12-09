@@ -166,6 +166,10 @@ documents:
 - POL-MOA-202609-07
 - POL-MOA-202609-08
 - POL-MOA-202609-09
+- POL-PEN-PROC
+- POL-CONS
+- POL-PEN-FISH
+- POL-MUTUAL
 chunking:
   max_fallback_chars: 800
 retrieval:
