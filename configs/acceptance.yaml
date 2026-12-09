@@ -37,6 +37,17 @@ required:
     - "0.9545"
     - "0.0714"
     - "141"
+  docs/requirements-baseline.md:
+    - "2026-12-09"
+  docs/expert-review-protocol.md:
+    - "automated_independent"
+    - "ALCE"
+  docs/remediation-ledger.md:
+    - "361db82"
+    - "0.935"
+  docs/expert-review-automated.md:
+    - "automated_independent"
+    - "整改后复评"
   docs/technical-report.md:
     - "0.9545"
     - "0.8277"

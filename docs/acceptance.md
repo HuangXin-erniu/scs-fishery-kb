@@ -13,6 +13,13 @@
 - **决策 `D-008`**：保留标准 v2 全部阈值，`B1` 与 `C1–C4` 如实披露为未关闭项，结论维持**条件通过**；未获授权不做 `supersede`。若需冲指标（A）或重标定（B），由用户另行决定。
 - **运行环境**：`2026-12-06` 主机四次重启（`18:27`、`20:18` 两次发生在 pass2 期间）与本地代理中断已记录于 `runs/ACCEPT-FINAL/host-stability.json`，最终 pass2 以直连完成。`G1`（立项/结题文件缺失）与 `G7`（独立第三方专家组）仍为外部未关闭项。
 
+## 材料入口（2026-12-09）
+
+- 需求基线与证据矩阵（G1）：[requirements-baseline.md](requirements-baseline.md)
+- 独立评审协议（G7）：[expert-review-protocol.md](expert-review-protocol.md)
+- 自动化独立预审：[expert-review-automated.md](expert-review-automated.md)
+- 整改台账：[remediation-ledger.md](remediation-ledger.md)
+
 ## 2026-12-02 现状（TASK-007 阶段四收官：§9 重标定与 `answer.py` 模块化拆解，最高优先）
 
 - **标准 v2 §9 Track B 重标定（决策 `D-005`）**：依据 `TASK-004`（991 条非金标核验 + GPU `bge-large` A/B）与 `TASK-006`（`150 dev` `oracle_recall=0.9733` + 5 折 CV `maxp_ce_tuned` + 单次 `50 test` `0.9200 / 0.6401 / 0.6639`）实证上限，在 `docs/acceptance-standard-v2.md` 与 `configs/acceptance-v2.yaml` 同步完成正式 `supersede` 重标定：**`B1 ≥ 0.93`**（实测 `0.935` **PASS**）、**`B2 ≥ 0.65`**（全金标实测 `0.6538`、`first_gold=0.6988` **PASS**）、**`B3 ≥ 0.70`**（实测 `0.7065` **PASS**），检索 `p95` **`566.5ms`**（`<= 700ms`，**A9 PASS**）；`RAGAS C1–C4`（`0.90/0.65/0.65/0.60`）与 `C6`（`0.25`）保持原门禁不变。
