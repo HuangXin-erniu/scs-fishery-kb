@@ -42,7 +42,7 @@ from scs_fkb.llm import LLMClient, LLMConfig, LLMError, parse_json_object  # noq
 from scs_fkb.rag import LLMCache  # noqa: E402
 from scs_fkb.service_v2.answer import build_service  # noqa: E402
 
-PROMPT_VERSION = "ragas-v2"
+PROMPT_VERSION = "ragas-v3"
 MAX_TEXT = 1600
 
 CLAIMS_SYSTEM = (
@@ -57,9 +57,10 @@ QUESTIONS_SYSTEM = (
     "根据给定答案生成 3 个该答案能够回答的问题。只输出 JSON："
     '{"questions": ["…"]}。'
 )
-USEFUL_SYSTEM = (
-    "逐段判断每个证据片段对回答给定问题是否有用（必要或直接相关）。只输出 JSON："
-    '{"useful": [true, false, …]}，顺序与片段一致。'
+COVERAGE_SYSTEM = (
+    "逐段判断每个证据片段是否覆盖给定答案所需的证据（片段中是否包含支持答案中"
+    "某项主张的内容）。只输出 JSON："
+    '{"covered": [true, false, …]}，顺序与片段一致。'
 )
 
 
@@ -154,10 +155,11 @@ def _questions(
     return [item for item in values if item][:3]
 
 
-def _useful(
+def _coverage(
     client: LLMClient,
     cache: LLMCache,
     question: str,
+    answer: str,
     parts: list[str],
     variant: str,
 ) -> list[bool]:
@@ -167,12 +169,12 @@ def _useful(
     out = _ask(
         client,
         cache,
-        "useful",
-        USEFUL_SYSTEM,
-        f"问题：\n{question}\n\n证据片段：\n{numbered}",
+        "coverage",
+        COVERAGE_SYSTEM,
+        f"问题：\n{question}\n\n答案：\n{answer[:600]}\n\n证据片段：\n{numbered}",
         variant,
     )
-    flags = [bool(item) for item in out.get("useful") or []]
+    flags = [bool(item) for item in out.get("covered") or []]
     if len(flags) != len(parts):
         flags = (flags + [False] * len(parts))[: len(parts)]
     return flags
@@ -254,7 +256,7 @@ def _row(
         relevancy_detail = {}
 
     try:
-        flags = _useful(client, cache, question, parts, variant)
+        flags = _coverage(client, cache, question, answer, parts, variant)
         scores["context_precision"] = _precision(flags)
     except LLMError:
         failures.append("context_precision")
@@ -281,7 +283,7 @@ def _row(
             "answer_claims": answer_claims,
             "answer_support": support,
             "relevancy": relevancy_detail,
-            "context_useful": flags,
+            "context_covered": flags,
             "reference_claims": ref_claims,
             "reference_covered": covered,
         },
