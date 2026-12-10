@@ -1,4 +1,5 @@
 # 整改台账（路线 A）
+n> 可行域边界与扩容影响见 [revaluation-evidence.md](revaluation-evidence.md)。
 
 **生成时间**：2026-12-09
 **依据**：自动化独立评审（`docs/expert-review-automated.md`）、正式 pass2（`eef5c20`）、B1 修复测量、决策 `D-009`
