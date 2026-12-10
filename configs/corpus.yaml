@@ -86,6 +86,7 @@ sources:
     channel: main
     parseable: true
     note: Registered in the main index.
+    note: Registered in the main index.
   lifecycle: active
   source_class: normative
   currency:
@@ -127,6 +128,7 @@ sources:
     channel: main
     parseable: true
     note: Registered in the main index.
+    note: Registered in the main index.
   lifecycle: active
   source_class: normative
   currency:
@@ -167,6 +169,7 @@ sources:
     channel: main
     parseable: true
     note: Registered in the main index.
+    note: Registered in the main index.
   lifecycle: active
   source_class: normative
   currency:
@@ -204,6 +207,7 @@ sources:
     channel: main
     parseable: true
     note: Registered in the main index.
+    note: Registered in the main index.
   lifecycle: active
   source_class: normative
   currency:
@@ -239,6 +243,7 @@ sources:
     channel: main
     parseable: true
     note: Registered in the main index.
+    note: Registered in the main index.
   lifecycle: active
   source_class: normative
   currency:
@@ -273,6 +278,7 @@ sources:
   retrieval:
     channel: main
     parseable: true
+    note: Registered in the main index.
     note: Registered in the main index.
   lifecycle: active
   source_class: normative
@@ -310,6 +316,7 @@ sources:
     channel: main
     parseable: true
     note: Registered in the main index.
+    note: Registered in the main index.
   lifecycle: active
   source_class: normative
   currency:
@@ -345,6 +352,7 @@ sources:
   retrieval:
     channel: main
     parseable: true
+    note: Registered in the main index.
     note: Registered in the main index.
   lifecycle: active
   source_class: normative
@@ -382,6 +390,7 @@ sources:
     channel: main
     parseable: true
     note: Registered in the main index.
+    note: Registered in the main index.
   lifecycle: active
   source_class: normative
   currency:
@@ -417,6 +426,7 @@ sources:
   retrieval:
     channel: main
     parseable: true
+    note: Registered in the main index.
     note: Registered in the main index.
   lifecycle: active
   source_class: normative
@@ -455,6 +465,7 @@ sources:
     channel: main
     parseable: true
     note: Registered in the main index.
+    note: Registered in the main index.
   lifecycle: active
   source_class: normative
   currency:
@@ -492,6 +503,7 @@ sources:
   retrieval:
     channel: main
     parseable: true
+    note: Registered in the main index.
     note: Registered in the main index.
   lifecycle: active
   source_class: normative
@@ -533,6 +545,7 @@ sources:
   retrieval:
     channel: main
     parseable: true
+    note: Registered in the main index.
     note: Registered in the main index.
   lifecycle: active
   source_class: normative
@@ -582,6 +595,7 @@ sources:
     channel: main
     parseable: true
     note: Registered in the main index.
+    note: Registered in the main index.
   lifecycle: active
   source_class: normative
   currency:
@@ -618,6 +632,7 @@ sources:
   retrieval:
     channel: main
     parseable: true
+    note: Registered in the main index.
     note: Registered in the main index.
   lifecycle: active
   source_class: normative
@@ -773,6 +788,7 @@ sources:
     channel: main
     parseable: true
     note: Registered in the main index.
+    note: Registered in the main index.
   lifecycle: active
   source_class: normative
   currency:
@@ -883,6 +899,7 @@ sources:
     channel: main
     parseable: true
     note: Registered in the main index.
+    note: Registered in the main index.
   lifecycle: active
   source_class: normative
   currency:
@@ -921,6 +938,7 @@ sources:
   retrieval:
     channel: main
     parseable: true
+    note: Registered in the main index.
     note: OCR text derivative; the image PDF remains the provenance copy.
   provenance_ocr:
     of: raw/STD-SPEC-076/national-key-protected-wildlife-list-2021.pdf
@@ -968,6 +986,7 @@ sources:
     channel: main
     parseable: true
     note: Registered in the main index.
+    note: Registered in the main index.
   lifecycle: active
   source_class: normative
   currency:
@@ -1002,6 +1021,7 @@ sources:
   retrieval:
     channel: main
     parseable: true
+    note: Registered in the main index.
     note: Registered in the main index.
   lifecycle: active
   source_class: normative
@@ -1043,6 +1063,7 @@ sources:
     channel: main
     parseable: true
     note: Registered in the main index.
+    note: Registered in the main index.
   lifecycle: active
   source_class: normative
   currency:
@@ -1079,6 +1100,7 @@ sources:
   retrieval:
     channel: main
     parseable: true
+    note: Registered in the main index.
     note: Registered in the main index.
   lifecycle: active
   source_class: normative
@@ -1117,6 +1139,7 @@ sources:
     channel: main
     parseable: true
     note: Registered in the main index.
+    note: Registered in the main index.
   lifecycle: active
   source_class: standard
   currency:
@@ -1154,6 +1177,7 @@ sources:
   retrieval:
     channel: main
     parseable: true
+    note: Registered in the main index.
     note: Registered in the main index.
   lifecycle: active
   source_class: standard
@@ -1195,6 +1219,7 @@ sources:
     channel: main
     parseable: true
     note: Registered in the main index.
+    note: Registered in the main index.
   lifecycle: active
   source_class: standard
   currency:
@@ -1235,6 +1260,7 @@ sources:
     channel: main
     parseable: true
     note: Registered in the main index.
+    note: Registered in the main index.
   lifecycle: active
   source_class: standard
   currency:
@@ -1273,6 +1299,7 @@ sources:
   retrieval:
     channel: main
     parseable: true
+    note: Registered in the main index.
     note: Registered in the main index.
   lifecycle: active
   source_class: standard
@@ -1554,6 +1581,7 @@ sources:
     channel: main
     parseable: true
     note: Registered in the main index.
+    note: Registered in the main index.
   lifecycle: active
   source_class: reference
   currency:
@@ -1592,6 +1620,7 @@ sources:
   retrieval:
     channel: main
     parseable: true
+    note: Registered in the main index.
     note: Registered in the main index.
   lifecycle: active
   source_class: reference
@@ -2476,6 +2505,7 @@ sources:
   retrieval:
     channel: main
     parseable: true
+    note: Registered in the main index.
     note: Registered in the main index for terminology evidence.
   lifecycle: active
   source_class: normative
@@ -2523,6 +2553,7 @@ sources:
   retrieval:
     channel: main
     parseable: true
+    note: Registered in the main index.
     note: Registered in the main index for terminology evidence.
   lifecycle: active
   source_class: normative
@@ -2568,6 +2599,7 @@ sources:
   retrieval:
     channel: main
     parseable: true
+    note: Registered in the main index.
     note: Registered in the main index for terminology evidence.
   lifecycle: active
   source_class: normative
@@ -2612,6 +2644,7 @@ sources:
   retrieval:
     channel: main
     parseable: true
+    note: Registered in the main index.
     note: Registered in the main index for terminology evidence.
   lifecycle: active
   source_class: reference
@@ -2656,6 +2689,7 @@ sources:
   retrieval:
     channel: main
     parseable: true
+    note: Registered in the main index.
     note: Registered in the main index for terminology evidence.
   lifecycle: active
   source_class: normative
@@ -2700,6 +2734,7 @@ sources:
   retrieval:
     channel: main
     parseable: true
+    note: Registered in the main index.
     note: Registered in the main index for terminology evidence.
   lifecycle: active
   source_class: official_statistics
@@ -2741,6 +2776,7 @@ sources:
   retrieval:
     channel: main
     parseable: true
+    note: Registered in the main index.
     note: Registered in the main index for terminology evidence.
   lifecycle: active
   source_class: normative
@@ -2785,6 +2821,7 @@ sources:
   retrieval:
     channel: main
     parseable: true
+    note: Registered in the main index.
     note: Registered in the main index for terminology evidence.
   lifecycle: active
   source_class: reference
@@ -2827,6 +2864,7 @@ sources:
   retrieval:
     channel: main
     parseable: true
+    note: Registered in the main index.
     note: Registered in the main index for terminology evidence.
   lifecycle: active
   source_class: normative
@@ -2870,6 +2908,7 @@ sources:
   retrieval:
     channel: main
     parseable: true
+    note: Registered in the main index.
     note: Registered in the main index for terminology evidence.
   lifecycle: active
   source_class: reference
@@ -2911,6 +2950,7 @@ sources:
   retrieval:
     channel: main
     parseable: true
+    note: Registered in the main index.
     note: Registered in the main index for terminology evidence.
   lifecycle: active
   source_class: normative
@@ -2955,6 +2995,7 @@ sources:
   retrieval:
     channel: main
     parseable: true
+    note: Registered in the main index.
     note: Registered in the main index for terminology evidence.
   lifecycle: active
   source_class: reference
@@ -2997,6 +3038,7 @@ sources:
   retrieval:
     channel: main
     parseable: true
+    note: Registered in the main index.
     note: Registered in the main index for terminology evidence.
   lifecycle: active
   source_class: normative
@@ -3039,6 +3081,7 @@ sources:
   retrieval:
     channel: main
     parseable: true
+    note: Registered in the main index.
     note: Registered in the main index for terminology evidence.
   lifecycle: active
   source_class: standard
@@ -3083,6 +3126,7 @@ sources:
   retrieval:
     channel: main
     parseable: true
+    note: Registered in the main index.
     note: Registered for the acceptance corpus gap.
   lifecycle: active
   source_class: normative
@@ -3129,6 +3173,7 @@ sources:
   retrieval:
     channel: main
     parseable: true
+    note: Registered in the main index.
     note: Registered for the acceptance corpus gap.
   lifecycle: active
   source_class: normative
@@ -3176,6 +3221,7 @@ sources:
   retrieval:
     channel: main
     parseable: true
+    note: Registered in the main index.
     note: Registered for the acceptance corpus gap.
   lifecycle: active
   source_class: normative
@@ -3223,6 +3269,7 @@ sources:
   retrieval:
     channel: main
     parseable: true
+    note: Registered in the main index.
     note: Registered for the acceptance corpus gap.
   lifecycle: active
   source_class: normative
@@ -3269,6 +3316,7 @@ sources:
   retrieval:
     channel: main
     parseable: true
+    note: Registered in the main index.
     note: Registered for the acceptance corpus gap.
   lifecycle: active
   source_class: normative
@@ -3315,6 +3363,7 @@ sources:
   retrieval:
     channel: main
     parseable: true
+    note: Registered in the main index.
     note: Registered for the acceptance corpus gap.
   lifecycle: active
   source_class: normative
@@ -3362,6 +3411,7 @@ sources:
   retrieval:
     channel: main
     parseable: true
+    note: Registered in the main index.
     note: Registered for the acceptance corpus gap.
   lifecycle: active
   source_class: normative
@@ -3408,6 +3458,7 @@ sources:
   retrieval:
     channel: main
     parseable: true
+    note: Registered in the main index.
     note: Registered for the acceptance corpus gap.
   lifecycle: active
   source_class: standard
@@ -3454,6 +3505,7 @@ sources:
   retrieval:
     channel: main
     parseable: true
+    note: Registered in the main index.
     note: Registered for the acceptance corpus gap.
   lifecycle: active
   source_class: reference
@@ -3501,6 +3553,7 @@ sources:
   retrieval:
     channel: main
     parseable: true
+    note: Registered in the main index.
     note: Registered for the acceptance corpus gap.
   lifecycle: active
   source_class: reference
@@ -3547,6 +3600,7 @@ sources:
   retrieval:
     channel: main
     parseable: true
+    note: Registered in the main index.
     note: Registered for the acceptance corpus gap.
   lifecycle: active
   source_class: reference
@@ -3594,6 +3648,7 @@ sources:
   retrieval:
     channel: main
     parseable: true
+    note: Registered in the main index.
     note: Registered for the acceptance corpus gap.
   lifecycle: active
   source_class: normative
@@ -3641,6 +3696,7 @@ sources:
   retrieval:
     channel: main
     parseable: true
+    note: Registered in the main index.
     note: Registered for the acceptance corpus gap.
   lifecycle: active
   source_class: normative
@@ -3733,6 +3789,7 @@ sources:
   retrieval:
     channel: main
     parseable: true
+    note: Registered in the main index.
     note: Registered for the acceptance corpus gap (batch 2).
   lifecycle: active
   source_class: official_statistics
@@ -3778,6 +3835,7 @@ sources:
   retrieval:
     channel: main
     parseable: true
+    note: Registered in the main index.
     note: Registered for the acceptance corpus gap (batch 2).
   lifecycle: active
   source_class: normative
@@ -3831,6 +3889,7 @@ sources:
   retrieval:
     channel: main
     parseable: true
+    note: Registered in the main index.
     note: Registered for the acceptance corpus gap (batch 2).
   lifecycle: active
   source_class: standard
@@ -3876,6 +3935,7 @@ sources:
   retrieval:
     channel: main
     parseable: true
+    note: Registered in the main index.
     note: Registered for the acceptance corpus gap (batch 2).
   lifecycle: active
   source_class: normative
@@ -3923,6 +3983,7 @@ sources:
   retrieval:
     channel: main
     parseable: true
+    note: Registered in the main index.
     note: Registered for the acceptance corpus gap (batch 2).
   lifecycle: active
   source_class: normative
@@ -3968,6 +4029,7 @@ sources:
   retrieval:
     channel: main
     parseable: true
+    note: Registered in the main index.
     note: Registered for the acceptance corpus gap (batch 2).
   lifecycle: active
   source_class: normative
@@ -4015,6 +4077,7 @@ sources:
   retrieval:
     channel: main
     parseable: true
+    note: Registered in the main index.
     note: Registered for the acceptance corpus gap (batch 2).
   lifecycle: active
   source_class: reference
@@ -4060,6 +4123,7 @@ sources:
   retrieval:
     channel: main
     parseable: true
+    note: Registered in the main index.
     note: Registered for the acceptance corpus gap (batch 2).
   lifecycle: active
   source_class: standard
@@ -4105,6 +4169,7 @@ sources:
   retrieval:
     channel: main
     parseable: true
+    note: Registered in the main index.
     note: Registered for the acceptance coverage gap (batch 3).
   lifecycle: active
   source_class: normative
@@ -4154,6 +4219,7 @@ sources:
     channel: main
     parseable: true
     note: Registered in the main index.
+    note: Registered in the main index.
   lifecycle: active
   source_class: normative
   currency:
@@ -4201,6 +4267,7 @@ sources:
     channel: main
     parseable: true
     note: Registered in the main index.
+    note: Registered in the main index.
   lifecycle: active
   source_class: normative
   currency:
@@ -4247,6 +4314,7 @@ sources:
     channel: main
     parseable: true
     note: Registered in the main index.
+    note: Registered in the main index.
   lifecycle: active
   source_class: normative
   currency:
@@ -4292,6 +4360,7 @@ sources:
   retrieval:
     channel: main
     parseable: true
+    note: Registered in the main index.
     note: Registered in the main index.
   lifecycle: active
   source_class: normative
@@ -4340,6 +4409,7 @@ sources:
     channel: main
     parseable: true
     note: Registered in the main index.
+    note: Registered in the main index.
   lifecycle: active
   source_class: normative
   currency:
@@ -4387,6 +4457,7 @@ sources:
     channel: main
     parseable: true
     note: Registered in the main index.
+    note: Registered in the main index.
   lifecycle: active
   source_class: normative
   currency:
@@ -4423,6 +4494,7 @@ sources:
   retrieval:
     channel: main
     parseable: true
+    note: Registered in the main index.
     note: canonical practical source; main index
   lifecycle: active
   license: public
@@ -4504,6 +4576,7 @@ sources:
   retrieval:
     channel: main
     parseable: true
+    note: Registered in the main index.
     note: canonical practical source; main index
   lifecycle: active
   license: public
@@ -4585,6 +4658,7 @@ sources:
   retrieval:
     channel: main
     parseable: true
+    note: Registered in the main index.
     note: canonical practical source; main index
   lifecycle: active
   license: public
@@ -4668,6 +4742,7 @@ sources:
   retrieval:
     channel: main
     parseable: true
+    note: Registered in the main index.
     note: canonical practical source; main index
   lifecycle: active
   license: public
@@ -4751,6 +4826,7 @@ sources:
   retrieval:
     channel: main
     parseable: true
+    note: Registered in the main index.
     note: canonical practical source; main index
   lifecycle: active
   license: public
@@ -4831,6 +4907,7 @@ sources:
   retrieval:
     channel: main
     parseable: true
+    note: Registered in the main index.
     note: canonical practical source; main index
   lifecycle: active
   license: public
@@ -4912,6 +4989,7 @@ sources:
   retrieval:
     channel: main
     parseable: true
+    note: Registered in the main index.
     note: canonical practical source; main index
   lifecycle: active
   license: public
@@ -4993,6 +5071,7 @@ sources:
   retrieval:
     channel: main
     parseable: true
+    note: Registered in the main index.
     note: canonical practical source; main index
   lifecycle: active
   license: public
@@ -5074,6 +5153,7 @@ sources:
   retrieval:
     channel: main
     parseable: true
+    note: Registered in the main index.
     note: canonical practical source; main index
   lifecycle: active
   license: public
@@ -5155,6 +5235,7 @@ sources:
   retrieval:
     channel: main
     parseable: true
+    note: Registered in the main index.
     note: canonical practical source; main index
   lifecycle: active
   license: public
@@ -5238,6 +5319,7 @@ sources:
   retrieval:
     channel: main
     parseable: true
+    note: Registered in the main index.
     note: canonical practical source; main index
   lifecycle: active
   license: public
@@ -5321,6 +5403,7 @@ sources:
   retrieval:
     channel: main
     parseable: true
+    note: Registered in the main index.
     note: canonical practical source; main index
   lifecycle: active
   license: public
@@ -5404,6 +5487,7 @@ sources:
   retrieval:
     channel: main
     parseable: true
+    note: Registered in the main index.
     note: canonical practical source; main index
   lifecycle: active
   license: public
@@ -5487,6 +5571,7 @@ sources:
   retrieval:
     channel: main
     parseable: true
+    note: Registered in the main index.
     note: canonical practical source; main index
   lifecycle: active
   license: public
@@ -5570,6 +5655,7 @@ sources:
   retrieval:
     channel: main
     parseable: true
+    note: Registered in the main index.
     note: canonical practical source; main index
   lifecycle: active
   license: public
@@ -5653,6 +5739,7 @@ sources:
   retrieval:
     channel: main
     parseable: true
+    note: Registered in the main index.
     note: canonical practical source; main index
   lifecycle: active
   license: public
@@ -5736,6 +5823,7 @@ sources:
   retrieval:
     channel: main
     parseable: true
+    note: Registered in the main index.
     note: canonical practical source; main index
   lifecycle: active
   license: public
@@ -5819,6 +5907,7 @@ sources:
   retrieval:
     channel: main
     parseable: true
+    note: Registered in the main index.
     note: canonical practical source; main index
   lifecycle: active
   license: public
@@ -5902,6 +5991,7 @@ sources:
   retrieval:
     channel: main
     parseable: true
+    note: Registered in the main index.
     note: canonical practical source; main index
   lifecycle: active
   license: public
@@ -5985,6 +6075,7 @@ sources:
   retrieval:
     channel: main
     parseable: true
+    note: Registered in the main index.
     note: canonical practical source; main index
   lifecycle: active
   license: public
@@ -6068,6 +6159,7 @@ sources:
   retrieval:
     channel: main
     parseable: true
+    note: Registered in the main index.
     note: provisional candidate; review before canonical promotion
   lifecycle: active
   license: public
@@ -6153,6 +6245,7 @@ sources:
   retrieval:
     channel: main
     parseable: true
+    note: Registered in the main index.
     note: canonical practical source; main index
   lifecycle: active
   license: public
@@ -6238,6 +6331,7 @@ sources:
   retrieval:
     channel: main
     parseable: true
+    note: Registered in the main index.
     note: canonical practical source; main index
   lifecycle: active
   license: public
@@ -6323,6 +6417,7 @@ sources:
   retrieval:
     channel: main
     parseable: true
+    note: Registered in the main index.
     note: canonical practical source; main index
   lifecycle: active
   license: public
@@ -6407,6 +6502,7 @@ sources:
   retrieval:
     channel: main
     parseable: true
+    note: Registered in the main index.
     note: canonical practical source; main index
   lifecycle: active
   license: public
@@ -6486,6 +6582,7 @@ sources:
   retrieval:
     channel: main
     parseable: true
+    note: Registered in the main index.
     note: provisional candidate; review before canonical promotion
   lifecycle: active
   license: public
@@ -6566,6 +6663,7 @@ sources:
   retrieval:
     channel: main
     parseable: true
+    note: Registered in the main index.
     note: canonical practical source; main index
   lifecycle: active
   license: public
@@ -6653,6 +6751,7 @@ sources:
   retrieval:
     channel: main
     parseable: true
+    note: Registered in the main index.
     note: canonical practical source; main index
   lifecycle: active
   license: public
@@ -6740,6 +6839,7 @@ sources:
   retrieval:
     channel: main
     parseable: true
+    note: Registered in the main index.
     note: canonical practical source; main index
   lifecycle: active
   license: public
@@ -6829,6 +6929,7 @@ sources:
   retrieval:
     channel: main
     parseable: true
+    note: Registered in the main index.
     note: canonical practical source; main index
   lifecycle: active
   license: public
@@ -6918,6 +7019,7 @@ sources:
   retrieval:
     channel: main
     parseable: true
+    note: Registered in the main index.
     note: canonical practical source; main index
   lifecycle: active
   license: public
@@ -7008,6 +7110,7 @@ sources:
   retrieval:
     channel: main
     parseable: true
+    note: Registered in the main index.
     note: canonical practical source; main index
   lifecycle: active
   license: public
@@ -7096,6 +7199,7 @@ sources:
   retrieval:
     channel: main
     parseable: true
+    note: Registered in the main index.
     note: canonical practical source; main index
   lifecycle: active
   license: public
@@ -7193,6 +7297,7 @@ sources:
   retrieval:
     channel: main
     parseable: true
+    note: Registered in the main index.
     note: News page; cited for the 2021 upgrade statement.
   lifecycle: active
   source_class: reference
@@ -7228,6 +7333,7 @@ sources:
   retrieval:
     channel: main
     parseable: true
+    note: Registered in the main index.
     note: Treaty text; used for rule definitions and signals.
   lifecycle: active
   source_class: normative
@@ -7261,6 +7367,7 @@ sources:
   retrieval:
     channel: main
     parseable: true
+    note: Registered in the main index.
     note: Official MOA gazette article.
   lifecycle: active
   source_class: normative
@@ -7296,6 +7403,7 @@ sources:
   retrieval:
     channel: main
     parseable: true
+    note: Registered in the main index.
     note: Official MOA gazette article.
   lifecycle: active
   source_class: normative
@@ -7331,6 +7439,7 @@ sources:
   retrieval:
     channel: main
     parseable: true
+    note: Registered in the main index.
     note: Official MOA gazette article.
   lifecycle: active
   source_class: normative
@@ -7366,6 +7475,7 @@ sources:
   retrieval:
     channel: main
     parseable: true
+    note: Registered in the main index.
     note: Official MOA gazette article.
   lifecycle: active
   source_class: normative
@@ -7401,6 +7511,7 @@ sources:
   retrieval:
     channel: main
     parseable: true
+    note: Registered in the main index.
     note: Official MOA gazette article.
   lifecycle: active
   source_class: normative
@@ -7436,6 +7547,7 @@ sources:
   retrieval:
     channel: main
     parseable: true
+    note: Registered in the main index.
     note: Official MOA gazette article.
   lifecycle: active
   source_class: normative
@@ -7471,6 +7583,7 @@ sources:
   retrieval:
     channel: main
     parseable: true
+    note: Registered in the main index.
     note: Official MOA gazette article.
   lifecycle: active
   source_class: normative
@@ -7506,6 +7619,7 @@ sources:
   retrieval:
     channel: main
     parseable: true
+    note: Registered in the main index.
     note: Official MOA gazette article.
   lifecycle: active
   source_class: normative
@@ -7541,6 +7655,7 @@ sources:
   retrieval:
     channel: main
     parseable: true
+    note: Registered in the main index.
     note: Official MOA gazette article.
   lifecycle: active
   source_class: normative
@@ -7576,6 +7691,7 @@ sources:
   retrieval:
     channel: main
     parseable: true
+    note: Registered in the main index.
     note: Official MOA gazette article.
   lifecycle: active
   source_class: normative
@@ -7611,6 +7727,7 @@ sources:
   retrieval:
     channel: main
     parseable: true
+    note: Registered in the main index.
     note: Official MOA gazette article.
   lifecycle: active
   source_class: normative
@@ -7646,6 +7763,7 @@ sources:
   retrieval:
     channel: main
     parseable: true
+    note: Registered in the main index.
     note: Official MOA gazette article.
   lifecycle: active
   source_class: normative
@@ -7681,6 +7799,7 @@ sources:
   retrieval:
     channel: main
     parseable: true
+    note: Registered in the main index.
     note: Official MOA gazette article.
   lifecycle: active
   source_class: normative
@@ -7716,6 +7835,7 @@ sources:
   retrieval:
     channel: main
     parseable: true
+    note: Registered in the main index.
     note: Official MOA gazette article.
   lifecycle: active
   source_class: normative
@@ -7751,6 +7871,7 @@ sources:
   retrieval:
     channel: main
     parseable: true
+    note: Registered in the main index.
     note: Official MOA gazette article.
   lifecycle: active
   source_class: normative
@@ -7786,6 +7907,7 @@ sources:
   retrieval:
     channel: main
     parseable: true
+    note: Registered in the main index.
     note: Official MOA gazette article.
   lifecycle: active
   source_class: normative
@@ -7821,6 +7943,7 @@ sources:
   retrieval:
     channel: main
     parseable: true
+    note: Registered in the main index.
     note: Official MOA gazette article.
   lifecycle: active
   source_class: normative
@@ -7856,6 +7979,7 @@ sources:
   retrieval:
     channel: main
     parseable: true
+    note: Registered in the main index.
     note: Official MOA gazette article.
   lifecycle: active
   source_class: normative
@@ -7891,6 +8015,7 @@ sources:
   retrieval:
     channel: main
     parseable: true
+    note: Registered in the main index.
     note: Official MOA gazette article.
   lifecycle: active
   source_class: normative
@@ -7926,6 +8051,7 @@ sources:
   retrieval:
     channel: main
     parseable: true
+    note: Registered in the main index.
     note: Official MOA gazette article.
   lifecycle: active
   source_class: normative
@@ -7961,6 +8087,7 @@ sources:
   retrieval:
     channel: main
     parseable: true
+    note: Registered in the main index.
     note: Official MOA gazette article.
   lifecycle: active
   source_class: normative
@@ -7996,6 +8123,7 @@ sources:
   retrieval:
     channel: main
     parseable: true
+    note: Registered in the main index.
     note: Official MOA gazette article.
   lifecycle: active
   source_class: normative
@@ -8031,6 +8159,7 @@ sources:
   retrieval:
     channel: main
     parseable: true
+    note: Registered in the main index.
     note: Official MOA gazette article.
   lifecycle: active
   source_class: normative
@@ -8066,6 +8195,7 @@ sources:
   retrieval:
     channel: main
     parseable: true
+    note: Registered in the main index.
     note: Official MOA gazette article.
   lifecycle: active
   source_class: normative
@@ -8101,6 +8231,7 @@ sources:
   retrieval:
     channel: main
     parseable: true
+    note: Registered in the main index.
     note: Official MOA gazette article.
   lifecycle: active
   source_class: normative
@@ -8136,6 +8267,7 @@ sources:
   retrieval:
     channel: main
     parseable: true
+    note: Registered in the main index.
     note: Official MOA gazette article.
   lifecycle: active
   source_class: normative
@@ -8171,6 +8303,7 @@ sources:
   retrieval:
     channel: main
     parseable: true
+    note: Registered in the main index.
     note: Official MOA gazette article.
   lifecycle: active
   source_class: normative
@@ -8206,6 +8339,7 @@ sources:
   retrieval:
     channel: main
     parseable: true
+    note: Registered in the main index.
     note: Official MOA gazette article.
   lifecycle: active
   source_class: normative
@@ -8241,6 +8375,7 @@ sources:
   retrieval:
     channel: main
     parseable: true
+    note: Registered in the main index.
     note: Official MOA gazette article.
   lifecycle: active
   source_class: normative
@@ -8276,6 +8411,7 @@ sources:
   retrieval:
     channel: main
     parseable: true
+    note: Registered in the main index.
     note: Official MOA gazette article.
   lifecycle: active
   source_class: normative
@@ -8311,6 +8447,7 @@ sources:
   retrieval:
     channel: main
     parseable: true
+    note: Registered in the main index.
     note: Official MOA gazette article.
   lifecycle: active
   source_class: normative
@@ -8346,6 +8483,7 @@ sources:
   retrieval:
     channel: main
     parseable: true
+    note: Registered in the main index.
     note: Official MOA gazette article.
   lifecycle: active
   source_class: normative
@@ -8381,6 +8519,7 @@ sources:
   retrieval:
     channel: main
     parseable: true
+    note: Registered in the main index.
     note: Official MOA gazette article.
   lifecycle: active
   source_class: normative
@@ -8416,6 +8555,7 @@ sources:
   retrieval:
     channel: main
     parseable: true
+    note: Registered in the main index.
     note: Official MOA gazette article.
   lifecycle: active
   source_class: normative
@@ -8451,6 +8591,7 @@ sources:
   retrieval:
     channel: main
     parseable: true
+    note: Registered in the main index.
     note: Official MOA gazette article.
   lifecycle: active
   source_class: normative
@@ -8486,6 +8627,7 @@ sources:
   retrieval:
     channel: main
     parseable: true
+    note: Registered in the main index.
     note: Official MOA gazette article.
   lifecycle: active
   source_class: normative
@@ -8497,6 +8639,143 @@ sources:
     note: Gazette article admitted 2026-11-24.
   watch_note: Static MOA gazette article; no change feed. Rechecked at the quarterly
     review.
+- id: POL-PEN-PROC
+  type: regulation
+  title: 农业行政处罚程序规定（2022年修订）
+  title_zh: 农业行政处罚程序规定（2022年修订）
+  publisher: 农业农村部
+  year: 2022
+  jurisdiction: national
+  format: html
+  location: raw/POL-PEN-PROC/agri-penalty-procedure.html
+  license: public
+  sensitivity: public
+  status: acquired
+  priority: P2
+  volume: 1 HTML page; 农业行政处罚程序规定全文
+  update_freq: static
+  hash: 74eae5cf5e4b98a3e97b0660b1c48cbcc6cc2697a96a605f894a59450964a58c
+  acquisition: Captured 2026-12-09 from https://www.moa.gov.cn/gk/nyncbgzk/gzk/202207/t20220721_6405233.htm
+  notes: 农业农村部令2020年第1号公布、2021年第4号修订；含渔业行政处罚的管辖、程序、扣押与解除扣押规定。
+  level: national
+  authority_tier: A
+  retrieval:
+    channel: main
+    prior: 0.75
+    parseable: true
+    note: Registered in the main index.
+  lifecycle: active
+  source_class: normative
+  currency:
+    as_of: '2026-12-09'
+    basis: publication
+    review_due: '2027-05-08'
+    cadence: quarterly
+    note: Captured 2026-12-09.
+  watch_note: Static official document; rechecked at the quarterly review.
+- id: POL-CONS
+  type: regulation
+  title: 中华人民共和国领事保护与协助条例
+  title_zh: 中华人民共和国领事保护与协助条例
+  publisher: 国务院
+  year: 2023
+  jurisdiction: national
+  format: html
+  location: raw/POL-CONS/consular-protection.html
+  license: public
+  sensitivity: public
+  status: acquired
+  priority: P2
+  volume: 1 HTML page; 领事保护与协助条例全文
+  update_freq: static
+  hash: c47d026fcb0922a58ba0776f92fcc7bc1a80cba749ef56eaba4bc1b694d8438f
+  acquisition: Captured 2026-12-09 from https://www.gov.cn/zhengce/content/202307/content_6891760.htm
+  notes: 国务院令第763号，2023-09-01施行；涉外渔业事件中家属求助、报告与协助渠道的权威依据。
+  level: national
+  authority_tier: A
+  retrieval:
+    channel: main
+    prior: 0.75
+    parseable: true
+    note: Registered in the main index.
+  lifecycle: active
+  source_class: normative
+  currency:
+    as_of: '2026-12-09'
+    basis: publication
+    review_due: '2027-05-08'
+    cadence: quarterly
+    note: Captured 2026-12-09.
+  watch_note: Static official document; rechecked at the quarterly review.
+- id: POL-PEN-FISH
+  type: regulation
+  title: 渔业行政处罚规定（2022年修订）
+  title_zh: 渔业行政处罚规定（2022年修订）
+  publisher: 农业农村部
+  year: 2022
+  jurisdiction: national
+  format: html
+  location: raw/POL-PEN-FISH/fishery-penalty.html
+  license: public
+  sensitivity: public
+  status: acquired
+  priority: P2
+  volume: 1 HTML page; 渔业行政处罚规定全文
+  update_freq: static
+  hash: edeccd7684c5cac095600e9e713832d98fd92017c05fea42252aaf1b70dff1fc
+  acquisition: Captured 2026-12-09 from https://www.gov.cn/zhengce/2022-01/07/content_5721387.htm
+  notes: 农业部令第36号公布、农业农村部令2022年第1号修订；补充罚款幅度与处罚种类的直接依据。
+  level: national
+  authority_tier: A
+  retrieval:
+    channel: main
+    prior: 0.75
+    parseable: true
+    note: Registered in the main index.
+  lifecycle: active
+  source_class: normative
+  currency:
+    as_of: '2026-12-09'
+    basis: publication
+    review_due: '2027-05-08'
+    cadence: quarterly
+    note: Captured 2026-12-09.
+  watch_note: Static official document; rechecked at the quarterly review.
+- id: POL-MUTUAL
+  type: notice
+  title: 农业部关于进一步做好渔业互助保险工作的通知
+  title_zh: 农业部关于进一步做好渔业互助保险工作的通知
+  publisher: 农业部
+  year: 2007
+  jurisdiction: national
+  format: html
+  location: raw/POL-MUTUAL/fishery-mutual-insurance.html
+  license: public
+  sensitivity: public
+  status: acquired
+  priority: P2
+  volume: 1 HTML page; 农渔发〔2007〕41号通知
+  update_freq: static
+  hash: ebf881972f16d16bcb78763cba3d752058d9111cecb5329be4d9057063c3a9f7
+  acquisition: Captured 2026-12-09 from https://yyj.moa.gov.cn/zcjd/201904/t20190419_6196654.htm
+  notes: 政策性渔业互助保险的制度依据；理赔材料与赔付口径仍以承保条款和互保协会规则为准。
+  level: national
+  authority_tier: A
+  retrieval:
+    channel: main
+    prior: 0.75
+    parseable: true
+    note: Registered in the main index.
+  lifecycle: active
+  source_class: normative
+  currency:
+    as_of: '2026-12-09'
+    basis: publication
+    review_due: '2027-12-09'
+    cadence: annual
+    note: Captured 2026-12-09.
+  watch_note: Static official document; rechecked at the quarterly review.
+
 gaps:
 - One hundred sources are registered: ninety-eight acquired and no open candidates
     awaiting disposition.

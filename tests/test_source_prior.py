@@ -31,3 +31,8 @@ def test_prior_multiplies_hit_score() -> None:
 def test_missing_prior_defaults_to_one() -> None:
     adjusted = _apply_metadata_prior([_hit("A", 2.0)], {}, {}, None)
     assert adjusted[0].score == 2.0
+
+
+def test_law_type_gets_the_extra_prior() -> None:
+    adjusted = _apply_metadata_prior([_hit("A", 1.0)], {}, {"A": "law"}, None)
+    assert adjusted[0].score > 1.0

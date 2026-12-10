@@ -19,6 +19,7 @@ from .rerank import DEFAULT_RERANKER, Reranker
 PROVISIONAL_FACTOR = 0.6
 P1_PRIOR = 1.80
 LAW_TYPE_PRIOR = 1.00
+LAW_PRIOR = 1.08
 
 
 def _apply_metadata_prior(
@@ -40,8 +41,11 @@ def _apply_metadata_prior(
         factor = float((priors or {}).get(source_id, 1.0))
         if priorities.get(source_id) == "P1":
             factor *= P1_PRIOR
-        if doc_types.get(source_id) in {"law", "regulation", "standard"}:
+        doc_type = doc_types.get(source_id)
+        if doc_type in {"law", "regulation", "standard"}:
             factor *= LAW_TYPE_PRIOR
+        if doc_type == "law":
+            factor *= LAW_PRIOR
         adjusted.append(SearchHit(chunk=hit.chunk, score=hit.score * factor))
     adjusted.sort(key=lambda hit: -hit.score)
     return adjusted
