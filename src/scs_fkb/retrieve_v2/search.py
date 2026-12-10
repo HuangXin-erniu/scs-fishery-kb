@@ -25,16 +25,19 @@ def _apply_metadata_prior(
     hits: list[SearchHit],
     priorities: dict[str, str],
     doc_types: dict[str, str],
+    priors: dict[str, float] | None = None,
 ) -> list[SearchHit]:
     """Prefer P1 and law/regulation/standard anchors after fusion.
 
     The practical-source batches are P2 notices; without this prior they can
-    outrank the frozen legal anchors purely on lexical overlap.
+    outrank the frozen legal anchors purely on lexical overlap. ``priors`` is the
+    explicit per-source rank multiplier from ``retrieval.prior`` (default 1.0),
+    used for secondary gap-filling sources.
     """
     adjusted: list[SearchHit] = []
     for hit in hits:
         source_id = hit.chunk.source_id or hit.chunk.doc_id
-        factor = 1.0
+        factor = float((priors or {}).get(source_id, 1.0))
         if priorities.get(source_id) == "P1":
             factor *= P1_PRIOR
         if doc_types.get(source_id) in {"law", "regulation", "standard"}:
@@ -93,6 +96,7 @@ class HybridRetriever:
         dense_weight: float = 1.5,
         priorities: dict[str, str] | None = None,
         doc_types: dict[str, str] | None = None,
+        priors: dict[str, float] | None = None,
         rewrite_fn: Callable[[str], list[str]] | None = None,
     ) -> None:
         self.chunks = list(chunks)
@@ -109,6 +113,7 @@ class HybridRetriever:
         self.dense_weight = dense_weight
         self.priorities = dict(priorities or {})
         self.doc_types = dict(doc_types or {})
+        self.priors = dict(priors or {})
         self.rewrite_fn = rewrite_fn
 
     def _dense_hits(self, query: str, ceiling: str, *, depth: int | None = None) -> list[SearchHit]:
@@ -163,7 +168,7 @@ class HybridRetriever:
             top_k=candidate_depth,
         )
         fused = _apply_tier_penalty(filter_hits(fused, filters), self.priorities)
-        fused = _apply_metadata_prior(fused, self.priorities, self.doc_types)
+        fused = _apply_metadata_prior(fused, self.priorities, self.doc_types, self.priors)
         # Reserve a slot for P1 official gap sources that win lexically but are
         # crowded out by dense neighbours in RRF.
         seen = {hit.chunk.chunk_id for hit in fused}
@@ -349,6 +354,10 @@ def build_retriever(
     lexicon = load_lexicon(DEFAULT_LEXICON) if DEFAULT_LEXICON.is_file() else []
     registry = load_registry()
     priorities = {sid: str(entry.get("priority") or "") for sid, entry in registry.items()}
+    priors = {
+        sid: float((entry.get("retrieval") or {}).get("prior", 1.0))
+        for sid, entry in registry.items()
+    }
     doc_types = {sid: str(entry.get("type") or "") for sid, entry in registry.items()}
     return HybridRetriever(
         chunks,
@@ -359,6 +368,7 @@ def build_retriever(
         lexicon=lexicon,
         priorities=priorities,
         doc_types=doc_types,
+        priors=priors,
         rewrite_fn=rewrite_fn,
     )
 
