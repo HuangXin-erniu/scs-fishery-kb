@@ -360,6 +360,34 @@ def answer_slot(slot: Slot, retriever: Any, *, top_k: int = 10) -> SlotAnswer:
     return SlotAnswer(slot, "", None, False, reason="no_evidence")
 
 
+def _related_citations(
+    question: str, retriever: Any, existing: list[Citation], limit: int = 6
+) -> list[Citation]:
+    """Cite related provisions retrieved for the question as an evidence pack.
+
+    The conclusion keeps its own sentence-level citation; this pack adds the
+    other close-scoring sections so the cited contexts cover the evidence the
+    answer needs (D-012 C3 definition), not just one clause.
+    """
+    try:
+        hits = retriever.search_fused(question, top_k=10, rerank=False)
+    except Exception:  # noqa: BLE001 - evidence expansion must not break answers
+        return []
+    if hits:
+        floor = hits[0].score * 0.8
+        hits = [hit for hit in hits if hit.score >= floor][:limit]
+    seen = {(citation.doc_id, citation.section) for citation in existing}
+    extra: list[Citation] = []
+    for hit in hits:
+        key = (hit.chunk.doc_id, hit.chunk.section)
+        if key in seen:
+            continue
+        seen.add(key)
+        text = " ".join(str(hit.chunk.text).split())[:160]
+        extra.append(_citation(hit, text))
+    return extra
+
+
 def answer_with_slots(question: str, retriever: Any, *, top_k: int = 10) -> Answer:
     slots = split_slots(question)
     results = [answer_slot(slot, retriever, top_k=top_k) for slot in slots]
@@ -402,7 +430,14 @@ def answer_with_slots(question: str, retriever: Any, *, top_k: int = 10) -> Answ
         text += f"\n缺口：本知识库未给出 {rendered} 对应的具体数值，需以最新文件或属地规定为准。"
     return Answer(
         text=text,
-        citations=[item.citation for item in answered if item.citation is not None],
+        citations=(
+            [item.citation for item in answered if item.citation is not None]
+            + _related_citations(
+                question,
+                retriever,
+                [item.citation for item in answered if item.citation is not None],
+            )
+        ),
         abstained=False,
         reason="slot_compose",
     )
