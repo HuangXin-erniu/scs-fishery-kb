@@ -170,6 +170,9 @@ documents:
 - POL-CONS
 - POL-PEN-FISH
 - POL-MUTUAL
+- POL-INSPECT
+- POL-FEE-GD
+- POL-SST-KP
 chunking:
   max_fallback_chars: 800
 retrieval:

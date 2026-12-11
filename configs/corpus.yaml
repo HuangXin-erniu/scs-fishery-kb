@@ -8776,6 +8776,111 @@ sources:
     note: Captured 2026-12-09.
   watch_note: Static official document; rechecked at the quarterly review.
 
+- id: POL-INSPECT
+  type: regulation
+  title: 渔业船舶检验规则
+  title_zh: 渔业船舶检验规则
+  publisher: 交通运输部海事局
+  year: 2018
+  jurisdiction: national
+  format: pdf
+  location: raw/POL-INSPECT/fishery-inspection-rules.pdf
+  license: public
+  sensitivity: public
+  status: acquired
+  priority: P2
+  volume: 1 PDF; 检验类别、周期与项目
+  update_freq: static
+  hash: ec7a98e9689a3e8c84307eae4376b5561c70c23258bbe67f9dd42ec237b4da17
+  acquisition: Captured 2026-12-10/11 from the official publisher; see the raw snapshot.
+  notes: 初次检验、年度检验、期间检验、换证检验的定义与周期，用于回答检验分类问题。
+  level: national
+  authority_tier: A
+  retrieval:
+    channel: main
+    prior: 0.75
+    parseable: true
+    note: Registered in the main index.
+  lifecycle: active
+  source_class: normative
+  currency:
+    as_of: '2026-12-11'
+    basis: publication
+    review_due: '2027-05-08'
+    cadence: quarterly
+    note: Captured for the corpus expansion.
+  watch_note: Static official document; rechecked at the quarterly review.
+
+- id: POL-FEE-GD
+  type: regulation
+  title: 广东省渔业资源增殖保护费征收使用暂行办法
+  title_zh: 广东省渔业资源增殖保护费征收使用暂行办法
+  publisher: 广东省人民政府
+  year: 2018
+  jurisdiction: 广东省
+  format: html
+  location: raw/POL-FEE-GD/gd-resource-fee.html
+  license: public
+  sensitivity: public
+  status: acquired
+  priority: P2
+  volume: 1 HTML page; 计征单位与征收标准
+  update_freq: static
+  hash: 71e618fa9182d94603c008dab403d1b76e651dc3724c763f2e74f55fbbb5cb2a
+  acquisition: Captured 2026-12-10/11 from the official publisher; see the raw snapshot.
+  notes: 明确按主机马力或总吨位计征及分档标准，用于回答资源增殖保护费计征依据。
+  level: provincial
+  authority_tier: A
+  retrieval:
+    channel: main
+    prior: 0.75
+    parseable: true
+    note: Registered in the main index.
+  lifecycle: active
+  source_class: normative
+  currency:
+    as_of: '2026-12-11'
+    basis: publication
+    review_due: '2027-05-08'
+    cadence: quarterly
+    note: Captured for the corpus expansion.
+  watch_note: Static official document; rechecked at the quarterly review.
+
+- id: POL-SST-KP
+  type: notice
+  title: 用气象卫星监测海洋渔场环境
+  title_zh: 用气象卫星监测海洋渔场环境
+  publisher: 中国气象报社
+  year: 1999
+  jurisdiction: national
+  format: html
+  location: raw/POL-SST-KP/sst-fishery-popular.html
+  license: public
+  sensitivity: public
+  status: acquired
+  priority: P2
+  volume: 1 HTML page; 海温图与渔场环境监测科普
+  update_freq: static
+  hash: baf8201ea37ced667501b0f83eec94c0239e97a7e3538b680db931d233f48fba
+  acquisition: Captured 2026-12-10/11 from the official publisher; see the raw snapshot.
+  notes: 解释卫星海温分布图与渔场环境（水温、锋面、饵料）的关系。
+  level: national
+  authority_tier: A
+  retrieval:
+    channel: main
+    prior: 0.75
+    parseable: true
+    note: Registered in the main index.
+  lifecycle: active
+  source_class: normative
+  currency:
+    as_of: '2026-12-11'
+    basis: publication
+    review_due: '2027-05-08'
+    cadence: quarterly
+    note: Captured for the corpus expansion.
+  watch_note: Static official document; rechecked at the quarterly review.
+
 gaps:
 - One hundred sources are registered: ninety-eight acquired and no open candidates
     awaiting disposition.
