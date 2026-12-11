@@ -358,10 +358,16 @@ def build_retriever(
         encoder = FastEmbedEncoder(model_name=model, cache_dir=str(root / "embeddings" / "models"))
     dense_index = open_index(root, encoder)
     retrieval_cfg = _retrieval_config()
+    frozen_path = index_dir / "bm25_frozen.json"
+    frozen = (
+        json.loads(frozen_path.read_text(encoding="utf-8")) if frozen_path.is_file() else {}
+    )
     bm25 = BM25Index(
         chunks,
         titles=_title_tokens(documents),
         title_boost=float(retrieval_cfg.get("title_boost", 1.0)),
+        frozen_idf=frozen.get("idf"),
+        frozen_avgdl=frozen.get("avgdl"),
     )
     reranker_obj = (
         Reranker(reranker_model, cache_dir=str(root / "embeddings" / "models"))

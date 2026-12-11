@@ -18,6 +18,8 @@ class BM25Index:
         b: float = 0.75,
         titles: Mapping[str, set[str]] | None = None,
         title_boost: float = 0.0,
+        frozen_idf: Mapping[str, float] | None = None,
+        frozen_avgdl: float | None = None,
     ) -> None:
         self.chunks = list(chunks)
         self.k1 = k1
@@ -32,6 +34,14 @@ class BM25Index:
         self.doc_count = len(self.chunks)
         total_tokens = sum(len(tokens) for tokens in self.doc_tokens)
         self.avgdl = total_tokens / self.doc_count if self.doc_count else 0.0
+        self.frozen_idf = dict(frozen_idf) if frozen_idf else None
+        if frozen_avgdl is not None and frozen_avgdl > 0:
+            self.avgdl = float(frozen_avgdl)
+        if self.frozen_idf:
+            ordered = sorted(self.frozen_idf.values())
+            self.default_idf = ordered[len(ordered) // 10] if ordered else 0.0
+        else:
+            self.default_idf = None
 
     def search(
         self,
@@ -67,7 +77,12 @@ class BM25Index:
             frequency = freqs.get(token, 0)
             if not frequency:
                 continue
-            idf = math.log(1.0 + (self.doc_count - self.df[token] + 0.5) / (self.df[token] + 0.5))
+            if self.frozen_idf is not None:
+                idf = self.frozen_idf.get(token, self.default_idf or 0.0)
+            else:
+                idf = math.log(
+                    1.0 + (self.doc_count - self.df[token] + 0.5) / (self.df[token] + 0.5)
+                )
             denominator = frequency + self.k1 * (1.0 - self.b + self.b * doc_length / self.avgdl)
             score += idf * (frequency * (self.k1 + 1.0)) / denominator
         return score
