@@ -290,6 +290,12 @@ def _citation(hit: Any, sentence: str) -> Citation:
 def answer_slot(slot: Slot, retriever: Any, *, top_k: int = 10) -> SlotAnswer:
     try:
         hits = retriever.search_queries(_variants(slot, retriever), top_k=top_k)
+        reranker = getattr(retriever, "reranker", None)
+        if reranker is not None and hits:
+            try:
+                hits = reranker.rerank(slot.text, hits, top_k=top_k)
+            except TypeError:
+                hits = reranker.rerank(slot.text, hits, top_k=top_k)
         focused_mode = False
         if "苗种质量" in slot.text:
             marker = "水产苗种质量应当符合"
