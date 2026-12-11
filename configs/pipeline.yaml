@@ -173,6 +173,7 @@ documents:
 - POL-INSPECT
 - POL-FEE-GD
 - POL-SST-KP
+- POL-MESH-2013
 chunking:
   max_fallback_chars: 800
 retrieval:

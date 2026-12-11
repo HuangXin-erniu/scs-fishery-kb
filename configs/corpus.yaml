@@ -8881,6 +8881,41 @@ sources:
     note: Captured for the corpus expansion.
   watch_note: Static official document; rechecked at the quarterly review.
 
+- id: POL-MESH-2013
+  type: regulation
+  title: 农业部关于实施海洋捕捞准用渔具和过渡渔具最小网目尺寸制度的通告
+  title_zh: 农业部关于实施海洋捕捞准用渔具和过渡渔具最小网目尺寸制度的通告
+  publisher: 农业部
+  year: 2013
+  jurisdiction: national
+  format: pdf
+  location: raw/POL-MESH-2013/mesh-size-notice.pdf
+  license: public
+  sensitivity: public
+  status: acquired
+  priority: P2
+  volume: 1 PDF; 准用/过渡渔具目录与最小网目尺寸
+  update_freq: static
+  hash: bbbcbceb1e22b8b78ad4097fa999e9c052a48b962950d3cd6d9d80ec5bac045a
+  acquisition: Captured 2026-12-11 from http://www.moa.gov.cn/nybgb/2013/dseq/201805/P020180624653354559792.pdf
+  notes: 自2014年6月1日起黄渤海、东海、南海全面实施准用渔具与过渡渔具最小网目尺寸制度。
+  level: national
+  authority_tier: A
+  retrieval:
+    channel: main
+    prior: 0.75
+    parseable: true
+    note: Registered in the main index.
+  lifecycle: active
+  source_class: normative
+  currency:
+    as_of: '2026-12-11'
+    basis: publication
+    review_due: '2027-05-08'
+    cadence: quarterly
+    note: Captured for the corpus expansion.
+  watch_note: Static official document; rechecked at the quarterly review.
+
 gaps:
 - One hundred sources are registered: ninety-eight acquired and no open candidates
     awaiting disposition.
