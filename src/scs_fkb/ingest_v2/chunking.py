@@ -59,6 +59,36 @@ def label_sections(chunks: list[Chunk]) -> list[Chunk]:
     return labelled
 
 
+_BOILERPLATE_MARKERS = (
+    "菜单导航",
+    "网站地图",
+    "版权所有",
+    "无障碍",
+    "收藏网站",
+    "部门概况",
+)
+
+
+def _is_boilerplate(text: str) -> bool:
+    """Detect navigation, cover and table-of-contents chunks.
+
+    Official HTML captures often start with menus and footers, and PDFs with a
+    cover page and a table of contents. Those chunks match the question weakly
+    and crowd out the substantive clauses.
+    """
+    clean = text.strip()
+    if not clean:
+        return True
+    if any(marker in clean[:200] for marker in _BOILERPLATE_MARKERS):
+        return True
+    lines = [line.strip() for line in clean.splitlines() if line.strip()]
+    if len(lines) >= 4:
+        short = sum(1 for line in lines if len(line) <= 6)
+        if short / len(lines) >= 0.6:
+            return True
+    return False
+
+
 def hierarchical_chunks(
     document: Document,
     pages: list[Page],
@@ -74,6 +104,7 @@ def hierarchical_chunks(
     section; it is stored separately and is never the retrieval unit.
     """
     base = chunk_document(document, pages, max_fallback_chars)
+    base = [chunk for chunk in base if not _is_boilerplate(chunk.text)]
     if not base:
         return Hierarchy(parents=[], children=[])
     base = label_sections(base)
