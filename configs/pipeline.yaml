@@ -175,6 +175,7 @@ documents:
 - POL-SST-KP
 - POL-MESH-2013
 - POL-CREW-2022
+- POL-SST-KP2
 chunking:
   max_fallback_chars: 800
 retrieval:

@@ -4,6 +4,9 @@ schema_version: 1
 # A result from any other host is dropped and recorded by the caller. The web
 # layer never writes to configs/corpus.yaml and never ingests automatically.
 allowlist:
+- domain: cloud.kepuchina.cn
+  publisher: 科普中国（中国科协）
+  tier: A
 - domain: www.gov.cn
   publisher: 中国政府网
   tier: A
@@ -139,3 +142,5 @@ limits:
 refresh:
   timeout_seconds: 10
   user_agent: scs-fkb-web/1.0 (+https://github.com/HuangXin-erniu/scs-fishery-kb)
+  tier: A
+  tier: A

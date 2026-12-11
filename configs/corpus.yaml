@@ -8951,6 +8951,41 @@ sources:
     note: Captured for the corpus expansion.
   watch_note: Static official document; rechecked at the quarterly review.
 
+- id: POL-SST-KP2
+  type: notice
+  title: 卫星如何帮渔民找到鱼群
+  title_zh: 卫星如何帮渔民找到鱼群
+  publisher: 科普中国（中国科协）
+  year: 2026
+  jurisdiction: national
+  format: html
+  location: raw/POL-SST-KP2/satellite-fishing-explainer.html
+  license: public
+  sensitivity: public
+  status: acquired
+  priority: P2
+  volume: 1 HTML page; 海温图与叶绿素图判读
+  update_freq: static
+  hash: b89f649e1026dcbf459882d09946518afb9b5850bd6ee3aefdc67142ac319ed8
+  acquisition: Captured 2026-12-11 from https://cloud.kepuchina.cn (卫星如何帮渔民找到鱼群)
+  notes: 解释海温图红色为暖水、绿色为高叶绿素、锋面处聚集鱼群，以及渔情预报图的使用。
+  level: national
+  authority_tier: A
+  retrieval:
+    channel: main
+    prior: 1.0
+    parseable: true
+    note: Registered in the main index.
+  lifecycle: active
+  source_class: normative
+  currency:
+    as_of: '2026-12-11'
+    basis: publication
+    review_due: '2027-05-08'
+    cadence: quarterly
+    note: Captured for the corpus expansion.
+  watch_note: Static official document; rechecked at the quarterly review.
+
 gaps:
 - One hundred sources are registered: ninety-eight acquired and no open candidates
     awaiting disposition.
