@@ -8916,6 +8916,41 @@ sources:
     note: Captured for the corpus expansion.
   watch_note: Static official document; rechecked at the quarterly review.
 
+- id: POL-CREW-2022
+  type: regulation
+  title: 中华人民共和国渔业船员管理办法（2022修订）
+  title_zh: 中华人民共和国渔业船员管理办法（2022修订）
+  publisher: 农业农村部
+  year: 2022
+  jurisdiction: national
+  format: html
+  location: raw/POL-CREW-2022/fishery-crew-rules.html
+  license: public
+  sensitivity: public
+  status: acquired
+  priority: P2
+  volume: 1 HTML page; 持证上岗、配员与罚则
+  update_freq: static
+  hash: 24a5cc3b57a0687fde7c79bec7e660a1f4fd057cac727bbaab0c947537d858e9
+  acquisition: Captured 2026-12-11 from https://www.moa.gov.cn/govpublic/CYZCFGS/202201/t20220127_6387842.htm
+  notes: 第四条持证上岗制度、第四十七条招用未取得证书人员的罚则。
+  level: national
+  authority_tier: A
+  retrieval:
+    channel: main
+    prior: 0.75
+    parseable: true
+    note: Registered in the main index.
+  lifecycle: active
+  source_class: normative
+  currency:
+    as_of: '2026-12-11'
+    basis: publication
+    review_due: '2027-05-08'
+    cadence: quarterly
+    note: Captured for the corpus expansion.
+  watch_note: Static official document; rechecked at the quarterly review.
+
 gaps:
 - One hundred sources are registered: ninety-eight acquired and no open candidates
     awaiting disposition.
