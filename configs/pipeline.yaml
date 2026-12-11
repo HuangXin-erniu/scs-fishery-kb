@@ -180,8 +180,8 @@ retrieval:
   lexicon_expand: true
   mode: hybrid
   fusion_k: 60
-  bm25_weight: 2.0
-  dense_weight: 1.0
+  bm25_weight: 1.0
+  dense_weight: 1.5
   sensitivity_ceiling: public
 answer:
   require_corpus_evidence: true

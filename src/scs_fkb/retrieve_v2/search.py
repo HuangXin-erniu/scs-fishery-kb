@@ -310,6 +310,19 @@ def _llm_rewrite_fn(root: Path) -> Callable[[str], list[str]] | None:
     return rewrite_fn
 
 
+def _retrieval_config(path: Path | str | None = None) -> dict[str, Any]:
+    """Load the retrieval block of the pipeline config (empty when missing)."""
+    import yaml
+
+    from ..config import DEFAULT_PIPELINE
+
+    target = Path(path) if path is not None else DEFAULT_PIPELINE
+    if not target.is_file():
+        return {}
+    data = yaml.safe_load(target.read_text(encoding="utf-8")) or {}
+    return dict(data.get("retrieval") or {})
+
+
 def build_retriever(
     data_root: Path | str,
     *,
@@ -344,10 +357,11 @@ def build_retriever(
     else:
         encoder = FastEmbedEncoder(model_name=model, cache_dir=str(root / "embeddings" / "models"))
     dense_index = open_index(root, encoder)
+    retrieval_cfg = _retrieval_config()
     bm25 = BM25Index(
         chunks,
         titles=_title_tokens(documents),
-        title_boost=1.0,
+        title_boost=float(retrieval_cfg.get("title_boost", 1.0)),
     )
     reranker_obj = (
         Reranker(reranker_model, cache_dir=str(root / "embeddings" / "models"))
@@ -374,6 +388,9 @@ def build_retriever(
         doc_types=doc_types,
         priors=priors,
         rewrite_fn=rewrite_fn,
+        fusion_k=int(retrieval_cfg.get("fusion_k", 60)),
+        bm25_weight=float(retrieval_cfg.get("bm25_weight", 1.0)),
+        dense_weight=float(retrieval_cfg.get("dense_weight", 1.5)),
     )
 
 
