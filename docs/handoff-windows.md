@@ -43,8 +43,8 @@
 ## 3. 环境要点
 
 - 主机：`RS_server`（43.139.69.203:4001，user `hx`，key `~/.ssh/rs_server_ed25519`）。
-- 工作区：`/data/hx/workspace/scs-fishery-kb-public`；worktree：`/data/hx/agenthub/scs-fishery-kb-public/worktrees/<TASK>`。
-- venv：`/data/hx/venvs/scs-fishery-kb-public/bin/python`（torch 2.15.0、sentence-transformers 6.3.0 已装）。
+- 工作区与 worktree：见 `project.json` 的 `execution.repository` 与 `execution.worktree_root`（权威端集中式工作区；绝对路径不入公开树）。
+- venv：权威端项目虚拟环境 `venv/bin/python`（torch 2.15.0、sentence-transformers 6.3.0 已装；绝对路径按 `project.json` 与运维指引使用，不入公开树）。
 - 运行前：`unset HTTPS_PROXY HTTP_PROXY ALL_PROXY https_proxy http_proxy all_proxy`；`PYTHONPATH=src`。
 - 串行：`OMP_NUM_THREADS=8 SCS_FKB_THREADS=8`，`setsid nohup` 后台运行；主机偶发断连/重启，长任务务必分离运行并落日志。
 - AgentHub：`./client.sh`（Mac）/ `client.ps1`（Windows）；任务经 `post → claim → submit → review → close`。
