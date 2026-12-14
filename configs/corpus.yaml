@@ -1,6 +1,6 @@
 schema_version: 1
 source_record_schema: 5
-updated_at: '2026-11-19'
+updated_at: '2026-12-15'
 data_root: null
 data_root_env: SCS_FKB_DATA_ROOT
 policy:
@@ -1157,17 +1157,19 @@ sources:
   year: 2013
   type: standard
   jurisdiction: national
-  format: doc
-  location: raw/POL-GEAR-033/minimum-mesh-permitted-gear.doc
+  format: html
+  location: raw/POL-GEAR-033/minimum-mesh-permitted-gear.html
   license: public
   sensitivity: public
   status: acquired
   priority: P1
   volume: 1 DOC; annex table, 3 sea areas
   update_freq: static
-  hash: db05eefba1ed312e608c791ca44a26301382b5fbcc20a66c6383690138b8397a
+  hash: a4cd0c2f8be0d5220485691966bc78c838641a7d4521111011fa8049d830e281
   acquisition: Owner-supplied DOC received 2026-10-31 (file titled 附件1); the issuing
-    notice is POL-GEAR-016.
+    notice is POL-GEAR-016. Converted to HTML on 2026-12-15 with LibreOffice so the parser
+    can read the legacy binary and its annex tables; the original DOC and the intermediate
+    DOCX are kept alongside.
   notes: Annex 1 to the 2013 minimum-mesh notice (POL-GEAR-016), in force from 2014-06-01.
     Table of minimum mesh or codend sizes for permitted marine capture gear, by sea
     area (Huanghai-Bohai, East China Sea, South China Sea including the Beibu Gulf),
@@ -1198,17 +1200,19 @@ sources:
   year: 2013
   type: standard
   jurisdiction: national
-  format: doc
-  location: raw/POL-GEAR-034/minimum-mesh-transition-gear.doc
+  format: html
+  location: raw/POL-GEAR-034/minimum-mesh-transition-gear.html
   license: public
   sensitivity: public
   status: acquired
   priority: P1
   volume: 1 DOC; annex table, 3 sea areas
   update_freq: static
-  hash: 64819ecac9345bedd7af229fc4de7e95c89ab8b2038faa06c05f06a9e91c39f2
+  hash: c4ab162577f5265f9767de72d16af1fb3f5492b234178ddda6c7999039065422
   acquisition: Owner-supplied DOC received 2026-10-31 (file titled 附件2); the issuing
-    notice is POL-GEAR-016.
+    notice is POL-GEAR-016. Converted to HTML on 2026-12-15 with LibreOffice so the parser
+    can read the legacy binary and its annex tables; the original DOC and the intermediate
+    DOCX are kept alongside.
   notes: Annex 2 to the 2013 minimum-mesh notice (POL-GEAR-016), in force from 2014-06-01.
     Table of minimum mesh or codend sizes for transitional marine capture gear, by
     sea area, gear class (trawl, gillnet, purse seine, stow net, cage, trap) and target
@@ -1362,6 +1366,11 @@ sources:
   license: public
   sensitivity: public
   status: acquired
+  duplicate_of: POL-STAT-088
+  duplicate_note: Identical SHA-256 to the canonical source; kept registered for
+    provenance, indexed once under the canonical id, and removed from
+    pipeline.documents on 2026-12-15 after the snapshot store revealed the
+    shared content hash.
   priority: P1
   volume: 1 HTML page; 3,535 characters; 国统制〔2024〕120号, valid to June 2027
   update_freq: every 3 years
@@ -2075,6 +2084,11 @@ sources:
   license: public
   sensitivity: public
   status: acquired
+  duplicate_of: POL-GX-CLOSURE-206
+  duplicate_note: Identical SHA-256 to the canonical source; kept registered for
+    provenance, indexed once under the canonical id, and removed from
+    pipeline.documents on 2026-12-15 after the snapshot store revealed the
+    shared content hash.
   priority: P2
   volume: 1 HTML page
   update_freq: annual
@@ -8985,6 +8999,170 @@ sources:
     cadence: quarterly
     note: Captured for the corpus expansion.
   watch_note: Static official document; rechecked at the quarterly review.
+
+- id: POL-ADM-COMP-237
+  source_record_schema: 5
+  title: 中华人民共和国行政强制法
+  title_zh: 中华人民共和国行政强制法
+  publisher: 全国人民代表大会常务委员会
+  doc_number: 中华人民共和国主席令第四十九号
+  year: 2011
+  type: law
+  jurisdiction: national
+  format: html
+  location: raw/POL-ADM-COMP-237/t20190522-51060.html
+  license: public
+  sensitivity: public
+  status: acquired
+  priority: P1
+  volume: 1 HTML page; 全文七章七十一条
+  update_freq: static
+  hash: 92a96023d1c5ada8ec9bef3e054ff5a4f975b9827ec4e30b336ddac911e54c7a
+  acquisition: Captured 2026-12-15 from http://www.npc.gov.cn/npc/c4146/c10825/201905/t20190522_51060.html (publisher serves no HTTPS; plaintext capture recorded in provenance).
+  notes: 2011-06-30 通过，2012-01-01 施行。第九条列明扣押财物等行政强制措施；第二十二条至第二十八条规定查封、扣押的实施、期限、解除与保管，用于回答船只被扣后如何申请放船。
+  level: national
+  authority_tier: A
+  source_class: normative
+  retrieval:
+    channel: main
+    prior: 0.75
+    parseable: true
+    note: Registered in the main index.
+  lifecycle: active
+  currency:
+    as_of: '2026-12-15'
+    basis: publication
+    review_due: '2027-02-02'
+    cadence: quarterly
+    note: Captured for the 2026-12 corpus gap (D-014).
+  watch_note: Static official law text; rechecked at the quarterly review.
+  provenance:
+    url: http://www.npc.gov.cn/npc/c4146/c10825/201905/t20190522_51060.html
+    document_no: 中华人民共和国主席令第四十九号
+    published_at: '2011-06-30'
+    retrieved_at: '2026-12-15'
+    sha256: 92a96023d1c5ada8ec9bef3e054ff5a4f975b9827ec4e30b336ddac911e54c7a
+    bytes: 52368
+    mime: text/html
+    snapshot_path: raw/POL-ADM-COMP-237/t20190522-51060.html
+    transport: http
+    transport_note: publisher serves no HTTPS; plaintext capture recorded
+  effective:
+    from: '2012-01-01'
+    to: null
+  quality:
+    text_layer: true
+    anchors: 0
+    tables: 0
+    ocr: false
+
+- id: POL-PSC-FOREIGN-238
+  source_record_schema: 5
+  title: 关于打击非法捕捞活动、加强涉渔外国籍船舶港口国检查和管理工作的意见
+  title_zh: 关于打击非法捕捞活动、加强涉渔外国籍船舶港口国检查和管理工作的意见
+  publisher: 农业农村部 外交部 工业和信息化部 交通运输部 海关总署 国家移民局
+  doc_number: 农渔发〔2025〕16号
+  year: 2025
+  type: notice
+  jurisdiction: national
+  format: html
+  location: raw/POL-PSC-FOREIGN-238/content-7039379.html
+  license: public
+  sensitivity: public
+  status: acquired
+  priority: P1
+  volume: 1 HTML page; 农渔发〔2025〕16号全文
+  update_freq: static
+  hash: 2611283c37e3abff4c2c0638e5b82c7c252d999cf35b84af319c1bc4d3aa96d0
+  acquisition: Captured 2026-12-15 from https://www.gov.cn/zhengce/zhengceku/202509/content_7039379.htm.
+  notes: 2025-08-11；规定涉渔外国籍船舶的指定港口、进港报告、拒绝非法船舶进港、港口国抽检（不少于 5%）与违规处置，用于回答外籍渔船进入我方水域的处理。
+  level: national
+  authority_tier: A
+  source_class: normative
+  retrieval:
+    channel: main
+    prior: 0.75
+    parseable: true
+    note: Registered in the main index.
+  lifecycle: active
+  currency:
+    as_of: '2026-12-15'
+    basis: publication
+    review_due: '2027-02-02'
+    cadence: quarterly
+    note: Captured for the 2026-12 corpus gap (D-014).
+  watch_note: Static official document; rechecked at the quarterly review.
+  provenance:
+    url: https://www.gov.cn/zhengce/zhengceku/202509/content_7039379.htm
+    document_no: 农渔发〔2025〕16号
+    published_at: '2025-08-11'
+    retrieved_at: '2026-12-15'
+    sha256: 2611283c37e3abff4c2c0638e5b82c7c252d999cf35b84af319c1bc4d3aa96d0
+    bytes: 47625
+    mime: text/html
+    snapshot_path: raw/POL-PSC-FOREIGN-238/content-7039379.html
+    transport: https
+  effective:
+    from: '2025-08-11'
+    to: null
+  quality:
+    text_layer: true
+    anchors: 0
+    tables: 0
+    ocr: false
+
+- id: POL-HEATWAVE-239
+  source_record_schema: 5
+  title: 海洋不断升温，影响几何？
+  title_zh: 海洋不断升温，影响几何？
+  publisher: 中国气象报社（中国气象局）
+  year: 2021
+  jurisdiction: national
+  format: html
+  location: raw/POL-HEATWAVE-239/t20211119-4255986.html
+  license: public
+  sensitivity: public
+  status: acquired
+  priority: P2
+  volume: 1 HTML page; 海洋变暖与海洋热浪科普访谈
+  update_freq: static
+  hash: 421639cd867f70ad412b6baa744e3c5098f092ddffb8d42b3db9cced8251aca6
+  acquisition: Captured 2026-12-15 from https://www.cma.gov.cn/2011xzt/2021zt/20210323/2021032302/202111/t20211119_4255986.html.
+  notes: 2021-03-23 中国气象报社科普访谈：说明海洋热浪的时空尺度（数天至数月、可延伸数千公里）及其与海洋变暖、台风等极端事件的关系，用于回答“海洋热浪是啥、跟台风一样吗”。
+  level: national
+  authority_tier: A
+  source_class: reference
+  retrieval:
+    channel: main
+    prior: 0.75
+    parseable: true
+    note: Registered in the main index.
+  lifecycle: active
+  currency:
+    as_of: '2026-12-15'
+    basis: publication
+    review_due: '2027-02-02'
+    cadence: quarterly
+    note: Captured for the 2026-12 corpus gap (D-014).
+  watch_note: Static official explainer; rechecked at the quarterly review.
+  provenance:
+    url: https://www.cma.gov.cn/2011xzt/2021zt/20210323/2021032302/202111/t20211119_4255986.html
+    document_no: null
+    published_at: '2021-03-23'
+    retrieved_at: '2026-12-15'
+    sha256: 421639cd867f70ad412b6baa744e3c5098f092ddffb8d42b3db9cced8251aca6
+    bytes: 33188
+    mime: text/html
+    snapshot_path: raw/POL-HEATWAVE-239/t20211119-4255986.html
+    transport: https
+  effective:
+    from: null
+    to: null
+  quality:
+    text_layer: true
+    anchors: 0
+    tables: 0
+    ocr: false
 
 gaps:
 - One hundred sources are registered: ninety-eight acquired and no open candidates
