@@ -227,3 +227,10 @@ PYTHONPATH=src python scripts/accept_all.py --run-root "$SCS_FKB_RUN_ROOT"
 - **影响**：`C1–C4` 的正式口径由忠实判分产生；`C5`（LLM 臂引用校验）与 `C6`（三变体极差）仍由 slot 判分（`scripts/eval_ragas_slot.py`）产出。
 - **不变边界**：阈值 `0.90/0.65/0.65/0.60`、`C6 ≤ 0.25`、评估数据与参考集均不变；不据此下调阈值或剔除样本。
 - **记录**：决策 `D-012`；新基线 `runs/ACCEPT-FINAL/ragas-v3-baseline.json`。`accept_all.py` 的 ragas 步骤尚未切换，其 `C1–C4` 为历史口径，整改项见 `docs/remediation-ledger.md`。
+
+
+### 9.4 `D-014` 整改后复评记录（2026-12-15，`ACCEPT-FINAL4`）
+
+- **口径未变**：阈值 `0.90/0.65/0.65/0.60`、30 行参考集、判分模型与 `PROMPT_VERSION = ragas-v3` 均未改；`C5/C6` 仍取 slot 判分。`accept_all` 的 ragas 步骤已由 `TASK-068` 把 `C1–C4` 切到 `scripts/eval_ragas_v2.py` 的忠实值（`ragas.judge = ragas-v3`），并支持 `--resume` 步级续跑（R1/R2 关闭）。
+- **结果**：`ACCEPT-FINAL4`（`81ce532` / 索引 `5a9d2583459b`）11 步 `ok`，**`27/29 PASS`**；`C1–C4 = 0.9278/0.5852/0.9110/0.4117`，`B1 = 0.935`、`B2 = 0.6674`、`B3 = 0.7186`、`A9 = 167.2ms`、`A10 = 268.0ms`；未闭合仅 `C2`、`C4`。
+- **过程留档**：`ACCEPT-FINAL3`（`99c913b`）为 `25/29 PASS`（`A7 0.0154`、`A8 0.9846` 回归），根因是 `赤潮` 词族扩展；`TASK-070` 回退后 `ACCEPT-FINAL4` 的 `A7 = 0.0`、`A8 = 1.0` 恢复。语料与检索：`TASK-065` 补 3 个权威源与 2 篇网目附件并去重（190 源 / 176 文档 / 5036 chunks），`TASK-066`/`TASK-067` 词典扩展使 `B1` 恢复 `0.935`。

@@ -135,3 +135,15 @@ C4 的剩余缺口是**语义检索能力**：口语化问句（如“招了个�
 - 已取消 `TASK-062` 的整句重排变体（未提交工作区）结果 `0.9222/0.5964/0.9243/0.3704` 存档为 `runs/ACCEPT-FINAL/ragas-v3-w29-fullquestion.json`，非正式证据；补丁与溯源见同目录 `w29-task062-rejected.patch` 与 `.provenance.json`。
 - **`B1` 复测**：`B1 = 0.9250` 低于阈值 `0.93`（较 2026-12-09 记录的 `0.935` 少 2 题；2026-12-11 至 12-13 的语料扩容与索引重建后未再调优），`B1` 重新列入未闭合项。
 - D-012 口径未闭合项：`B1`、`C2`、`C4`（C 项：`C2 = 0.5821`（差 `0.0679`）、`C4 = 0.3684`（差 `0.2316`）；已过线 C 项：`C1 = 0.9389`、`C3 = 0.8705`）。`accept_all.py` 的 ragas 步骤仍为旧判分，`C1–C4` 以本表为准，对齐整改见 `docs/remediation-ledger.md` 第 6 节。
+
+
+## 10. 整改后复评（2026-12-15，`ACCEPT-FINAL4`，`D-014`）
+
+- **判分对齐（R1）与续跑（R2）**：`TASK-068`（`99c913b`）把 `accept_all` 的 ragas 步骤 `C1–C4` 切换到 `scripts/eval_ragas_v2.py` 的忠实判分（`ragas.judge = ragas-v3`），`C5/C6` 仍取 `scripts/eval_ragas_slot.py`；`accept/accept-state.json` 步级落盘并加 `--resume`（commit、索引、数据指纹、config sha256、脚本 sha256 指纹一致才复用，复用 ok 且产物存在）。`--only public --resume` 冒烟：第二次 0s，复用 `public`。
+- **语料（`TASK-065`，`0f992f7`）**：捕获《中华人民共和国行政强制法》（npc.gov.cn，HTTP-only 已在 provenance 记录）、农渔发〔2025〕16号《关于打击非法捕捞活动、加强涉渔外国籍船舶港口国检查和管理工作的意见》（gov.cn）与《海洋不断升温，影响几何？》（中国气象报社，cma.gov.cn）；两篇被 quarantine 的网目附件 `POL-GEAR-033/034` 由旧 `.doc` 转 HTML 入库（原 DOC 与中间 DOCX 保留）；发现并记录两对共享 SHA-256 的重复登记（`POL-GX-060`=`POL-GX-CLOSURE-206`、`POL-STAT-051`=`POL-STAT-088`，二者只保留在登记中、移出 `pipeline.documents`）。重建后 190 源 / 176 文档 / 4087 parents / 5036 chunks / 0 quarantine，索引 `5a9d2583459b`（此前 `1a6c0ac96418`）。
+- **检索词典（`TASK-066` `e54d62c`、`TASK-067` `3685893`、`TASK-070` `81ce532`）**：加 10 个口语→正式词典组与 13 个 Track B 词典组；加语料后 CE 口径 `B1` 曾由 `0.925` 降至 `0.915`（`runs/trackb-main-after066.json`），pre-066 词典对照同样 0.915（`runs/trackb-m1-pre066-ce.json`），证明是语料所致；Track B 词典组使 `B1` 回到 **`0.935`**，`nDCG@10 = 0.6674`、`MRR@10 = 0.7186`。
+- **A7/A8 回归与修复**：`ACCEPT-FINAL3`（`99c913b`）`25/29 PASS`，`A7 = 0.0154`、`A8 = 0.9846`；唯一变化行 Y-281「赤潮损失赔偿怎么算？」由 `赤潮` 词族扩展（`赤潮灾害应急预案`/`应急响应` 两个变体）命中 POL-RED-089 印发通知句所致。`TASK-070` 回退这两个变体后，512 离线复算 65 条应拒答题 `misanswer 0`、`correct_refusal 65`（`misanswer_rate 0.0`、`refusal_channel 1.0`），RAGAS 反而更好（C3 0.9045→0.9110、C4 0.3892→0.4117，C1 0.9278、C2 0.5852 不变）。
+- **正式复评 `ACCEPT-FINAL4`（`81ce532`）**：11 步 `ok`、`reproducibility.complete = 1`、guards hits 0，**`27/29 PASS`**；`C1–C4 = 0.9278/0.5852/0.9110/0.4117`（failures 0），`B1 = 0.935`、`B2 = 0.6674`、`B3 = 0.7186`、`B4a/B4b = 0.9333/0.7859`、`A2 = 0.9092`（611/672）、`A9/A10 = 167.2ms/268.0ms`、`C5 = 1.0000`、`A7 = 0.0`、`A8 = 1.0`。
+- **对照 `ACCEPT-FINAL2`**（`d137af4`，索引 `1a6c0ac96418`，`24/29 PASS`）：`C1 0.9389→0.9278`、`C2 0.5821→0.5852`、`C3 0.8705→0.9110`、`C4 0.3684→0.4117`；`B1 0.925→0.935`、`B2 0.6816→0.6674`、`B3 0.7234→0.7186`、`B4b 0.7841→0.7859`、`A2 0.9062→0.9092`、`A10 232→268ms`。
+- **对照 D-012 口径**：综合由 `26/29` 升至 `27/29`；未闭合仅 `C2 = 0.5852`（差 `0.0648`）与 `C4 = 0.4117`（差 `0.1883`）。doc-map 仍显示 4 份参考文档不在库：Y-014 渔港名录、Y-019/Y-069 珠江口保护物种监测报告、Y-021 渔业互助保险承保与理赔规则、Y-323 海洋热浪等级划分。
+- **证据**：`runs/ACCEPT-FINAL4/acceptance.json`、`runs/ACCEPT-FINAL3/acceptance.json`（回归留档）、`runs/TASK-070/accept512-debug.jsonl`、`runs/TASK-070/ragas-v3-070.json`、`runs/TASK-070/trackb-070-ce.raw`。
