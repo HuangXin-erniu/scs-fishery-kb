@@ -43,10 +43,9 @@ groups:
   - 贝毒
   - 麻痹性贝类毒素
   - 织纹螺
-  - 赤潮灾害应急预案
-  - 应急响应
-  note: Gap query asks 赤潮+吃贝; formal ban uses 织纹螺/PSP. 2026-12-15 added the
-    赤潮灾害应急预案 / 应急响应 wording for Y-065/Y-066 low recall.
+  note: Gap query asks 赤潮+吃贝; formal ban uses 织纹螺/PSP. (2026-12-15 的
+    赤潮灾害应急预案/应急响应 extension was tried and reverted in TASK-070 because it
+    turned refusal row Y-281 into a misanswer, A7 0.0154 / A8 0.9846.)
 - term: 缺氧
   variants:
   - 低氧
