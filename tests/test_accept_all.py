@@ -78,3 +78,77 @@ def test_index_version_reads_current_pointer(tmp_path: Path):
     index.mkdir(parents=True)
     (index / "current.json").write_text(json.dumps({"index_version": "abc123"}), encoding="utf-8")
     assert accept_all._index_version(tmp_path) == "abc123"
+
+
+def test_ragas_values_uses_faithful_metrics_and_keeps_slot_c5_c6():
+    payload = {
+        "metrics": {
+            "faithfulness": {"mean": 0.1},
+            "answer_relevancy": {"mean": 0.2},
+            "context_precision": {"mean": 0.3},
+            "context_recall": {"mean": 0.4},
+        },
+        "judge_range_max": 0.06,
+        "judge_range_mean": 0.02,
+        "variant_complete_rows": 30,
+        "n_reference": 30,
+        "llm_citation_validity": 1.0,
+    }
+    faithful = {
+        "metrics": {
+            "faithfulness": 0.9,
+            "answer_relevancy": 0.5,
+            "context_precision": 0.8,
+            "context_recall": 0.35,
+        },
+        "rows": 30,
+        "failures": 0,
+    }
+    values = accept_all._ragas_values(payload, faithful)["ragas"]
+    assert values["faithfulness"] == 0.9
+    assert values["answer_relevancy"] == 0.5
+    assert values["context_precision"] == 0.8
+    assert values["context_recall"] == 0.35
+    assert values["legacy_faithfulness"] == 0.1
+    assert values["judge"] == "ragas-v3"
+    assert values["judge_range_max"] == 0.06
+    assert values["citation_validity"] == 1.0
+    assert values["faithfulness_n"] == 30
+    assert values["faithful_failures"] == 0
+
+
+def test_state_roundtrip_and_fingerprint_guard(tmp_path: Path):
+    path = tmp_path / "accept-state.json"
+    steps = {
+        "public": {
+            "status": "ok",
+            "artifacts": ["a.json"],
+            "values": {"public": {"recall_at_5": 0.9}},
+        }
+    }
+    accept_all._save_state(path, "fp1", steps)
+    assert accept_all._load_state(path, "fp1") == steps
+    assert accept_all._load_state(path, "fp2") == {}
+    path.write_text("not json", encoding="utf-8")
+    assert accept_all._load_state(path, "fp1") == {}
+
+
+def test_reusable_step_requires_ok_and_existing_artifacts(tmp_path: Path):
+    artifact = tmp_path / "a.json"
+    artifact.write_text("{}", encoding="utf-8")
+    recorded = {"status": "ok", "artifacts": [str(artifact)], "values": {}}
+    assert accept_all._reusable_step(recorded, True)
+    assert not accept_all._reusable_step(recorded, False)
+    assert not accept_all._reusable_step({**recorded, "status": "failed"}, True)
+    assert not accept_all._reusable_step(
+        {**recorded, "artifacts": [str(tmp_path / "missing.json")]}, True
+    )
+
+
+def test_run_fingerprint_changes_with_config(tmp_path: Path):
+    config = tmp_path / "acceptance.yaml"
+    config.write_text("gates: []\n", encoding="utf-8")
+    first = accept_all._run_fingerprint(tmp_path, config)
+    config.write_text("gates: [x]\n", encoding="utf-8")
+    second = accept_all._run_fingerprint(tmp_path, config)
+    assert first != second

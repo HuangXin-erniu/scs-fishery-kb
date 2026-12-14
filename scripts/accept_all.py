@@ -414,6 +414,39 @@ def _step_pool(ctx: dict[str, Any]) -> tuple[str, dict[str, Any], list[Path], st
     )
 
 
+def _ragas_values(payload: dict[str, Any], faithful: dict[str, Any]) -> dict[str, Any]:
+    """Merge the slot judge (C5/C6) with the D-012 faithful judge (C1-C4).
+
+    The legacy eval_ragas_slot.py means are kept as legacy_* for traceability
+    only. The gate metrics faithfulness/answer_relevancy/context_precision/
+    context_recall are the ragas-v3 (eval_ragas_v2.py) means.
+    """
+    metrics = payload.get("metrics") or {}
+    faithful_metrics = faithful.get("metrics") or {}
+    values: dict[str, Any] = {"ragas": {}}
+    for key in ("faithfulness", "answer_relevancy", "context_precision", "context_recall"):
+        block = metrics.get(key) or {}
+        values["ragas"][f"legacy_{key}"] = block.get("mean")
+        values["ragas"][key] = faithful_metrics.get(key)
+        values["ragas"][f"{key}_n"] = faithful.get("rows")
+        values["ragas"][f"{key}_range"] = None
+    values["ragas"]["judge"] = "ragas-v3"
+    values["ragas"]["legacy_judge"] = "eval_ragas_slot"
+    values["ragas"]["faithful_failures"] = faithful.get("failures")
+    values["ragas"]["judge_range_max"] = payload.get("judge_range_max")
+    values["ragas"]["judge_range_mean"] = payload.get("judge_range_mean")
+    values["ragas"]["variant_complete_rows"] = payload.get("variant_complete_rows")
+    values["ragas"]["n_reference"] = payload.get("n_reference")
+    if payload.get("cache_only"):
+        # C5 is the LLM cited arm; a cache-only run cannot measure it.
+        values["ragas"]["citation_validity"] = None
+    elif "llm_citation_validity" in payload:
+        values["ragas"]["citation_validity"] = payload.get("llm_citation_validity")
+    elif "citation_validity" in payload:
+        values["ragas"]["citation_validity"] = payload.get("citation_validity")
+    return values
+
+
 def _step_ragas(
     ctx: dict[str, Any], sample: int, repeat: int, dataset_rel: str = "eval/ragas-ref-30.jsonl"
 ) -> tuple[str, dict[str, Any], list[Path], str]:
@@ -439,27 +472,27 @@ def _step_ragas(
     if code != 0:
         return "failed", {}, [], err.strip()[-800:]
     payload = _read_json(out_path)
-    metrics = payload.get("metrics") or {}
-    values: dict[str, Any] = {"ragas": {}}
-    for key in ("faithfulness", "answer_relevancy", "context_precision", "context_recall"):
-        block = metrics.get(key) or {}
-        values["ragas"][key] = block.get("mean")
-        values["ragas"][f"{key}_n"] = block.get("n")
-        values["ragas"][f"{key}_range"] = block.get("range")
-    values["ragas"]["judge_range_max"] = payload.get("judge_range_max")
-    values["ragas"]["judge_range_mean"] = payload.get("judge_range_mean")
-    values["ragas"]["variant_complete_rows"] = payload.get("variant_complete_rows")
-    values["ragas"]["n_reference"] = payload.get("n_reference")
-    if payload.get("cache_only"):
-        # C5 is the LLM cited arm; a cache-only run cannot measure it.
-        values["ragas"]["citation_validity"] = None
-    elif "llm_citation_validity" in payload:
-        values["ragas"]["citation_validity"] = payload.get("llm_citation_validity")
-    elif "citation_validity" in payload:
-        values["ragas"]["citation_validity"] = payload.get("citation_validity")
     if payload.get("status") == "not_run":
-        return "not_run", values, [out_path], str(payload.get("reason") or "ragas not run")
-    return "ok", values, [out_path], ""
+        return "not_run", {"ragas": {}}, [out_path], str(payload.get("reason") or "ragas not run")
+
+    # D-012: the faithful judge supplies C1-C4; the slot judge above stays C5/C6.
+    faithful_path = ctx["run"] / "ragas-v3.json"
+    faithful_cmd = [
+        PY,
+        "scripts/eval_ragas_v2.py",
+        "--data-root",
+        str(ctx["data"]),
+        "--out",
+        str(faithful_path),
+    ]
+    if refs_path.is_file():
+        faithful_cmd.extend(["--refs", str(refs_path)])
+    code2, _out2, err2, _ = _run(faithful_cmd)
+    if code2 != 0:
+        return "failed", {}, [out_path], ("faithful judge: " + err2.strip()[-700:])
+    faithful = _read_json(faithful_path)
+    values = _ragas_values(payload, faithful)
+    return "ok", values, [out_path, faithful_path], ""
 
 
 def _step_fusion(ctx: dict[str, Any], original: int) -> tuple[str, dict[str, Any], list[Path], str]:
@@ -681,6 +714,11 @@ def build_parser() -> argparse.ArgumentParser:
         help="run even when the shared host is above its load or memory guardrail",
     )
     parser.add_argument("--json", action="store_true", help="print acceptance.json to stdout")
+    parser.add_argument(
+        "--resume",
+        action="store_true",
+        help="reuse completed ok steps from accept/accept-state.json when the run fingerprint matches",
+    )
     return parser
 
 
@@ -719,58 +757,81 @@ def main(argv: list[str] | None = None) -> int:
     steps: dict[str, Any] = {}
     metrics: dict[str, Any] = {}
     artifacts: list[Path] = []
+    state_path = run_dir / "accept-state.json"
+    fingerprint = _run_fingerprint(data_root, Path(args.config))
+    state_steps: dict[str, Any] = _load_state(state_path, fingerprint) if args.resume else {}
+    if args.resume and not state_steps:
+        print("resume: no reusable state for this fingerprint; all selected steps will run")
+    reused_steps: list[str] = []
     for name in selected:
-        _STEP_RUNS.clear()
-        started = time.perf_counter()
-        try:
-            if name == "public":
-                status, values, files, detail = _step_public(ctx)
-            elif name == "trackb":
-                status, values, files, detail = _step_trackb(ctx)
-            elif name == "slots":
-                status, values, files, detail = _step_slots(ctx)
-            elif name == "audit":
-                status, values, files, detail = _step_audit(ctx)
-            elif name == "consistency":
-                status, values, files, detail = _step_consistency(ctx)
-            elif name == "pool":
-                status, values, files, detail = _step_pool(ctx)
-            elif name == "ragas":
-                status, values, files, detail = _step_ragas(
-                    ctx,
-                    int(ragas_cfg.get("sample") or 30),
-                    int(ragas_cfg.get("repeat") or 3),
-                    str(ragas_cfg.get("dataset") or "eval/ragas-ref-30.jsonl"),
-                )
-            elif name == "fusion":
-                status, values, files, detail = _step_fusion(
-                    ctx, int(fusion_cfg.get("original_probes") or 10)
-                )
-            elif name == "accept512":
-                status, values, files, detail = _step_accept512(ctx)
-            elif name == "knowledge":
-                status, values, files, detail = _step_knowledge(ctx)
-            elif name == "guards":
-                status, values, files, detail = _step_guards(ctx)
-            else:
-                status, values, files, detail = "failed", {}, [], f"unknown step: {name}"
-        except Exception as exc:  # noqa: BLE001 - a broken step must not hide the rest
-            status, values, files, detail = "failed", {}, [], f"{type(exc).__name__}: {exc}"
+        recorded = state_steps.get(name) if args.resume else None
+        if _reusable_step(recorded, args.resume):
+            values = recorded.get("values") or {}
+            files = [Path(str(item)) for item in recorded.get("artifacts") or []]
+            status = "ok"
+            detail = str(recorded.get("detail") or "")
+            seconds = recorded.get("seconds")
+            commands = recorded.get("command") or []
+            exit_codes = recorded.get("exit_code") or []
+            reused_steps.append(name)
+        else:
+            _STEP_RUNS.clear()
+            started = time.perf_counter()
+            try:
+                if name == "public":
+                    status, values, files, detail = _step_public(ctx)
+                elif name == "trackb":
+                    status, values, files, detail = _step_trackb(ctx)
+                elif name == "slots":
+                    status, values, files, detail = _step_slots(ctx)
+                elif name == "audit":
+                    status, values, files, detail = _step_audit(ctx)
+                elif name == "consistency":
+                    status, values, files, detail = _step_consistency(ctx)
+                elif name == "pool":
+                    status, values, files, detail = _step_pool(ctx)
+                elif name == "ragas":
+                    status, values, files, detail = _step_ragas(
+                        ctx,
+                        int(ragas_cfg.get("sample") or 30),
+                        int(ragas_cfg.get("repeat") or 3),
+                        str(ragas_cfg.get("dataset") or "eval/ragas-ref-30.jsonl"),
+                    )
+                elif name == "fusion":
+                    status, values, files, detail = _step_fusion(
+                        ctx, int(fusion_cfg.get("original_probes") or 10)
+                    )
+                elif name == "accept512":
+                    status, values, files, detail = _step_accept512(ctx)
+                elif name == "knowledge":
+                    status, values, files, detail = _step_knowledge(ctx)
+                elif name == "guards":
+                    status, values, files, detail = _step_guards(ctx)
+                else:
+                    status, values, files, detail = "failed", {}, [], f"unknown step: {name}"
+            except Exception as exc:  # noqa: BLE001 - a broken step must not hide the rest
+                status, values, files, detail = "failed", {}, [], f"{type(exc).__name__}: {exc}"
+            seconds = round(time.perf_counter() - started, 2)
+            runs = list(_STEP_RUNS)
+            commands = [item["command"] for item in runs]
+            exit_codes = [item["exit_code"] for item in runs] or [0 if status == "ok" else 1]
         for key, value in values.items():
             if isinstance(value, dict) and isinstance(metrics.get(key), dict):
                 metrics[key].update(value)
             else:
                 metrics[key] = value
         artifacts.extend(files)
-        runs = list(_STEP_RUNS)
         steps[name] = {
             "status": status,
-            "seconds": round(time.perf_counter() - started, 2),
+            "seconds": seconds,
             "artifacts": [str(path) for path in files],
             "detail": detail,
-            "command": [item["command"] for item in runs],
-            "exit_code": [item["exit_code"] for item in runs] or [0 if status == "ok" else 1],
+            "command": commands,
+            "exit_code": exit_codes,
         }
+        if name not in reused_steps:
+            state_steps[name] = {**steps[name], "values": values}
+            _save_state(state_path, fingerprint, state_steps)
 
     environment = _environment()
     standard_rel = str(config.get("standard") or "")
@@ -833,6 +894,7 @@ def main(argv: list[str] | None = None) -> int:
             "passed": len([gate for gate in gates if gate["level"] == "gate" and gate["passed"]]),
             "failed": [gate["id"] for gate in failed],
         },
+        "resume": {"requested": bool(args.resume), "reused_steps": sorted(reused_steps)},
     }
     out_name = "acceptance-baseline.json" if args.baseline else "acceptance.json"
     out_path = run_root / out_name
@@ -908,6 +970,63 @@ def _data_fingerprints(data_root: Path) -> dict[str, str | None]:
             digest.update(_sha256(part).encode("ascii"))
         fingerprints["processed_sha256"] = digest.hexdigest()
     return fingerprints
+
+
+
+STATE_SCHEMA = 1
+
+
+def _run_fingerprint(data_root: Path, config_path: Path) -> str:
+    """Hash every input that makes recorded step values reusable."""
+    payload = {
+        "commit": _git_commit(),
+        "index_version": _index_version(data_root),
+        "fingerprints": _data_fingerprints(data_root),
+        "config_sha256": _sha256(config_path) if config_path.is_file() else None,
+        "script_sha256": _sha256(Path(__file__).resolve()),
+    }
+    return hashlib.sha256(
+        json.dumps(payload, ensure_ascii=False, sort_keys=True).encode("utf-8")
+    ).hexdigest()
+
+
+def _load_state(path: Path, fingerprint: str) -> dict[str, Any]:
+    """Return recorded steps only when the state belongs to this exact run."""
+    if not path.is_file():
+        return {}
+    try:
+        state = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return {}
+    if not isinstance(state, dict) or state.get("fingerprint") != fingerprint:
+        return {}
+    steps = state.get("steps")
+    if not isinstance(steps, dict):
+        return {}
+    return {str(name): step for name, step in steps.items() if isinstance(step, dict)}
+
+
+def _save_state(path: Path, fingerprint: str, steps: dict[str, Any]) -> None:
+    payload = {
+        "schema_version": STATE_SCHEMA,
+        "fingerprint": fingerprint,
+        "saved_at": _now(),
+        "steps": steps,
+    }
+    temporary = path.with_suffix(path.suffix + ".tmp")
+    temporary.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    temporary.replace(path)
+
+
+def _reusable_step(recorded: Any, resume: bool) -> bool:
+    """A recorded step is reusable only when it is ok and its artifacts still exist."""
+    if not resume or not isinstance(recorded, dict):
+        return False
+    if recorded.get("status") != "ok":
+        return False
+    artifacts = recorded.get("artifacts") or []
+    return all(Path(str(item)).is_file() for item in artifacts)
+
 
 
 if __name__ == "__main__":
