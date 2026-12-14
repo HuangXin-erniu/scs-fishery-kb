@@ -73,5 +73,15 @@ def test_repository_lexicon_loads() -> None:
         "公报",
         "最小可捕规格",
         "玳瑁",
+        "扣了",
+        "放船",
+        "互保",
+        "检验",
+        "船员证",
+        "外籍渔船",
+        "越南",
+        "误捕",
+        "下载",
+        "鱼竿",
     ]
     assert expand_query("休渔期管理中的例外审批", groups).endswith("专项 特许")

@@ -1,5 +1,5 @@
 schema_version: 1
-updated_at: '2026-11-01'
+updated_at: '2026-12-15'
 groups:
 - term: 例外
   variants:
@@ -43,7 +43,10 @@ groups:
   - 贝毒
   - 麻痹性贝类毒素
   - 织纹螺
-  note: Gap query asks 赤潮+吃贝; formal ban uses 织纹螺/PSP.
+  - 赤潮灾害应急预案
+  - 应急响应
+  note: Gap query asks 赤潮+吃贝; formal ban uses 织纹螺/PSP. 2026-12-15 added the
+    赤潮灾害应急预案 / 应急响应 wording for Y-065/Y-066 low recall.
 - term: 缺氧
   variants:
   - 低氧
@@ -52,7 +55,9 @@ groups:
 - term: 热浪
   variants:
   - 海洋热浪
-  note: 'A1 citation repair: marine heatwave terminology.'
+  - 海表温度异常
+  note: 'A1 citation repair: marine heatwave terminology. 2026-12-15: added the
+    海表温度异常 wording.'
 - term: 海龟
   variants:
   - 水生野生动物
@@ -87,6 +92,69 @@ groups:
   - 国家一级
   - 海龟科
   note: 'D repair: 2021 list upgrade.'
+- term: 扣了
+  variants:
+  - 扣押
+  - 行政强制措施
+  - 解除扣押
+  note: '2026-12-15: colloquial 被扣了 maps to 扣押/行政强制措施 (Y-055 low recall).'
+- term: 放船
+  variants:
+  - 解除扣押
+  - 扣押期限
+  - 担保
+  note: '2026-12-15: 申请先放船 maps to 解除扣押/担保 (Y-055).'
+- term: 互保
+  variants:
+  - 渔业互助保险
+  - 理赔
+  - 赔付
+  note: '2026-12-15: 渔业互保 = 渔业互助保险; claims wording (Y-021).'
+- term: 检验
+  variants:
+  - 渔业船舶检验
+  - 初次检验
+  - 营运检验
+  - 临时检验
+  note: '2026-12-15: 渔船检验分几种 -> 检验条例 categories (Y-037).'
+- term: 船员证
+  variants:
+  - 渔业船员
+  - 船员证书
+  - 职务船员
+  note: '2026-12-15: 没船员证 -> 渔业船员管理办法 (Y-012).'
+- term: 外籍渔船
+  variants:
+  - 涉渔外国籍船舶
+  - 港口国检查
+  - 非法捕捞
+  note: '2026-12-15: 外籍渔船 -> official 涉渔外国籍船舶 wording (Y-098).'
+- term: 越南
+  variants:
+  - 涉外渔业
+  - 领事保护
+  - 领事协助
+  note: '2026-12-15: 被越南扣船 -> 涉外渔业/领事保护 (Y-022).'
+- term: 误捕
+  variants:
+  - 水生野生动物
+  - 放归
+  - 救护
+  - 报告
+  note: '2026-12-15: 误捕 -> 水生野生动物 handling wording (Y-019/Y-069).'
+- term: 下载
+  variants:
+  - 海表温度
+  - 叶绿素
+  - 数据平台
+  note: '2026-12-15: 在哪下载 -> product names (Y-076).'
+- term: 鱼竿
+  variants:
+  - 钓具
+  - 休闲垂钓
+  - 禁渔期
+  note: '2026-12-15: 鱼竿 -> 钓具/休闲垂钓 (Y-002).'
+
 rejected:
 - term: 休渔
   variants:
