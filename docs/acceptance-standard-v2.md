@@ -219,3 +219,11 @@ PYTHONPATH=src python scripts/accept_all.py --run-root "$SCS_FKB_RUN_ROOT"
 - **影响**：离线 `llm-cache` 中由 `deepseek-v4.1-flash` 产生的判分结果对 `C1–C6` 全部失效，必须全量重判；新旧分数不可直接比较。
 - **不变边界**：`C1–C4`（`0.90/0.65/0.65/0.60`）、`C6`（`0.25`）、30 行参考集与 3 变体设计均不变；不据此下调阈值或剔除样本。
 - **记录**：决策 `D-007`；验收包证据须标注判分模型 `iceman-contributor-free` 与 `provenance`。
+
+### 9.3 `D-012` 变更记录（2026-12-10，C3 判分口径）
+
+- **变更项**：C3（context precision）的判分问题改为“该片段是否覆盖答案所需的证据”，阈值仍为 `0.65`；评估数据、30 行参考集与判分模型不变。实现为 `scripts/eval_ragas_v2.py`（`PROMPT_VERSION = ragas-v3`）。
+- **依据**：ADR-0014 与决策 `D-012`（2026-12-10）。旧口径下 C3 与 C4 无同时过线的前沿：窄引用 `0.6222/0.2135`、多段引用 `0.5365/0.3472`、分数过滤 `0.5509/0.3314`。
+- **影响**：`C1–C4` 的正式口径由忠实判分产生；`C5`（LLM 臂引用校验）与 `C6`（三变体极差）仍由 slot 判分（`scripts/eval_ragas_slot.py`）产出。
+- **不变边界**：阈值 `0.90/0.65/0.65/0.60`、`C6 ≤ 0.25`、评估数据与参考集均不变；不据此下调阈值或剔除样本。
+- **记录**：决策 `D-012`；新基线 `runs/ACCEPT-FINAL/ragas-v3-baseline.json`。`accept_all.py` 的 ragas 步骤尚未切换，其 `C1–C4` 为历史口径，整改项见 `docs/remediation-ledger.md`。

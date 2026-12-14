@@ -1,5 +1,5 @@
 # 整改台账（路线 A）
-n> 可行域边界与扩容影响见 [revaluation-evidence.md](revaluation-evidence.md)。
+> 可行域边界与扩容影响见 [revaluation-evidence.md](revaluation-evidence.md)。
 
 **生成时间**：2026-12-09
 **依据**：自动化独立评审（`docs/expert-review-automated.md`）、正式 pass2（`eef5c20`）、B1 修复测量、决策 `D-009`
@@ -52,3 +52,13 @@ n> 可行域边界与扩容影响见 [revaluation-evidence.md](revaluation-evide
 ## 5. 复测与关闭条件
 
 B1–B3 已达标；C1–C4 达标后重跑正式 pass2（11 步全 `ok`、`reproducibility.complete=1`）→ 更新 `docs/acceptance.md`/`docs/metrics-report.md`/`docs/project-log.md` → 全套回归（pytest、ruff、文档守卫、公开树）→ 重新公开推送并核对 CI。任一项未达标则维持“整改后复评”，不得改写阈值。
+
+## 6. 结题收口后的对齐整改（2026-12-15，`D-012`/`D-013`）
+
+| 项 | 问题 | 整改动作 | 责任人 | 复测判据 |
+|---|---|---|---|---|
+| R1 | `accept_all.py` 的 ragas 步骤仍实现旧判分（`eval_ragas_slot.py`），其 `C1–C4` 与 `D-012` 口径不一致 | 将 `C1–C4` 切换到 `scripts/eval_ragas_v2.py`（`ragas-v3`），保留 `C5/C6` 的 slot 判分；补测试与正式复跑 | codex/dsh | 正式验收 11 步全 `ok`，`acceptance.json` 的 `C1–C4` 与忠实判分一致 |
+| R2 | 收口期间主机多次重启，长跑中断需整跑重试 | 为 `accept_all` 增加中断续跑或中间证据落盘 | codex/dsh | 重启中断后无需整跑重来 |
+
+- 当前 `C1–C4` 边界（D-012 口径）：已过线 `C1 = 0.9389`、`C3 = 0.8705`；未闭合 `C2 = 0.5821`（差 `0.0679`）、`C4 = 0.3684`（差 `0.2316`）；`B1` 与 `G1/G7` 分别按检索复调与外部项保留。
+- 本文档第 2 节的历史值（旧判分 `0.889/0.2901/0.3264/0.2411`）仅作历史；当前口径以本节与 `runs/ACCEPT-FINAL/ragas-v3-product.json` 为准。
