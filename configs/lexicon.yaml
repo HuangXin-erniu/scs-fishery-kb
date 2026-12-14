@@ -155,6 +155,78 @@ groups:
   - 禁渔期
   note: '2026-12-15: 鱼竿 -> 钓具/休闲垂钓 (Y-002).'
 
+- term: AIS
+  variants:
+  - 自动识别系统
+  - 船位监测
+  - 渔船自动识别系统
+  note: '2026-12-15: Track B IR-027/IR-029 miss (gold POL-ENF-068); colloquial acronym.'
+- term: 误捕报告单
+  variants:
+  - 误捕
+  - 报告表
+  - 报告
+  note: '2026-12-15: Track B IR-037 miss; report-form wording.'
+- term: 灯光围网
+  variants:
+  - 灯光
+  - 围网
+  - 灯功率
+  note: '2026-12-15: Track B IR-145 miss (gold gear annexes).'
+- term: 超功率
+  variants:
+  - 主机功率
+  - 功率
+  - 渔船检验
+  note: '2026-12-15: Track B IR-127 miss; power-limit wording.'
+- term: 锋面
+  variants:
+  - 流隔
+  - 水团
+  note: '2026-12-15: Track B IR-146 miss; the question itself asks whether 锋面=流隔.'
+- term: 风暴潮预警
+  variants:
+  - 风暴潮
+  - 海洋灾害预警报
+  note: '2026-12-15: Track B IR-139 miss; warning-product wording.'
+- term: 渔情周报
+  variants:
+  - 渔情预报
+  - 渔场预报
+  note: '2026-12-15: Track B IR-059 miss; weekly forecast wording.'
+- term: 地方名录
+  variants:
+  - 重点保护水生野生动物名录
+  - 地方重点保护
+  note: '2026-12-15: Track B IR-193 miss (gold POL-GD-110).'
+- term: 幼鱼比例
+  variants:
+  - 幼鱼
+  - 涉嫌犯罪
+  - 移送公安
+  note: '2026-12-15: Track B IR-008 miss (gold POL-PEN-103).'
+- term: 操舵
+  variants:
+  - 职务船员
+  - 船员证书
+  note: '2026-12-15: Track B IR-030 miss (gold POL-CREW-083).'
+- term: 海温
+  variants:
+  - 海表温度
+  - 水温
+  note: '2026-12-15: Track B IR-089 miss; colloquial 海温 -> 海表温度.'
+- term: 高分辨率
+  variants:
+  - 分辨率
+  - 海表温度
+  note: '2026-12-15: Track B IR-102/IR-104 miss; resolution wording.'
+- term: 机舱温度
+  variants:
+  - 机舱
+  - 主机
+  - 高温
+  note: '2026-12-15: Track B IR-111 miss; engine-room temperature wording.'
+
 rejected:
 - term: 休渔
   variants:
