@@ -71,6 +71,32 @@ def _cache_key(kind: str, payload: str, model: str, variant: str) -> str:
     return f"ragas2-{digest[:24]}.json"
 
 
+_KIND_KEYS = {
+    "claims": "claims",
+    "support": "supported",
+    "questions": "questions",
+    "coverage": "covered",
+}
+
+
+def _shape_ok(kind: str, value: object) -> bool:
+    """Return True when a judge response carries the list the caller expects.
+
+    A cached value can be stale or written under another shape (Y-001's questions
+    entry held a doc-section map).  Such a value must be treated as a cache miss
+    instead of silently scoring 0.0, and a malformed fresh reply must be a failure.
+    """
+    key = _KIND_KEYS.get(kind)
+    if key is None or not isinstance(value, dict):
+        return False
+    items = value.get(key)
+    if not isinstance(items, list):
+        return False
+    if kind in ("claims", "questions"):
+        return all(isinstance(item, str) for item in items)
+    return all(isinstance(item, (bool, int)) for item in items)
+
+
 def _ask(
     client: LLMClient,
     cache: LLMCache,
@@ -82,7 +108,7 @@ def _ask(
     model = client.config.model
     key = _cache_key(kind, payload, model, variant)
     cached = cache.get(key)
-    if cached is not None:
+    if cached is not None and _shape_ok(kind, cached):
         return cached
     messages = [
         {"role": "system", "content": system},
@@ -95,6 +121,8 @@ def _ask(
             {"role": "user", "content": "只输出一个合法 JSON 对象，不要任何解释。"}
         ]
         value = parse_json_object(client.chat(repair, max_tokens=900))
+    if not _shape_ok(kind, value):
+        raise LLMError(f"malformed judge response for {kind}: {str(value)[:120]}")
     cache.put(key, value)
     return value
 
