@@ -1,5 +1,13 @@
 # Metrics Report
 
+## 2026-12-16 复评（路径 B 整改后 `ACCEPT-FINAL5`：`27/29 PASS`，最高优先）
+
+- **正式验收（`eccfaca`，索引 `02dd64e1fb32`，11 步全部 `ok`，`reproducibility.complete = 1`，guards hits 0）**：`runs/ACCEPT-FINAL5/acceptance.json` 综合 **`27/29 PASS`**；未通过硬门禁仅 `C2 = 0.6059`、`C4 = 0.4307`；`C1 = 0.9278`、`C3 = 0.9110`、`C5 = 1.0000`；`C6 = 1.0000`（报告项）。
+- **路径 B（`D-016`）**：`TASK-073` 补 `POL-WILD-240` 并重建索引 `02dd64e1fb32`；`TASK-074` 修复 ragas 判分缓存形状校验，Y-001 C2 `0.0 → 0.6196`。合计 `C2 0.5852 → 0.6059`、`C4 0.4117 → 0.4307`；C1/C3 不变。忠实 RAGAS `C1–C4 = 0.9278/0.6059/0.9110/0.4307`。
+- **关键指标**：`A2 = 0.9092`；`B1/B2/B3 = 0.9350/0.6599/0.7053`；`B4a/B4b = 0.9333/0.7859`；`A9/A10 p95 = 177.8ms/299.0ms`；`E1/E2 = 0/1.0000`；`E3 = 147/136/191`；`F1 = 1`；`F2 hits = 0`；`A7 = 0.0`；`A8 = 1.0`。
+- **已回退负结果**：top_k 20/30、rewrite 变体、相关证据优先排序（数字见 acceptance.md 与 revaluation-evidence §11）。
+- **未闭合项**：`C2`、`C4` 与外部 `G1`、`G7`。**证据**：`runs/ACCEPT-FINAL5/acceptance.json`。
+
 ## 2026-12-15 复评（整改后 `ACCEPT-FINAL4`：`27/29 PASS`，最高优先）
 
 - **正式验收（`81ce532`，索引 `5a9d2583459b`，11 步全部 `ok`，`reproducibility.complete = 1`，F2 guards hits = 0）**：`runs/ACCEPT-FINAL4/acceptance.json` 综合 **`27/29 PASS`**；未通过硬门禁仅 `C2 = 0.5852`、`C4 = 0.4117`；报告项 `C6 = 1.0000`。`C1 = 0.9278`、`C3 = 0.9110`、`C5 = 1.0000`。
@@ -9,6 +17,8 @@
 - **未闭合项**：`C2`、`C4` 与外部 `G1`、`G7`。**证据**：`runs/ACCEPT-FINAL4/acceptance.json`。
 
 ### 结题结论（D-015，2026-12-15）
+
+> **2026-12-16 注**：`D-016` 已重开路径 B 整改并经 `ACCEPT-FINAL5` 复评（见顶部）；本块 `D-015` 的“按披露结题（条件通过）”记录保留为彼时状态，最新验收基准为 `ACCEPT-FINAL5`。
 
 - **条件通过（按披露结题）**：最终验收基准 `ACCEPT-FINAL4`（`81ce532` / `5a9d2583459b`，27/29 PASS）按 `docs/acceptance-standard-v2.md` §7 的固定口径记录为条件通过，不写“通过”；未闭合硬门禁 `C2 = 0.5852`、`C4 = 0.4117`，外部项 `G1`、`G7` 保留。阈值与评估数据不再变更，不 supersede。
 - 依据：决策 `D-015`；`runs/ACCEPT-FINAL4/acceptance.json`、`runs/ACCEPT-FINAL4/evidence.json`。

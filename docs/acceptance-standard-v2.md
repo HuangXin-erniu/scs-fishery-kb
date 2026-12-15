@@ -241,3 +241,11 @@ PYTHONPATH=src python scripts/accept_all.py --run-root "$SCS_FKB_RUN_ROOT"
 - **结题结论**：按披露结题，**条件通过**（§7 口径）；最终验收基准 `ACCEPT-FINAL4`（运行提交 `81ce532`、索引 `5a9d2583459b`）：11 步 `ok`、`reproducibility.complete = 1`、guards 0、**27/29 PASS**。
 - **未闭合项**：`C2 = 0.5852`（阈值 0.65，差 0.0648）、`C4 = 0.4117`（阈值 0.60，差 0.1883）；外部 `G1`、`G7` 保留；`C6 = 1.0` 为报告项。阈值、评估数据与参考集不 supersede，不追加实验。
 - **记录**：决策 `D-015`；验收包 `runs/ACCEPT-FINAL4/acceptance.json`、`runs/ACCEPT-FINAL4/evidence.json`。
+
+
+### 9.6 `D-016` 路径 B 复评记录（2026-12-16，`ACCEPT-FINAL5`）
+
+- **口径未变**：阈值 `0.90/0.65/0.65/0.60`、30 行参考集、判分模型与 `PROMPT_VERSION = ragas-v3` 均未改；`accept_all` 的 `C1–C4` 仍为忠实判分，`C5/C6` 仍取 slot 判分。`D-015` 的“按披露结题”被 `D-016` 重开整改。
+- **结果**：`ACCEPT-FINAL5`（`eccfaca` / 索引 `02dd64e1fb32`）11 步 `ok`、`reproducibility.complete = 1`，**`27/29 PASS`**；`C1–C4 = 0.9278/0.6059/0.9110/0.4307`，`B1 0.935`、`B2 0.6599`、`B3 0.7053`、`A9 177.8ms`、`A10 299.0ms`；未闭合仍为 `C2`（差 0.0441）、`C4`（差 0.1693）与外部 `G1`、`G7`。
+- **实现变更（非阈值）**：`TASK-074` 给 `eval_ragas_v2` 的 `_ask` 加响应形状校验——形状不符的缓存视为未命中并重问，形状不符的新响应抛 `LLMError` 记 failure；Y-001 `answer_relevancy 0.0 → 0.6196`，`C2 0.5852 → 0.6059`。`TASK-073` 补 `POL-WILD-240` 并重建索引 `02dd64e1fb32`，`C4 0.4117 → 0.4307`。回退的负结果见 `docs/revaluation-evidence.md` §11。
+- **记录**：决策 `D-016`；验收包 `runs/ACCEPT-FINAL5/acceptance.json`、`runs/ACCEPT-FINAL5/evidence.json`。

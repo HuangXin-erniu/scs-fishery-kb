@@ -148,3 +148,14 @@ C4 的剩余缺口是**语义检索能力**：口语化问句（如“招了个�
 - **对照 D-012 口径**：综合由 `26/29` 升至 `27/29`；未闭合仅 `C2 = 0.5852`（差 `0.0648`）与 `C4 = 0.4117`（差 `0.1883`）。doc-map 仍显示 4 份参考文档不在库：Y-014 渔港名录、Y-019/Y-069 珠江口保护物种监测报告、Y-021 渔业互助保险承保与理赔规则、Y-323 海洋热浪等级划分。
 - **证据**：`runs/ACCEPT-FINAL4/acceptance.json`、`runs/ACCEPT-FINAL3/acceptance.json`（回归留档）、`runs/TASK-070/accept512-debug.jsonl`、`runs/TASK-070/ragas-v3-070.json`、`runs/TASK-070/trackb-070-ce.raw`。
 - **结题状态（`D-015`，2026-12-15）**：按披露结题，结论 **条件通过**；以 `ACCEPT-FINAL4`（`81ce532` / `5a9d2583459b`，27/29 PASS）为最终验收基准，未闭合 `C2 = 0.5852`、`C4 = 0.4117` 与外部 `G1`、`G7`；阈值与评估数据不再变更。
+
+
+## 11. 路径 B 复评（2026-12-16，`ACCEPT-FINAL5`，`D-016`）
+
+- **授权**：`D-016`（2026-12-16）重开整改，目标 C2≥0.65、C4≥0.60，不改阈值/评估数据/参考集。基线 ACCEPT-FINAL4 `C1–C4 = 0.9278/0.5852/0.9110/0.4117`（27/29）。
+- **`TASK-073`（`2fdda77`）**：抓取并登记 `POL-WILD-240`《中华人民共和国水生野生动物利用管理办法》（农业农村部令 2026 年第 6 号，2026-12-11 公布、2027-03-01 施行；第四十六条：误捕应当立即放生，受伤或不适宜放生的立即报告县级以上渔业渔政主管部门，禁止私自处理）。语料 191 源 / 177 文档 / 4149 parents / 5098 children，新索引 `02dd64e1fb32`（此前 5a9d2583459b）。C4 `0.4117 → 0.4307`（Y-019 C4 0→0.5714），其它不变。
+- **`TASK-074`（`eccfaca`）**：`eval_ragas_v2._ask` 原先对任何缓存值直接返回；Y-001 的 `questions` 缓存 `ragas2-bd364d7d8531117baffc5d60.json` 存的是 doc→section 映射（坏数据），导致 `_questions` 为空、C2 记 0.0 且无 failure。加 `_shape_ok(kind, value)`（claims/questions 需字符串列表，support/coverage 需 bool/int 列表；形状不符的缓存视为 miss 并重问；新响应形状不符抛 `LLMError`）。重跑 `C1–C4 = 0.9278/0.6059/0.9110/0.4307`，`failures 0`，Y-001 `answer_relevancy 0.0 → 0.6196`（cosines 0.7057/0.5717/0.5814），public 不变。
+- **负结果（均回退，无代码保留）**：① `answer_slot top_k=20`：C2 0.6007、C3 0.8994、C4 0.4107；`top_k=30`：C3 0.8876、C4 0.4042（runs/TASK-075/topk*.log）。② `_variants` 加 `rewrite_question(slot)`：C2 0.6107 但 C3 0.8891、C4 0.4269（runs/TASK-075/ragas-v3-075.json）。③ `_related_citations` 排到 slot 引文之前：C1 0.3771、C3 0.3829、C4 0.3325、C2 0.6059（runs/TASK-076/ragas-v3-076.json）。
+- **来源受阻**：`海洋热浪监测与等级划分` 只找到 2025 年国家标准制修订计划 20251136-T-418（尚无正式标准文本）；未找到 `渔业互助保险承保与理赔规则`、`珠江口中华白海豚等保护物种监测报告`、`粤桂琼渔港名录与泊位收费规定` 的官方可准入全文；`yyj.moa.gov.cn` 的《中心渔港、一级渔港等级认定公示》（2026-01-27，已抓取为 POL-PORT-241）不含避风/锚地/收费条款，未登记入库；`cfmi.org.cn` 2014 案例 PDF 许可不明未入库。
+- **正式复评 `ACCEPT-FINAL5`（`eccfaca`，索引 `02dd64e1fb32`）**：11 步 `ok`、`reproducibility.complete = 1`、guards 0、**`27/29 PASS`**；`C1–C4 = 0.9278/0.6059/0.9110/0.4307`（failures 0），`B1 0.935`、`B2 0.6599`、`B3 0.7053`、`B4a/B4b = 0.9333/0.7859`、`A2 0.9092`、`A9/A10 = 177.8ms/299.0ms`、`A7 0.0`、`A8 1.0`；未闭合仍为 `C2`（差 0.0441）与 `C4`（差 0.1693）及外部 `G1/G7`。
+- **证据**：`runs/ACCEPT-FINAL5/acceptance.json`、`runs/TASK-073/ragas-v3-073.json`、`runs/TASK-074/ragas-v3-074.json`、`runs/TASK-075/`、`runs/TASK-076/ragas-v3-076.json`。

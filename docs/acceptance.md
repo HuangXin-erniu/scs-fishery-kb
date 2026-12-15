@@ -4,6 +4,16 @@
 
 # Acceptance Sheet
 
+## 2026-12-16 复评（路径 B 整改后 `ACCEPT-FINAL5`：`27/29 PASS`，`C2`/`C4` 仍开）
+
+- **正式验收（`eccfaca`，索引 `02dd64e1fb32`，11 步全部 `ok`，`reproducibility.complete = 1`，F2 guards hits = 0）**：`runs/ACCEPT-FINAL5/acceptance.json` 综合 **`27/29 PASS`**；未通过硬门禁仍为 `C2 = 0.6059`（阈值 `0.65`，差 `0.0441`）与 `C4 = 0.4307`（阈值 `0.60`，差 `0.1693`）；`C1 = 0.9278`、`C3 = 0.9110`、`C5 = 1.0000`；报告项 `C6 = 1.0000`。
+- **路径 B 整改（`D-016`，2026-12-16）**：`TASK-073`（`2fdda77`）补 `POL-WILD-240`《中华人民共和国水生野生动物利用管理办法》（农业农村部令 2026 年第 6 号）并重建索引 `02dd64e1fb32`（177 docs / 5098 chunks）；`TASK-074`（`eccfaca`）修复 `eval_ragas_v2` 的缓存形状校验缺陷（Y-001 的 `questions` 缓存是坏数据，C2 被误记 0.0）。结果 `C2 0.5852 → 0.6059`（Y-001 C2 `0.0 → 0.6196`）、`C4 0.4117 → 0.4307`，C1/C3 不变。
+- **负结果（已回退）**：`answer_slot top_k 20/30`（C4 降至 0.4107/0.4042）、把 `rewrite_question(slot)` 加入检索变体（C3 0.8891、C4 0.4269）、相关证据优先排序（C1 0.3771、C3 0.3829、C4 0.3325）——均已回退，main 不含这些改动。
+- **关键指标**：`A2 = 0.9092`（611/672）、`A7 = 0.0`、`A8 = 1.0`、`A9/A10 p95 = 177.8ms/299.0ms`、`B1/B2/B3 = 0.9350/0.6599/0.7053`、`B4a/B4b = 0.9333/0.7859`、`E1/E2 = 0/1.0000`、`E3 = 147/136/191`、`F1 = 1`、`F2 hits = 0`。
+- **忠实 RAGAS（D-012，`ragas-v3`，30 行单变体）**：`C1–C4 = 0.9278/0.6059/0.9110/0.4307`（failures 0）。
+- **未闭合项**：`C2`、`C4` 与外部 `G1`、`G7`；4 份 doc-map 缺失参考文档仍无官方可准入全文（海洋热浪等级划分仅 2025 年标准计划 20251136-T-418；渔业互助保险承保理赔规则、珠江口白海豚监测报告、粤桂琼渔港名录/泊位收费未找到）。结论仍按 `D-015`/标准 v2 §7 写 **条件通过**。
+- **证据**：`runs/ACCEPT-FINAL5/acceptance.json`、`runs/ACCEPT-FINAL5/evidence.json`、`runs/TASK-073/ragas-v3-073.json`、`runs/TASK-074/ragas-v3-074.json`。
+
 ## 2026-12-15 复评（Windows 端整改：语料补充、词典扩展、B1 恢复与判分对齐，最高优先；`ACCEPT-FINAL4`）
 
 - **正式验收（`81ce532`，索引 `5a9d2583459b`，11 步全部 `ok`，`reproducibility.complete = 1`，F2 guards hits = 0）**：产品路径（`SCS_FKB_RERANK` 关闭）`scripts/accept_all.py` 产出 `runs/ACCEPT-FINAL4/acceptance.json`，综合 **`27/29 PASS`**；未通过硬门禁仅 `C2 = 0.5852`（阈值 `0.65`，差 `0.0648`）与 `C4 = 0.4117`（阈值 `0.60`，差 `0.1883`）；`C1 = 0.9278`、`C3 = 0.9110`、`C5 = 1.0000`；报告项 `C6 = 1.0000` 为三变体极差。
@@ -15,6 +25,8 @@
 - **证据**：`runs/ACCEPT-FINAL4/acceptance.json`、`runs/ACCEPT-FINAL4/evidence.json`、`runs/ACCEPT-FINAL3/acceptance.json`（回归留档）、`runs/TASK-070/accept512-debug.jsonl`。
 
 ### 结题结论（D-015，2026-12-15）
+
+> **2026-12-16 注**：`D-016` 已重开路径 B 整改并经 `ACCEPT-FINAL5` 复评（见顶部）；本块 `D-015` 的“按披露结题（条件通过）”记录保留为彼时状态，最新验收基准为 `ACCEPT-FINAL5`。
 
 - **结论**：按披露结题，**条件通过**（`docs/acceptance-standard-v2.md` §7 规定的固定结论口径，不写“通过”）。最终验收基准为 `ACCEPT-FINAL4`：运行提交 `81ce532`、索引 `5a9d2583459b`，11 步 `ok`、`reproducibility.complete = 1`、guards 0 命中，综合 **27/29 PASS**。
 - **未闭合项**：硬门禁 `C2 = 0.5852`（阈值 0.65，差 0.0648）与 `C4 = 0.4117`（阈值 0.60，差 0.1883）；外部项 `G1`、`G7` 保留；`C6 = 1.0` 为报告项。除 `C2`/`C4` 外其余 27 个硬门禁全部通过。
