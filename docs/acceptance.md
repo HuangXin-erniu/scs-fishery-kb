@@ -14,6 +14,14 @@
 - **仍开项**：`C2`、`C4`（结构性语料/语义检索缺口，见 `docs/revaluation-evidence.md` §10 与 `docs/remediation-ledger.md` §6）与外部项 `G1`、`G7`。
 - **证据**：`runs/ACCEPT-FINAL4/acceptance.json`、`runs/ACCEPT-FINAL4/evidence.json`、`runs/ACCEPT-FINAL3/acceptance.json`（回归留档）、`runs/TASK-070/accept512-debug.jsonl`。
 
+### 结题结论（D-015，2026-12-15）
+
+- **结论**：按披露结题，**条件通过**（`docs/acceptance-standard-v2.md` §7 规定的固定结论口径，不写“通过”）。最终验收基准为 `ACCEPT-FINAL4`：运行提交 `81ce532`、索引 `5a9d2583459b`，11 步 `ok`、`reproducibility.complete = 1`、guards 0 命中，综合 **27/29 PASS**。
+- **未闭合项**：硬门禁 `C2 = 0.5852`（阈值 0.65，差 0.0648）与 `C4 = 0.4117`（阈值 0.60，差 0.1883）；外部项 `G1`、`G7` 保留；`C6 = 1.0` 为报告项。除 `C2`/`C4` 外其余 27 个硬门禁全部通过。
+- **不再变更**：阈值、评估数据与参考集保持冻结，不 supersede；按本决策不再追加语料/实验。运行提交 `81ce532` 之后只有文档与配置提交，不改变代码、索引与验收数据。
+- **记录**：决策 `D-015`；复评证据 `runs/ACCEPT-FINAL4/acceptance.json`、`runs/ACCEPT-FINAL4/evidence.json`；整改链见 `docs/remediation-ledger.md` §6 与 `docs/revaluation-evidence.md` §10。
+
+
 ## 2026-12-15 现状（Windows 端结题收口：正式验收重跑、忠实 RAGAS 终跑与披露，最高优先）
 
 - **正式验收（`d137af4`，索引 `1a6c0ac96418`，11 步全部 `ok`，`reproducibility.complete = 1`）**：产品路径（`SCS_FKB_RERANK` 关闭）`scripts/accept_all.py` 产出 `runs/ACCEPT-FINAL2/acceptance.json`，综合 **`24/29 PASS`**；未通过的硬门禁为 `B1`、`C1`、`C2`、`C3`、`C4`（C1–C4 为旧判分口径，已被忠实判分替代）；报告项未达为 `B1t = 0.9000`、`C6 = 1.0000`。关键值：`A2 = 0.9062`（609/672）、`B1 = 0.9250`、`B2 = 0.6816`、`B3 = 0.7234`、`B4a/B4b = 0.9333/0.7841`、`A9 检索 p95 = 154ms`、`A10 问答 p95 = 232ms`、`C5 = 1.0000`、`E1 = 0`、`E2 = 1.0000`。

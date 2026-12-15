@@ -51,6 +51,9 @@ required:
     - "0.9846"
     - "TASK-070"
     - "runs/ACCEPT-FINAL4/acceptance.json"
+    - "D-015"
+    - "结题结论"
+    - "条件通过"
   docs/metrics-report.md:
     - "2026-12-02"
     - "23/27 PASS"
@@ -99,6 +102,9 @@ required:
     - "0.9846"
     - "TASK-070"
     - "runs/ACCEPT-FINAL4/acceptance.json"
+    - "D-015"
+    - "结题结论"
+    - "条件通过"
   docs/requirements-baseline.md:
     - "2026-12-09"
   docs/expert-review-protocol.md:

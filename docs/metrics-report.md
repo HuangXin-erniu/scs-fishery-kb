@@ -8,6 +8,12 @@
 - **整改与回归留档（`D-014`）**：`TASK-065` 补语料（190 源 / 176 文档 / 5036 chunks，索引 `5a9d2583459b`）；`TASK-066`/`TASK-067` 词典使 `B1` 由 `0.9250` 恢复 `0.935`；`TASK-068` 完成 R1/R2；`ACCEPT-FINAL3`（`99c913b`）为 `25/29 PASS`（`A7 0.0154`、`A8 0.9846` 回归）→ `TASK-070`（`81ce532`）回退 `赤潮` 词典扩展后本表恢复。
 - **未闭合项**：`C2`、`C4` 与外部 `G1`、`G7`。**证据**：`runs/ACCEPT-FINAL4/acceptance.json`。
 
+### 结题结论（D-015，2026-12-15）
+
+- **条件通过（按披露结题）**：最终验收基准 `ACCEPT-FINAL4`（`81ce532` / `5a9d2583459b`，27/29 PASS）按 `docs/acceptance-standard-v2.md` §7 的固定口径记录为条件通过，不写“通过”；未闭合硬门禁 `C2 = 0.5852`、`C4 = 0.4117`，外部项 `G1`、`G7` 保留。阈值与评估数据不再变更，不 supersede。
+- 依据：决策 `D-015`；`runs/ACCEPT-FINAL4/acceptance.json`、`runs/ACCEPT-FINAL4/evidence.json`。
+
+
 ## 2026-12-15 现状（Windows 端结题收口：正式验收、忠实 RAGAS 与 CE 取舍，最高优先）
 
 - **正式验收（`d137af4`，索引 `1a6c0ac96418`，11 步全部 `ok`，`reproducibility.complete = 1`）**：`runs/ACCEPT-FINAL2/acceptance.json` 综合 **`24/29 PASS`**；未通过硬门禁：`B1`、`C1`、`C2`、`C3`、`C4`（C1–C4 为旧判分口径，已被忠实判分替代）；报告项：`B1t = 0.9000`、`C6 = 1.0000`。
