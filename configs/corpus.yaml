@@ -9163,6 +9163,61 @@ sources:
     anchors: 0
     tables: 0
     ocr: false
+- id: POL-WILD-240
+  source_record_schema: 5
+  title: 中华人民共和国水生野生动物利用管理办法
+  title_zh: 中华人民共和国水生野生动物利用管理办法
+  publisher: 农业农村部
+  year: 2026
+  jurisdiction: national
+  format: html
+  location: raw/POL-WILD-240/t20261211-6490163.html
+  license: public
+  sensitivity: public
+  status: acquired
+  priority: P1
+  volume: 1 HTML page; 农业农村部令2026年第6号全文
+  update_freq: static
+  hash: 8c5d8c680de2ef6eeb9ece65372704c3daced554cadc39510183b779016e0bc8
+  acquisition: Captured 2026-12-16 from https://www.moa.gov.cn/govpublic/YYJ/202612/t20261211_6490163.htm.
+  notes: 2026-12-11 公布，2027-03-01 施行。第四十六条规定：捕捞作业误捕水生野生动物应当立即放生；受伤或者不适宜放生的应立即报告县级以上人民政府渔业渔政主管部门，禁止私自处理。用于回答误捕海龟、中华白海豚的处置（Y-019、Y-069，D-016 路径 B）。
+  level: national
+  authority_tier: A
+  source_class: normative
+  retrieval:
+    channel: main
+    prior: 0.75
+    parseable: true
+    note: Registered in the main index.
+  lifecycle: active
+  currency:
+    as_of: '2026-12-16'
+    basis: publication
+    review_due: '2027-02-03'
+    cadence: quarterly
+    note: Captured for the 2026-12 C4 gap (D-016, path B).
+  watch_ref: null
+  watch_note: Static official regulation; rechecked at the quarterly review.
+  effective:
+    from: '2027-03-01'
+    to: null
+  quality:
+    text_layer: true
+    anchors: 0
+    tables: 0
+    ocr: false
+  provenance:
+    url: https://www.moa.gov.cn/govpublic/YYJ/202612/t20261211_6490163.htm
+    document_no: 农业农村部令2026年第6号
+    published_at: '2026-12-11'
+    retrieved_at: '2026-12-16'
+    sha256: 8c5d8c680de2ef6eeb9ece65372704c3daced554cadc39510183b779016e0bc8
+    bytes: 91235
+    mime: text/html
+    snapshot_path: raw/POL-WILD-240/t20261211-6490163.html
+    transport: https
+    fetched_by: scripts/capture_source.py
+
 
 gaps:
 - One hundred sources are registered: ninety-eight acquired and no open candidates
