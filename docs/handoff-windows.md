@@ -76,3 +76,4 @@
 - 决策：`D-013`；整改：`docs/remediation-ledger.md` 第 6 节。
 - **最终复评（2026-12-15，`D-014`/`D-015`）**：`ACCEPT-FINAL4`（`81ce532` / 索引 `5a9d2583459b`）**27/29 PASS**（仅 `C2 = 0.5852`、`C4 = 0.4117` 未闭合；`B1 = 0.935`），按披露结题，结论 **条件通过**；`TASK-066`–`TASK-071` 整改链见 `docs/remediation-ledger.md` §6、`docs/revaluation-evidence.md` §10。
 - **路径 B 复评（2026-12-16，`D-016`）**：`ACCEPT-FINAL5`（`eccfaca` / 索引 `02dd64e1fb32`）**27/29 PASS**：`C1–C4 = 0.9278/0.6059/0.9110/0.4307`、`B1/B2/B3 = 0.935/0.6599/0.7053`；`C2`、`C4` 仍未闭合；详见 `docs/revaluation-evidence.md` §11。
+- **路径 B 第二轮（2026-12-16，`D-017`）**：`ACCEPT-FINAL6`（`4e6049a` / 索引 `02dd64e1fb32`）**27/29 PASS**：`C1–C4 = 0.9278/0.6128/0.9110/0.4403`、`B1/B2/B3 = 0.935/0.6604/0.7079`；`C2`、`C4` 仍未闭合；详见 `docs/revaluation-evidence.md` §12。

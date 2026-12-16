@@ -249,3 +249,11 @@ PYTHONPATH=src python scripts/accept_all.py --run-root "$SCS_FKB_RUN_ROOT"
 - **结果**：`ACCEPT-FINAL5`（`eccfaca` / 索引 `02dd64e1fb32`）11 步 `ok`、`reproducibility.complete = 1`，**`27/29 PASS`**；`C1–C4 = 0.9278/0.6059/0.9110/0.4307`，`B1 0.935`、`B2 0.6599`、`B3 0.7053`、`A9 177.8ms`、`A10 299.0ms`；未闭合仍为 `C2`（差 0.0441）、`C4`（差 0.1693）与外部 `G1`、`G7`。
 - **实现变更（非阈值）**：`TASK-074` 给 `eval_ragas_v2` 的 `_ask` 加响应形状校验——形状不符的缓存视为未命中并重问，形状不符的新响应抛 `LLMError` 记 failure；Y-001 `answer_relevancy 0.0 → 0.6196`，`C2 0.5852 → 0.6059`。`TASK-073` 补 `POL-WILD-240` 并重建索引 `02dd64e1fb32`，`C4 0.4117 → 0.4307`。回退的负结果见 `docs/revaluation-evidence.md` §11。
 - **记录**：决策 `D-016`；验收包 `runs/ACCEPT-FINAL5/acceptance.json`、`runs/ACCEPT-FINAL5/evidence.json`。
+
+
+### 9.7 `D-017` 路径 B 第二轮复评记录（2026-12-16，`ACCEPT-FINAL6`）
+
+- **口径未变**：阈值 `0.90/0.65/0.65/0.60`、30 行参考集、判分模型与 `PROMPT_VERSION = ragas-v3` 均未改；`C5/C6` 仍取 slot 判分。
+- **结果**：`ACCEPT-FINAL6`（`4e6049a` / 索引 `02dd64e1fb32`）11 步 `ok`、`reproducibility.complete = 1`，**`27/29 PASS`**；`C1–C4 = 0.9278/0.6128/0.9110/0.4403`，`A7 = 0.0`、`A8 = 1.0`、`A2 = 0.9092`、`A9/A10 = 208.4ms/467.0ms`、`B1 0.935`、`B2 0.6604`、`B3 0.7079`；未闭合仍为 `C2`（差 0.0372）、`C4`（差 0.1597）与外部 `G1`、`G7`。
+- **过程**：`TASK-082`（`cd88251`）把 core slot 的意图词改为条件化（仅 slot 文本含 误捕/船员证 时启用 union 意图词），使 Y-012/Y-019/Y-069 改善；`TASK-079` 的判例文档使应拒答 Y-159 被答（A7 0.0154 / A8 0.9846），`TASK-083`（`4e6049a`）回退这 4 篇文档、保留 船员证 词典 + 条件化意图词，A7/A8 恢复 0/1.0。负结果与回退见 `docs/revaluation-evidence.md` §12。
+- **记录**：决策 `D-017`；验收包 `runs/ACCEPT-FINAL6/acceptance.json`、`runs/ACCEPT-FINAL6/evidence.json`。
