@@ -116,6 +116,12 @@ allowlist:
 - domain: nftec.org.cn
   publisher: 全国水产技术推广总站
   tier: B
+- domain: hebei.gov.cn
+  publisher: 河北省人民政府
+  tier: B
+- domain: wenzhou.gov.cn
+  publisher: 温州市人民政府
+  tier: C
 
 provider:
   # Local SearXNG JSON endpoint, for example http://127.0.0.1:8888. Empty means

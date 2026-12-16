@@ -178,6 +178,10 @@ documents:
 - POL-PSC-FOREIGN-238
 - POL-HEATWAVE-239
 - POL-WILD-240
+- POL-CREW-245
+- POL-PEN-244
+- POL-ADM-243
+- POL-CREW-242
 chunking:
   max_fallback_chars: 800
 retrieval:

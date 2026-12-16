@@ -121,7 +121,11 @@ groups:
   - 渔业船员
   - 船员证书
   - 职务船员
-  note: '2026-12-15: 没船员证 -> 渔业船员管理办法 (Y-012).'
+  - 招用
+  - 未取得
+  - 持证上岗
+  - 配齐
+  note: '2026-12-15: 没船员证 -> 渔业船员管理办法 (Y-012). 2026-12-16 D-017: added 招用/未取得/持证上岗/配齐 to pull the new official penalty-case docs into top-10.'
 - term: 外籍渔船
   variants:
   - 涉渔外国籍船舶
