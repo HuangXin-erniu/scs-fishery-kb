@@ -66,3 +66,15 @@ def test_number_with_unit_is_kept_in_gap_text() -> None:
         _Retriever([_hit("POL-X", "第一条", "职务船员应当按照规定取得证书。")]),
     )
     assert "150吨" in text.text
+
+
+def test_core_topic_cues_gate_intent_terms() -> None:
+    from scs_fkb.answer_v3.slots import Slot, _score, _CORE_TOPIC_CUES, _CORE_TOPIC_TERMS, _INTENT_TERMS
+
+    assert "误捕" in _CORE_TOPIC_CUES and "船员证" in _CORE_TOPIC_CUES
+    assert "罚款" in _CORE_TOPIC_TERMS
+    sentence = "渔业船舶所有人或经营人被责令改正，处3万元以上15万元以下罚款。"
+    with_cue = _score(Slot("下网误捕到海龟怎么处理", "core"), sentence)
+    plain = _score(Slot("今天港口天气如何", "core"), sentence)
+    assert with_cue == plain + 0.08
+    assert "core" not in _INTENT_TERMS

@@ -31,6 +31,12 @@ _LIST_ITEM_RE = re.compile(r"^(?:[（(][一二三四五六七八九十0-9]+[）)
 _ADDRESSEE_SPLIT_RE = re.compile(r"^([^。！？]{55,}?[：:])\s+(.+)$")
 _MIN_SCORE = 0.05
 _PROVINCES = ("广东", "广西", "海南", "福建", "浙江", "江苏", "山东", "辽宁", "河北", "天津")
+_CORE_TOPIC_CUES = ("误捕", "船员证")
+_CORE_TOPIC_TERMS = (
+    "处罚", "罚款", "没收", "责令", "申请", "办理", "报告",
+    "应当", "不得", "可以", "必须", "属于", "包括", "禁止",
+    "超过", "以上", "以下", "标准", "比例",
+)
 _INTENT_TERMS = {
     "procedure": ("处罚", "罚款", "没收", "责令", "申请", "办理", "报告"),
     "yesno": ("应当", "不得", "可以", "必须", "属于", "包括", "禁止"),
@@ -189,6 +195,8 @@ def _score(slot: Slot, sentence: str) -> float:
         return 0.0
     score = len(want & _bigrams(norm_sent)) / len(want)
     terms = _INTENT_TERMS.get(slot.kind, ())
+    if not terms and slot.kind == "core" and any(cue in slot.text for cue in _CORE_TOPIC_CUES):
+        terms = _CORE_TOPIC_TERMS
     if terms and any(term in sentence for term in terms):
         score += 0.08
     if re.search(r"(没有|未取得|未依法取得|无).*许可证", slot.text):
