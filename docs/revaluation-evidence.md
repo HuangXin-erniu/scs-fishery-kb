@@ -173,3 +173,12 @@ C4 的剩余缺口是**语义检索能力**：口语化问句（如“招了个�
 - **正式复评 `ACCEPT-FINAL6`（`4e6049a`，索引 `02dd64e1fb32`）**：11 步 `ok`、`reproducibility.complete = 1`、guards 0、**27/29 PASS**；`C1–C4 = 0.9278/0.6128/0.9110/0.4403`（failures 0）、`A7 = 0.0`、`A8 = 1.0`、`A2 = 0.9092`、`A9/A10 = 208.4ms/467.0ms`、`B1 0.935`、`B2 0.6604`、`B3 0.7079`、`B4a/B4b = 0.9333/0.7859`、`C5 = 1.0`、`C6 = 1.0`（报告）、`E1/E2 = 0/1.0`、`E3 = 147/136/191`、`F1 = 1`、`F2 = 0`；未闭合仍为 `C2`（差 0.0372）、`C4`（差 0.1597）与外部 `G1/G7`。
 - **教训**：新增语料可能把应拒答题变成可答（Y-159）；此后每批语料改动都要补跑 accept512 的 A7/A8 检查（`--only slots,accept512` 或等价逐行复算）。
 - **证据**：`runs/ACCEPT-FINAL6/acceptance.json`、`runs/TASK-082/ragas-v3-082.json`、`runs/TASK-083/ragas-v3-083.json`、`runs/TASK-082/checks/accept512-debug.jsonl`、`runs/TASK-083/checks/acceptance.json`、`runs/TASK-083/trackb-083-ce.raw`。
+
+## 13. 路径 B 第三轮（2026-12-17，ACCEPT-FINAL6 之后）：证据包 v2 两次重构的负结果
+
+- **基线**：`main 8312c70`（= ACCEPT-FINAL6 的 `4e6049a` + TASK-085 诊断脚本）；ACCEPT-FINAL6 27/29，`C1–C4 = 0.9278/0.6128/0.9110/0.4403`。
+- **`TASK-085`（`8312c70`）**：只读诊断 `scripts/diag_evidence_pack.py`（30 行，约 15s）→ `runs/TASK-085/evidence_pack_diag.{json,md}`。确认：citations 3–9 条、candidate pool 31–83；`Y-012` 的 `POL-CREW-055` 第四十七条 slot rank 14（第四条 fused 8，在池内）；`Y-055` 的 `POL-ADM-COMP-237` best slot rank 11，池含 §20/9/19/17/46/11/10/2/16/28/53/27/18，但**没有 §24（清单）/§25（期限）**（slot/fused top100 也只返回 43 条，仍无）；question-bigram IDF coverage 区分度低（多数候选并列 0.0214 / 0.0261）。
+- **`TASK-086`（回退）**：证据包 v2 v1 —— 在 answered citations 后插入 top30 候选池的 lexical proto extras（`_score` + IDF bigram coverage + 0.08 legal cue），占用 `citations[:5]` 预算（`budget = 5 − len(answered)`）。RAGAS：C1 .9278→.9167、C2 .6128 平、C3 .9110→.9677、**C4 .4403→.2485**（failures 0）。逐行：15 行下跌（Y-032 1.0→0、Y-065 1.0→0.2、Y-019 .8571→0、Y-007 .8→0、Y-031 .6→0 …），仅 Y-010 .75→1.0、Y-012 0→.2、Y-066 0→.3333、Y-069 .2→.4、Y-323 .125→.25、Y-324 .3333→1.0。根因：extras 把原本好的 `_related_citations`（search_fused top10）挤出前 5（Y-032 丢掉 STD-010 第四十一条，掉到第 6）。
+- **`TASK-087`（回退）**：语义证据包 v2 —— 相同候选池，proto top15 预筛后按 encoder cosine（FastEmbedEncoder，约 8ms/embed）重排。RAGAS：C1 .9278、C2 .6128 平、C3 .9098、**C4 .4403→.2789**（failures 0）。逐行：15 行跌（Y-001 1.0→.5、Y-019 .8571→.4286、Y-026 .5714→0、Y-031 .6→0、Y-032 1.0→0、Y-065 1.0→.2 …），涨：Y-010 .75→.875、Y-022 0→1.0（C3 1→.5）、Y-069 .2→.4、Y-323 .125→.25。
+- **结论**：现有 `_related_citations` 的 fused-top10 排序已好于 lexical / semantic 两种替换；证据包这条路只能在不挤占 related 的前提下补空位（仅 2 行 citations<5）。C4 缺口 .1597 未能用「更宽候选池 + 重排」闭合。
+- **状态**：`main 8312c70`（仅新增 TASK-085 诊断脚本，无行为改动）；ACCEPT-FINAL6 仍是最近一次正式验收（27/29，C2 .6128、C4 .4403，其他门禁通过）。两次尝试均回退。
