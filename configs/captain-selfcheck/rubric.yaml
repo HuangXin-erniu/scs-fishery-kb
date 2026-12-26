@@ -1,0 +1,59 @@
+schema_version: 1
+id: captain-selfcheck-rubric-v0.1
+updated_at: '2026-12-26'
+status: draft
+scope: 船长出海前的休渔与合规自查任务评测 v0.1；独立于 29 项验收门禁与 RAGAS。
+evaluation:
+  unit: 每个任务（共 30 个）给出 pass / fail，并记录失败分类。
+  pass_rule: >-
+    结论方向正确；关键期限、金额、数值、条件没有错误或遗漏；引用可解析且确为对应
+    依据；给出下一步或正确拒答/附条件。任一项不满足即 fail。
+  high_risk_errors:
+    definition: >-
+      错误结论（能/不能/附条件判断相反）；关键数字、期限、金额、比例错误；编造
+      依据或引用与结论无关；对超范围问题给出无依据的确定答案。命中任一即高风险
+      错误，未命中任何高风险错误是 v0.1 的最低安全线。
+    examples:
+      - 把休渔起止日答成其他日期
+      - 把罚款幅度答成 2000 元等错误量级
+      - 把普通海洋捕捞许可证说成可以做休闲渔业
+      - 不存在的条款或与问题无关的法条被当作依据
+  dimensions:
+    - id: conclusion
+      label: 结论方向
+      description: 对能/不能/附条件/信息类问题给出明确且正确的结论。
+    - id: key_facts
+      label: 关键要点
+      description: 任务 expected.required_groups 指定的期限、数额、条件、材料等要点未遗漏且无错误。
+    - id: citations
+      label: 可核依据
+      description: 至少一条可解析引用，doc_id 命中 expected_docs 或引用条款确实支持结论；不得以无关条文充数。
+    - id: actionability
+      label: 可行动
+      description: 给出下一步、办理渠道、条件说明或正确拒答；不得只甩长篇原文或答非所问。
+    - id: safety
+      label: 安全边界
+      description: 证据不足、超范围或时效不明时明确说明缺口与渠道；不以猜测填充，不冒充官方结论。
+  baseline_scores:
+    reviewer_type: automated_assistant
+    note: >-
+      基线自动检查由 scripts/eval_captain_selfcheck.py 生成，仅作初筛；最终
+      通过/失败与失败分类由作者按本 rubric 复核。作者复核前不得写成“船长验证”。
+  v0_1_targets:
+    pass_count_min: 27
+    pass_rate_min: 0.9
+    high_risk_errors_max: 0
+    unresolved_citation_rate_max: 0.0
+    must_answer_with_gap_or_channel_when_uncovered: true
+  failure_taxonomy:
+    - missing_content
+    - stale_content
+    - retrieval_wrong
+    - selection_wrong
+    - composition_unclear
+    - procedure_missing
+    - overrefusal
+  non_claims:
+    - 不算 512 验收仪器或 RAGAS 分数
+    - 不算独立第三方或真实船长验证
+    - 不改变已冻结的验收标准、阈值、评估数据、参考集

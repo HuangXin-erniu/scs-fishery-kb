@@ -1,0 +1,577 @@
+schema_version: 1
+id: captain-selfcheck-tasks-v0.1
+updated_at: '2026-12-26'
+status: draft
+scope:
+  wedge: 船长出海前的休渔与合规自查
+  description: >-
+    v0.1 任务集覆盖休渔期与海域、专项捕捞与豁免、捕捞许可与证书、渔业船员、
+    渔具与最小网目、进出港报告与罚则/办事六类。题目来自公开政务问答、公开咨询
+    留言、官方通告与项目已批准 FAQ 的真实问法改写；每题的参考要点来自所引官方
+    文本或项目原文条款，不来自模型生成。该任务集用于产品可用性迭代，不进入
+    512 仪器或 29 项验收门禁，也不替代真实船长验证。
+  non_claims:
+    - 作者与 AI 初评不等于真实船长验证
+    - 任务集与原型使用同一批公开材料，不是独立留出集
+tasks:
+  - id: CS-001
+    category: 休渔期与海域
+    persona: captain
+    question: '南海区伏季休渔从什么时候开始、到什么时候结束？'
+    source:
+      kind: project_faq
+      id: ANS-001
+      ref: configs/knowledge/answers.yaml
+      title: 南海伏季休渔什么时候开始、什么时候结束？
+      date: '2026-11-12'
+    expected:
+      verdict: info
+      conclusion: '2026 年南海区（北纬 12 度以北，含北部湾）自 5 月 1 日 12 时至 8 月 16 日 12 时休渔。'
+      required_groups:
+        - name: 起始时间
+          any: ['5月1日12时', '5月1日12时起', '五月一日12时', '5月1日12:00']
+        - name: 结束时间
+          any: ['8月16日12时', '8月16日12时止', '八月十六日12时', '8月16日12:00']
+      expected_docs: ['POL-GD-061', 'POL-GX-CLOSURE-206', 'POL-HN-CLOSURE-207', 'POL-QZ-109', 'POL-GD-WUCHUAN-209', 'POL-CLOS-015']
+  - id: CS-002
+    category: 休渔期与海域
+    persona: captain
+    question: '休渔期哪些作业类型不能出海？'
+    source:
+      kind: project_faq
+      id: ANS-002
+      ref: configs/knowledge/answers.yaml
+      title: 休渔期间哪些作业类型不能出海？
+      date: '2026-11-12'
+    expected:
+      verdict: conditional
+      conclusion: '除钓具外的所有作业类型，以及为捕捞渔船配套服务的捕捞辅助船，均纳入休渔管理。'
+      required_groups:
+        - name: 除钓具外
+          any: ['除钓具外', '除钓具以外的', '钓具除外']
+        - name: 辅助船
+          any: ['辅助船', '配套服务的捕捞辅助']
+      expected_docs: ['POL-CLOS-015', 'POL-GD-061', 'POL-GX-CLOSURE-206', 'POL-HN-CLOSURE-207']
+  - id: CS-003
+    category: 休渔期与海域
+    persona: captain
+    question: '休渔期钓具渔船可以出海吗？'
+    source:
+      kind: corpus_document
+      doc_id: POL-GD-061
+      title: 汕头市 2026 年海洋伏季休渔通告
+      date: '2026-04-28'
+      note: 问法为船长口语化改写；规则依据为 2026 年地方休渔通告。
+    expected:
+      verdict: conditional
+      conclusion: '钓具不属于休渔作业类型，原则上可从事钓具作业，但必须遵守捕捞许可证核定事项和进出港报告等规定；主动报备自愿休渔的钓具渔船也纳入休渔管理。'
+      required_groups:
+        - name: 钓具原则上不在休渔范围
+          any: ['钓具不属于', '钓具不在', '除钓具外', '钓具渔船可以', '钓具作业']
+        - name: 仍需守法或自愿休渔
+          any: ['捕捞许可证', '进出港报告', '报备', '自愿休渔', '定点上岸']
+      expected_docs: ['POL-GD-061', 'POL-GX-CLOSURE-206', 'POL-CLOS-015']
+  - id: CS-004
+    category: 休渔期与海域
+    persona: captain
+    question: '捕捞辅助船要不要休渔？'
+    source:
+      kind: public_notice
+      title: 农业农村部关于调整海洋伏季休渔制度的通告
+      url: 'https://www.gov.cn/zhengce/zhengceku/2023-03/15/content_5746783.htm'
+      date: '2023-03-15'
+    expected:
+      verdict: conditional
+      conclusion: '要。为捕捞渔船配套服务的捕捞辅助船纳入休渔，原则上执行所在海域最长休渔时间；2026 年配套服务按专项通告安排，经批准方可在规定范围服务。'
+      required_groups:
+        - name: 纳入休渔
+          any: ['捕捞辅助船', '辅助船']
+        - name: 原则或期限
+          any: ['最长休渔时间', '纳入了休渔', '纳入休渔管理', '执行所在海域', '按专项']
+      expected_docs: ['POL-CLOS-015', 'POL-SPEC-041', 'POL-GX-CLOSURE-206']
+  - id: CS-005
+    category: 休渔期与海域
+    persona: captain
+    question: '休渔期间渔船可以跨省、跨市休渔吗？'
+    source:
+      kind: public_notice
+      title: 守护“蓝色家园” 依法休渔护渔——致广大渔民、渔工朋友的一封信
+      url: 'http://nyncj.huizhou.gov.cn/gkmlpt/content/5/5760/mpost_5760888.html'
+      date: '2026-04-29'
+    expected:
+      verdict: cannot
+      conclusion: '原则上应在船籍港休渔，不得跨省、跨市休渔；特殊情况确实不能回船籍港的，须经船籍港所在地省级渔业主管部门确认并统一安排在本省范围内停靠。'
+      required_groups:
+        - name: 船籍港/原则上不能跨省
+          any: ['船籍港', '不得跨省', '原则上禁止省内跨市', '严禁跨省']
+        - name: 例外须批准
+          any: ['省级渔业主管部门确认', '省级渔业主管部门批准', '特殊情况']
+      expected_docs: ['POL-CLOS-015', 'POL-GD-061', 'POL-GX-CLOSURE-206']
+  - id: CS-006
+    category: 专项捕捞与豁免
+    persona: captain
+    question: '2026 年伏季休渔期间可以专项捕捞的品种有哪些？'
+    source:
+      kind: public_notice
+      title: 农业农村部关于 2026 年伏季休渔期间专项捕捞许可和捕捞辅助船配套服务安排的通告
+      url: 'http://www.yzbzzx.agri.cn/tzgg/tzgglist/202604/t20260428_471914.htm'
+      date: '2026-04-28'
+    expected:
+      verdict: info
+      conclusion: '按品种专项捕捞许可品种为海蜇、沙海蜇、口虾蛄、毛虾、鱿鱼、银鱼、丁香鱼、鸢乌贼。'
+      required_groups:
+        - name: 品种清单
+          any: ['海蜇', '沙海蜇', '口虾蛄', '毛虾', '鱿鱼', '银鱼', '丁香鱼', '鸢乌贼']
+          min_hits: 6
+      expected_docs: ['POL-SPEC-041']
+  - id: CS-007
+    category: 专项捕捞与豁免
+    persona: owner
+    question: '我的船籍港在广东，能申请 2026 年伏季休渔期间按作业类型的专项捕捞许可吗？'
+    source:
+      kind: public_notice
+      title: 农业农村部关于 2026 年伏季休渔期间专项捕捞许可和捕捞辅助船配套服务安排的通告
+      url: 'http://www.yzbzzx.agri.cn/tzgg/tzgglist/202604/t20260428_471914.htm'
+      date: '2026-04-28'
+    expected:
+      verdict: cannot
+      conclusion: '按作业类型（方式）的专项捕捞许可要求船籍港在上海、江苏、浙江或福建，且核定作业场所全部或部分在北纬 35 度至 26 度 30 分之间的黄海和东海；船籍港在广东不符合该类别条件。'
+      required_groups:
+        - name: 船籍港条件
+          any: ['上海', '江苏', '浙江', '福建']
+        - name: 作业海域条件
+          any: ['黄海', '东海', '北纬35度', '26度30分']
+        - name: 广东不符合
+          any: ['不符合', '不能申请', '不满足', '不适用']
+      expected_docs: ['POL-SPEC-041']
+  - id: CS-008
+    category: 专项捕捞与豁免
+    persona: owner
+    question: '申请 2026 年伏季休渔专项捕捞许可需要满足哪些基本条件？'
+    source:
+      kind: public_notice
+      title: 农业农村部关于 2026 年伏季休渔期间专项捕捞许可和捕捞辅助船配套服务安排的通告
+      url: 'http://www.yzbzzx.agri.cn/tzgg/tzgglist/202604/t20260428_471914.htm'
+      date: '2026-04-28'
+    expected:
+      verdict: info
+      conclusion: '须为纳入中国渔政管理指挥系统的渔船，证书证件齐全有效；2025 年有违法记录、存在安全生产隐患未完成整改、过去一年发生安全生产事故险情以及证书证件不齐、失效的渔船不得申请；并按具体专项类别满足条件。'
+      required_groups:
+        - name: 纳入指挥系统且证书有效
+          any: ['中国渔政管理指挥系统', '证书证件齐全有效']
+        - name: 负面条件
+          any: ['违法记录', '安全生产隐患', '安全生产事故', '证书证件不齐', '失效']
+      expected_docs: ['POL-SPEC-041']
+  - id: CS-009
+    category: 专项捕捞与豁免
+    persona: owner
+    question: '专项捕捞许可证由哪一级部门审批发放？'
+    source:
+      kind: public_notice
+      title: 农业农村部关于 2026 年伏季休渔期间专项捕捞许可和捕捞辅助船配套服务安排的通告
+      url: 'http://www.yzbzzx.agri.cn/tzgg/tzgglist/202604/t20260428_471914.htm'
+      date: '2026-04-28'
+    expected:
+      verdict: info
+      conclusion: '由县级以上渔业渔政主管部门审批发放；符合条件的渔民向船籍港所在地县级以上渔业渔政主管部门申请。'
+      required_groups:
+        - name: 审批层级
+          any: ['县级以上', '船籍港所在地县级以上']
+      expected_docs: ['POL-SPEC-041']
+  - id: CS-010
+    category: 专项捕捞与豁免
+    persona: owner
+    question: '捕捞辅助船在 2026 年休渔期还能提供配套服务吗？'
+    source:
+      kind: public_notice
+      title: 农业农村部关于 2026 年伏季休渔期间专项捕捞许可和捕捞辅助船配套服务安排的通告
+      url: 'http://www.yzbzzx.agri.cn/tzgg/tzgglist/202604/t20260428_471914.htm'
+      date: '2026-04-28'
+    expected:
+      verdict: conditional
+      conclusion: '可以按 2026 年通告的捕捞辅助船配套服务安排执行；允许的作业场所、作业时限、服务类型、最大船数和定点上岸渔港见通告附件 3。'
+      required_groups:
+        - name: 可以按安排
+          any: ['附件3', '配套服务安排', '按安排', '允许']
+        - name: 约束要素
+          any: ['作业场所', '作业时限', '服务类型', '最大船数', '定点上岸渔港']
+      expected_docs: ['POL-SPEC-041']
+  - id: CS-011
+    category: 捕捞许可与证书
+    persona: owner
+    question: '获取捕捞许可证应该具备哪些条件？'
+    source:
+      kind: public_qa
+      title: 获取捕捞许可证应该具备哪些条件？
+      url: 'https://gdshyzhzfzd.gd.gov.cn/dwzskkk/yyzfyycygjdcjwttt/content/post_4693586.html'
+      date: '2025-04-12'
+    expected:
+      verdict: info
+      conclusion: '应当有渔业船舶检验证书、渔业船舶登记证书，并符合国务院渔业行政主管部门规定的其他条件；发证还应与下达的捕捞限额指标相适应。'
+      required_groups:
+        - name: 检验证书
+          any: ['渔业船舶检验证书', '检验证书']
+        - name: 登记证书
+          any: ['渔业船舶登记证书', '登记证书']
+        - name: 其他条件
+          any: ['其他条件', '捕捞限额指标']
+      expected_docs: ['POL-LAW-009', 'POL-STD-010']
+  - id: CS-012
+    category: 捕捞许可与证书
+    persona: owner
+    question: '海洋渔业捕捞许可证能用几年？'
+    source:
+      kind: project_faq
+      id: ANS-004
+      ref: configs/knowledge/answers.yaml
+      title: 渔业捕捞许可证能用几年？
+      date: '2026-11-12'
+    expected:
+      verdict: info
+      conclusion: '海洋渔业捕捞许可证和内陆渔业捕捞许可证使用期限为 5 年；其他种类最长不超过 3 年；达到规定老旧船龄的，使用期限不得超过渔业船舶检验证书有效期。'
+      required_groups:
+        - name: 5 年
+          any: ['5年', '五年']
+        - name: 其他种类最长 3 年
+          any: ['3年', '三年', '不超过3年']
+      expected_docs: ['POL-STD-010']
+  - id: CS-013
+    category: 捕捞许可与证书
+    persona: owner
+    question: '捕捞许可证快到期了，要提前多久申请换发？'
+    source:
+      kind: project_faq
+      id: ANS-005
+      ref: configs/knowledge/answers.yaml
+      title: 捕捞许可证到期怎么换证？
+      date: '2026-11-12'
+    expected:
+      verdict: info
+      conclusion: '应当在捕捞许可证使用期届满前 3 个月内向原发证机关申请换发；批准换发时收回原证并注销。'
+      required_groups:
+        - name: 提前 3 个月
+          any: ['3个月', '三个月', '前3个月内', '届满前3个月']
+        - name: 原发证机关
+          any: ['原发证机关']
+      expected_docs: ['POL-STD-010']
+  - id: CS-014
+    category: 捕捞许可与证书
+    persona: owner
+    question: '捕捞许可证核定的作业场所或作业方式变了，要不要换证？'
+    source:
+      kind: project_faq
+      id: ANS-005
+      ref: configs/knowledge/answers.yaml
+      title: 捕捞许可证到期怎么换证？
+      date: '2026-11-12'
+    expected:
+      verdict: conditional
+      conclusion: '要。在有效期内作业场所、作业方式变更等情形应按规定申请换发渔业捕捞许可证；必须按许可证核定的作业类型、场所、时限和渔具数量等作业。'
+      required_groups:
+        - name: 应换发
+          any: ['换发', '申请换发', '变更手续']
+        - name: 变更情形
+          any: ['作业场所', '作业方式', '作业类型']
+      expected_docs: ['POL-STD-010']
+  - id: CS-015
+    category: 捕捞许可与证书
+    persona: captain
+    question: '没有捕捞许可证就出海捕鱼，会怎么处罚？'
+    source:
+      kind: project_faq
+      id: ANS-011
+      ref: configs/knowledge/answers.yaml
+      title: 无证捕捞罚多少钱？
+      date: '2026-11-12'
+    expected:
+      verdict: info
+      conclusion: '未依法取得捕捞许可证擅自进行捕捞的，没收渔获物和违法所得，并处罚款；情节严重的，可以没收渔具、渔船。'
+      required_groups:
+        - name: 没收渔获物和违法所得
+          any: ['没收渔获物', '违法所得']
+        - name: 罚款
+          any: ['罚款', '处罚款']
+      expected_docs: ['POL-LAW-009', 'POL-STD-010']
+  - id: CS-016
+    category: 渔业船员
+    persona: captain
+    question: '有效期内的渔业船员证书损坏或丢失了，该怎么补办？'
+    source:
+      kind: public_qa
+      title: 有效期内的渔业船员证书损坏或丢失，该怎么补办呢？
+      url: 'https://gdshyzhzfzd.gd.gov.cn/dwzskkk/yyzfyycygjdcjwttt/index_3.html'
+      date: '2025-03-12'
+    expected:
+      verdict: info
+      conclusion: '凭损坏的证书原件，或在原发证机关所在地报纸刊登的遗失声明，向原发证机关申请补发；补发证书有效期与原证书一致。'
+      required_groups:
+        - name: 向原发证机关申请补发
+          any: ['原发证机关', '申请补发']
+        - name: 凭据
+          any: ['损坏的证书原件', '遗失声明', '报纸刊登']
+      expected_docs: ['POL-CREW-055', 'POL-CREW-083', 'POL-CREW-2022']
+  - id: CS-017
+    category: 渔业船员
+    persona: owner
+    question: '渔船未按规定配齐职务船员，会怎么处罚？'
+    source:
+      kind: public_qa
+      title: 对渔船未按规定配齐渔业职务船员或招用未持证人员的处罚是否过重？
+      url: 'https://gdshyzhzfzd.gd.gov.cn/dwzskkk/yyzfyycygjdcjwttt/index_3.html'
+      date: '2024-09-12'
+    expected:
+      verdict: info
+      conclusion: '由渔政渔港监督管理机构责令改正，处 3 万元以上 15 万元以下罚款；同条还涵盖招用未取得规定证件的人员上船工作等情形。'
+      required_groups:
+        - name: 责令改正
+          any: ['责令改正']
+        - name: 罚款幅度
+          any: ['3万元以上15万元以下', '3 万元以上 15 万元以下', '三万元以上十五万元以下']
+      expected_docs: ['POL-CREW-055', 'POL-CREW-083', 'POL-CREW-2022']
+  - id: CS-018
+    category: 渔业船员
+    persona: captain
+    question: '渔业船舶的船长、轮机长、驾驶员、轮机员必须持证吗？'
+    source:
+      kind: public_qa
+      title: 渔业执法与渔船渔港监督常见问题（渔业船员管理）
+      url: 'https://gdshyzhzfzd.gd.gov.cn/dwzskkk/yyzfyycygjdcjwttt/index_2.html'
+      date: '2025-07-12'
+    expected:
+      verdict: info
+      conclusion: '船长、轮机长、驾驶员、轮机员等职务船员必须经考试合格并取得职务证书；普通船员也应经过相应专业训练。'
+      required_groups:
+        - name: 职务船员持证
+          any: ['职务证书', '考试合格', '取得证书']
+        - name: 船长轮机长等
+          any: ['船长', '轮机长', '驾驶员', '轮机员']
+      expected_docs: ['POL-CREW-055', 'POL-CREW-083', 'POL-CREW-2022', 'POL-GX-024']
+  - id: CS-019
+    category: 渔业船员
+    persona: captain
+    question: '渔业船员证书可以转让或者借给别人使用吗？'
+    source:
+      kind: public_qa
+      title: 渔业船员证书管理及法律责任
+      url: 'https://gdshyzhzfzd.gd.gov.cn/dwzskkk/yyzfyycygjdcjwttt/index_2.html'
+      date: '2025-07-12'
+    expected:
+      verdict: cannot
+      conclusion: '不可以。禁止伪造、变造、转让渔业船员证书；冒用、租借他人证书或涂改证书的，会被责令改正、收缴证书并处罚。'
+      required_groups:
+        - name: 禁止转让
+          any: ['禁止伪造、变造、转让', '不得转让', '禁止转让', '不能转让']
+        - name: 冒用租借后果
+          any: ['收缴', '罚款', '责令改正', '处罚']
+      expected_docs: ['POL-CREW-055', 'POL-CREW-083', 'POL-CREW-2022']
+  - id: CS-020
+    category: 渔业船员
+    persona: owner
+    question: '普通船员没有取得证件，可以在渔船上工作吗？'
+    source:
+      kind: public_qa
+      title: 渔业船舶配员与未持证人员上船的处理
+      url: 'https://gdshyzhzfzd.gd.gov.cn/dwzskkk/yyzfyycygjdcjwttt/index_3.html'
+      date: '2024-09-12'
+    expected:
+      verdict: cannot
+      conclusion: '不可以。渔业船舶所有人或经营人不得招用未取得规定证件的人员在渔业船舶上工作；否则由渔政渔港监督管理机构责令改正，并处 3 万元以上 15 万元以下罚款。'
+      required_groups:
+        - name: 不得招用无证人员
+          any: ['不得招用', '不得招用未取得', '不能招用', '未取得规定证件']
+        - name: 后果
+          any: ['责令改正', '罚款', '3万元以上15万元以下', '三万元以上十五万元以下']
+      expected_docs: ['POL-CREW-055', 'POL-CREW-083', 'POL-CREW-2022']
+  - id: CS-021
+    category: 渔具与最小网目
+    persona: captain
+    question: '海洋捕捞准用渔具和过渡渔具最小网目尺寸制度从什么时候开始实施？'
+    source:
+      kind: project_faq
+      id: ANS-015
+      ref: configs/knowledge/answers.yaml
+      title: 最小网目尺寸制度什么时候开始实施？
+      date: '2026-11-12'
+    expected:
+      verdict: info
+      conclusion: '自 2014 年 6 月 1 日起，在黄渤海、东海、南海三个海区全面实施海洋捕捞准用渔具和过渡渔具最小网目尺寸制度。'
+      required_groups:
+        - name: 2014 年 6 月 1 日
+          any: ['2014年6月1日', '2014 年 6 月 1 日', '2014-06-01']
+        - name: 三大海区
+          any: ['黄渤海', '东海', '南海']
+      expected_docs: ['POL-GEAR-016', 'POL-GEAR-033', 'POL-GEAR-034', 'POL-MESH-2013']
+  - id: CS-022
+    category: 渔具与最小网目
+    persona: captain
+    question: '南海区拖网网囊的最小网目尺寸是多少？'
+    source:
+      kind: public_qa
+      title: 使用禁用网具，渔网变“法网”！
+      url: 'https://ny.sanya.gov.cn/nyjsite/ttxw/202610/9eb5af38bfbc405694a242445ae6e7a6.shtml'
+      date: '2026-10-13'
+    expected:
+      verdict: info
+      conclusion: '南海区过渡渔具拖网：单拖网、双拖网及底拖网网囊网目内径不得小于 40 毫米；桁杆拖虾网、框架拖虾网网囊不得小于 25 毫米。'
+      required_groups:
+        - name: 拖网 40 毫米
+          any: ['40mm', '40毫米', '不得小于40', '≥40']
+        - name: 虾拖网 25 毫米
+          any: ['25mm', '25毫米', '不得小于25', '≥25']
+      expected_docs: ['POL-GEAR-034', 'POL-GEAR-016']
+  - id: CS-023
+    category: 渔具与最小网目
+    persona: captain
+    question: '南海区刺网的最小网目尺寸是怎么规定的？'
+    source:
+      kind: public_qa
+      title: 使用禁用网具，渔网变“法网”！
+      url: 'https://ny.sanya.gov.cn/nyjsite/ttxw/202610/9eb5af38bfbc405694a242445ae6e7a6.shtml'
+      date: '2026-10-13'
+    expected:
+      verdict: info
+      conclusion: '南海区准用刺网按主捕种类区分：凤尾鱼不得小于 30 毫米，多鳞鱚、少鳞鱚不得小于 25 毫米，银鱼、小公鱼不得小于 10 毫米，其他捕捞种类不得小于 50 毫米。'
+      required_groups:
+        - name: 凤尾鱼 30
+          any: ['30mm', '30毫米']
+        - name: 鱚类 25
+          any: ['25mm', '25毫米']
+        - name: 银鱼小公鱼 10
+          any: ['10mm', '10毫米']
+        - name: 其他 50
+          any: ['50mm', '50毫米']
+      expected_docs: ['POL-GEAR-033', 'POL-GEAR-016']
+  - id: CS-024
+    category: 渔具与最小网目
+    persona: captain
+    question: '哪些渔具是禁止使用的？'
+    source:
+      kind: corpus_document
+      doc_id: POL-GEAR-102
+      title: 关于禁止使用双船单片多囊拖网等十三种渔具的通告
+      date: '2013-12-31'
+    expected:
+      verdict: info
+      conclusion: '禁止制造、销售、使用双船单片多囊拖网等十三种禁用渔具；具体名录以农业部通告及现行规定为准。'
+      required_groups:
+        - name: 十三种禁用渔具
+          any: ['十三种', '13种', '双船单片多囊拖网']
+        - name: 禁止制造销售使用
+          any: ['禁止制造', '禁止销售', '禁止使用', '不得使用', '不得销售']
+      expected_docs: ['POL-LAW-009', 'POL-GEAR-102', 'POL-GEAR-016']
+  - id: CS-025
+    category: 渔具与最小网目
+    persona: captain
+    question: '使用小于最小网目尺寸的网具捕捞，会怎么处罚？'
+    source:
+      kind: public_notice
+      title: 使用禁用网具，渔网变“法网”！
+      url: 'https://ny.sanya.gov.cn/nyjsite/ttxw/202610/9eb5af38bfbc405694a242445ae6e7a6.shtml'
+      date: '2026-10-13'
+    expected:
+      verdict: info
+      conclusion: '依据 2026 年 5 月 1 日起施行的渔业法第七十八条：没收渔获物、违法所得和渔具，并处 20 万元以下罚款；情节严重的，并处 20 万元以上 200 万元以下罚款，吊销捕捞许可证，可以没收船舶。'
+      required_groups:
+        - name: 没收
+          any: ['没收渔获物', '违法所得', '渔具']
+        - name: 20 万元以下
+          any: ['二十万元以下', '20万元以下', '20 万元以下']
+        - name: 严重情形
+          any: ['二十万元以上二百万元以下', '20万元以上200万元以下', '吊销捕捞许可证', '没收船舶']
+      expected_docs: ['POL-LAW-009']
+  - id: CS-026
+    category: 进出港报告与罚则
+    persona: captain
+    question: '渔船进出渔港需要报告吗？谁是报告责任人？'
+    source:
+      kind: public_qa
+      title: 进出渔港报告制度与“渔港通APP”使用一站式问答
+      url: 'http://mp.weixin.qq.com/s?__biz=Mzk0MjQxNzU2Nw==&mid=2247536221&idx=3&sn=0be7f568469d7181ba76f88854256f17'
+      date: '2025-03-15'
+      note: 由《农业农村部关于调整渔船进出渔港报告制度的通告》更新时限和责任人。
+    expected:
+      verdict: info
+      conclusion: '需要。进出我国渔港的海洋渔业船舶应当通过报告系统报告；渔船所有人、实际经营人为第一责任人，船长为直接责任人，对报告真实性、时效性、规范性负责。'
+      required_groups:
+        - name: 应当报告
+          any: ['应当通过', '报告系统', '报告']
+        - name: 第一责任人
+          any: ['渔船所有人', '实际经营人', '第一责任人']
+        - name: 船长直接责任
+          any: ['船长', '直接责任人']
+      expected_docs: ['POL-PORTREP-201']
+  - id: CS-027
+    category: 进出港报告与罚则
+    persona: captain
+    question: '大中型渔船和小型渔船进出渔港报告的时限有什么不同？'
+    source:
+      kind: corpus_document
+      doc_id: POL-PORTREP-201
+      title: 农业农村部关于调整渔船进出渔港报告制度的通告
+      date: '2026-04-28'
+    expected:
+      verdict: info
+      conclusion: '大中型渔船（船长 12 米及以上）实行航次报告，驶离前、进入渔港前 4 小时完成；小型渔船（船长 12 米以下）实行日报告，驶离前、进入渔港前 2 小时报告。'
+      required_groups:
+        - name: 大中 4 小时
+          any: ['4小时', '4 小时']
+        - name: 小型 2 小时
+          any: ['2小时', '2 小时']
+        - name: 12 米
+          any: ['12米', '12 米']
+      expected_docs: ['POL-PORTREP-201']
+  - id: CS-028
+    category: 进出港报告与罚则
+    persona: captain
+    question: '渔船出港报告和进港报告分别要报告哪些内容？'
+    source:
+      kind: corpus_document
+      doc_id: POL-PORTREP-201
+      title: 农业农村部关于调整渔船进出渔港报告制度的通告
+      date: '2026-04-28'
+    expected:
+      verdict: info
+      conclusion: '出港报告包括出海前安全隐患自查情况、拟出渔港、拟出港时间、在船人员情况、携带网具情况等；进港报告包括拟进渔港、拟进港时间、在船人员情况、渔获品种和数量等。'
+      required_groups:
+        - name: 出港内容
+          any: ['安全隐患自查', '拟出渔港', '拟出港时间', '携带网具']
+        - name: 进港内容
+          any: ['拟进渔港', '拟进港时间', '渔获品种和数量']
+      expected_docs: ['POL-PORTREP-201']
+  - id: CS-029
+    category: 进出港报告与罚则
+    persona: captain
+    question: '休渔期违规出海捕捞，会怎么处罚？'
+    source:
+      kind: project_faq
+      id: ANS-010
+      ref: configs/knowledge/answers.yaml
+      title: 禁渔期出海捕捞会怎么处罚？
+      date: '2026-11-12'
+    expected:
+      verdict: info
+      conclusion: '违反禁渔区、禁渔期规定从事捕捞的，没收渔获物、违法所得和渔具，并处 20 万元以下罚款；情节严重的，并处 20 万元以上 200 万元以下罚款，吊销捕捞许可证，可以没收船舶。渔业船舶违反禁渔区、禁渔期规定航行、停泊的，处 20 万元以下罚款。'
+      required_groups:
+        - name: 没收并罚款
+          any: ['没收渔获物', '并处', '二十万元以下', '20万元以下']
+        - name: 严重情形
+          any: ['二十万元以上二百万元以下', '20万元以上200万元以下', '吊销捕捞许可证', '没收船舶']
+      expected_docs: ['POL-LAW-009', 'POL-GD-061', 'POL-GX-CLOSURE-206', 'POL-HN-CLOSURE-207', 'POL-GD-WUCHUAN-209']
+  - id: CS-030
+    category: 进出港报告与罚则
+    persona: captain
+    question: '我有海洋捕捞许可证的渔船，可以用鱼竿带游客钓鱼吗？'
+    source:
+      kind: public_qa
+      title: 关于海洋牌照的捕捞作业
+      url: 'https://gdshyzhzfzd.gd.gov.cn/hdjlpt/detail?pid=3318679'
+      date: '2025-12-12'
+    expected:
+      verdict: cannot
+      conclusion: '不可以仅凭海洋渔业捕捞许可证从事休闲渔业；从事休闲渔业捕捞活动应取得休闲渔业捕捞许可证，并按核定作业类型、场所、时限等作业，否则可能涉嫌非法载客、擅自从事休闲渔业等违法行为。'
+      required_groups:
+        - name: 需休闲渔业捕捞许可证
+          any: ['休闲渔业捕捞许可证']
+        - name: 不得仅凭普通证
+          any: ['不得从事休闲渔业', '不能', '不可以', '仅取得海洋渔业捕捞许可证']
+      expected_docs: ['POL-STD-010']
