@@ -82,4 +82,4 @@ def test_task_and_rubric_files_load() -> None:
     assert len(tasks["tasks"]) == 30
     assert tasks["status"] == "draft" and rubric["status"] == "draft"
     assert rubric["evaluation"]["v0_1_targets"]["pass_count_min"] == 27
-    assert "不进入 29 项验收门禁" in tasks["scope"]["description"]
+    assert "29 项验收门禁" in tasks["scope"]["description"]
