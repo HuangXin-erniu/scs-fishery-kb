@@ -1,0 +1,75 @@
+{% set page_title = "船长出海前合规自查" %}
+{% include "_kb_head.html" %}
+<style>
+h4{font-size:.88rem;margin:12px 0 4px;color:#0f6b73}
+article.sheet{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;margin:14px 0}
+article.sheet .lead{margin:6px 0 0}
+.verdict{font-size:1.02rem;background:#eef6f5;border-left:4px solid var(--sea);padding:10px 12px;border-radius:8px;margin:10px 0}
+.verdict strong{color:var(--sea)}
+blockquote{margin:6px 0 8px;padding:8px 11px;background:#f7faf9;border-left:3px solid #b9cbc9;font-size:.86rem;white-space:pre-wrap;overflow-wrap:anywhere}
+.sheet ul.plain,.sheet ol.steps{margin:4px 0 8px}
+.meta{font-size:.84rem;color:var(--muted);margin:4px 0}
+.ev{border-top:1px dashed var(--line);padding-top:8px;margin-top:8px}
+.none{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px}
+</style>
+
+<p><a href="/kb">← 返回渔业知识站</a></p>
+<h1>船长出海前合规自查</h1>
+<p class="lead">先查五件事：<strong>休渔期、专项捕捞、捕捞许可证、渔业船员、渔具网目与进出港报告</strong>。每张卡先给结论，再给条件、做法和官方原文出处；查不到就有缺口提示，不替你猜。</p>
+{% if card_status == "draft" %}<p><span class="badge warn">资料整理稿 v0.1 · 待负责人逐条复核</span></p>{% endif %}
+<p class="lead">{{ review_note }}</p>
+
+<form class="filter" method="get" action="/captain">
+<input name="q" value="{{ query }}" maxlength="120" placeholder="直接问：休渔到几号？我能不能出海？许可证到期怎么办？进港报告提前多久？">
+{% if selected %}<input type="hidden" name="category" value="{{ selected }}">{% endif %}
+<button type="submit">查自查卡</button>
+</form>
+<div class="tabs">
+<a class="{% if not selected %}on{% endif %}" href="/captain">全部 {{ all_cards }} 张</a>
+{% for item in categories %}<a class="{% if selected == item.id %}on{% endif %}" href="/captain?category={{ item.id }}">{{ item.title }}</a>{% endfor %}
+</div>
+
+{% if query %}
+<p class="lead">“{{ query }}”匹配到 <strong>{{ total_cards }}</strong> 张自查卡。先看结论，再看条件和出处；不在卡里的问题表示本页未覆盖，不在此处硬答。</p>
+{% endif %}
+
+{% for group in groups %}
+<h2 id="{{ group.id }}">{{ group.title }}（{{ group.cards|length }}）</h2>
+{% for card in group.cards %}
+<article class="sheet" id="{{ card.id }}">
+<div><span class="badge">{{ group.title }}</span><span class="badge warn">整理稿·待复核</span><span class="badge">{{ card.id }}</span></div>
+<h3>{{ card.title }}</h3>
+<div class="verdict"><strong>结论：</strong>{{ card.conclusion }}</div>
+{% if card.conditions %}
+<h4>适用条件 / 注意</h4>
+<ul class="plain">{% for item in card.conditions %}<li>{{ item }}</li>{% endfor %}</ul>
+{% endif %}
+{% if card.steps %}
+<h4>怎么做</h4>
+<ol class="steps">{% for item in card.steps %}<li>{{ item }}</li>{% endfor %}</ol>
+{% endif %}
+<p class="meta">{% if card.deadline %}<strong>时间节点：</strong>{{ card.deadline }}{% else %}<strong>时间节点：</strong>按法定或属地要求办理{% endif %}　<strong>渠道：</strong>{{ card.channel or "属地渔业主管部门" }}</p>
+<div class="ev">
+<h4>依据（点到原文）</h4>
+{% for ev in card.evidence %}
+<div class="src" style="margin-bottom:6px">
+{% if ev.doc_id %}<span class="badge">[{{ ev.doc_id }}{% if ev.section %} §{{ ev.section }}{% endif %}]</span>{% endif %}
+{% if ev.url %}<a href="{{ ev.url }}" target="_blank" rel="noopener">{{ ev.title or ev.url }}</a> <span class="badge warn">外部公开答复·未入知识库</span>{% elif ev.title %}{{ ev.title }}{% endif %}
+{% if ev.quote %}<blockquote>{{ ev.quote }}</blockquote>{% endif %}
+{% if ev.note %}<div>{{ ev.note }}</div>{% endif %}
+</div>
+{% endfor %}
+</div>
+</article>
+{% endfor %}
+{% else %}
+<div class="none">
+{% if query %}<p><strong>没有匹配这张词表的自查卡。</strong>可以换成更短的关键词再试，例如：休渔、钓具、专项捕捞、许可证、船员证、网目、进出港。</p>{% else %}<p>当前没有可展示的自查卡。</p>{% endif %}
+<p class="lead">{{ disclaimer }}</p>
+</div>
+{% endfor %}
+
+<h2>查不到或情况复杂怎么办</h2>
+<p class="lead">{{ disclaimer }}</p>
+<p class="lead">需要开放式问答或查法规原文，请回到<a href="/kb">渔业知识站</a>，或在开放时间内向船籍港所在地县级以上渔业渔政主管部门、海洋综合执法机构咨询后办理。急救、报警请拨 110 / 12395。</p>
+{% include "_kb_foot.html" %}

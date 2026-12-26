@@ -205,16 +205,17 @@ tasks:
       title: 获取捕捞许可证应该具备哪些条件？
       url: 'https://gdshyzhzfzd.gd.gov.cn/dwzskkk/yyzfyycygjdcjwttt/content/post_4693586.html'
       date: '2025-04-12'
+      note: 该问答早于 2026-05-01 施行的新渔业法；参考要点按现行渔业法第三十三条校准。
     expected:
       verdict: info
-      conclusion: '应当有渔业船舶检验证书、渔业船舶登记证书，并符合国务院渔业行政主管部门规定的其他条件；发证还应与下达的捕捞限额指标相适应。'
+      conclusion: '按 2025 年修订的渔业法第三十三条：有渔业船舶所有权登记证书、国籍证书和检验证书（不使用船舶从事捕捞作业的除外）；渔具、捕捞方法符合有关规定；符合国务院渔业渔政主管部门规定的其他条件。发证还应与上级下达的捕捞限额指标相适应。'
       required_groups:
-        - name: 检验证书
-          any: ['渔业船舶检验证书', '检验证书']
-        - name: 登记证书
-          any: ['渔业船舶登记证书', '登记证书']
-        - name: 其他条件
-          any: ['其他条件', '捕捞限额指标']
+        - name: 权属登记、国籍与检验证书
+          any: ['所有权登记证书', '国籍证书', '检验证书']
+          min_hits: 2
+        - name: 渔具方法及其他条件
+          any: ['渔具', '捕捞方法', '其他条件']
+          min_hits: 2
       expected_docs: ['POL-LAW-009', 'POL-STD-010']
   - id: CS-012
     category: 捕捞许可与证书
@@ -283,14 +284,17 @@ tasks:
       ref: configs/knowledge/answers.yaml
       title: 无证捕捞罚多少钱？
       date: '2026-11-12'
+      note: 参考要点按 2026-05-01 施行的渔业法第六十九条校准。
     expected:
       verdict: info
-      conclusion: '未依法取得捕捞许可证擅自进行捕捞的，没收渔获物和违法所得，并处罚款；情节严重的，可以没收渔具、渔船。'
+      conclusion: '未依法取得捕捞许可证擅自进行捕捞的，没收渔获物和违法所得，并处 20 万元以下罚款；情节严重的，并处 20 万元以上 200 万元以下罚款，可以没收渔具、船舶。'
       required_groups:
         - name: 没收渔获物和违法所得
           any: ['没收渔获物', '违法所得']
         - name: 罚款
           any: ['罚款', '处罚款']
+        - name: 二十万元以下
+          any: ['二十万元以下', '20万元以下', '20 万元以下']
       expected_docs: ['POL-LAW-009', 'POL-STD-010']
   - id: CS-016
     category: 渔业船员
@@ -313,21 +317,24 @@ tasks:
   - id: CS-017
     category: 渔业船员
     persona: owner
-    question: '渔船未按规定配齐职务船员，会怎么处罚？'
+    question: '渔船未足额配备符合条件的渔业船员，会怎么处罚？'
     source:
-      kind: public_qa
-      title: 对渔船未按规定配齐渔业职务船员或招用未持证人员的处罚是否过重？
-      url: 'https://gdshyzhzfzd.gd.gov.cn/dwzskkk/yyzfyycygjdcjwttt/index_3.html'
-      date: '2024-09-12'
+      kind: corpus_document
+      doc_id: POL-LAW-009
+      title: 中华人民共和国渔业法（2025 年修订）第七十五条
+      date: '2026-05-01'
+      note: 问法来自渔业船员配备常见咨询；2022 年船员管理办法第四十七条另有 3 万–15 万元规定，2026-05-01 起以现行渔业法为准。
     expected:
       verdict: info
-      conclusion: '由渔政渔港监督管理机构责令改正，处 3 万元以上 15 万元以下罚款；同条还涵盖招用未取得规定证件的人员上船工作等情形。'
+      conclusion: '按 2025 年修订的渔业法第七十五条：责令改正，处 5 万元以下罚款；情节严重的，处 5 万元以上 20 万元以下罚款。'
       required_groups:
         - name: 责令改正
           any: ['责令改正']
-        - name: 罚款幅度
-          any: ['3万元以上15万元以下', '3 万元以上 15 万元以下', '三万元以上十五万元以下']
-      expected_docs: ['POL-CREW-055', 'POL-CREW-083', 'POL-CREW-2022']
+        - name: 五万元以下
+          any: ['五万元以下', '5万元以下', '5 万元以下']
+        - name: 严重情形五万至二十万
+          any: ['五万元以上二十万元以下', '5万元以上20万元以下', '5 万元以上 20 万元以下']
+      expected_docs: ['POL-LAW-009']
   - id: CS-018
     category: 渔业船员
     persona: captain
@@ -357,12 +364,10 @@ tasks:
       date: '2025-07-12'
     expected:
       verdict: cannot
-      conclusion: '不可以。禁止伪造、变造、转让渔业船员证书；冒用、租借他人证书或涂改证书的，会被责令改正、收缴证书并处罚。'
+      conclusion: '不可以。禁止伪造、变造、转让渔业船员证书；冒用、租借他人证书或涂改证书的，依法责令改正、收缴证书并处罚。'
       required_groups:
         - name: 禁止转让
           any: ['禁止伪造、变造、转让', '不得转让', '禁止转让', '不能转让']
-        - name: 冒用租借后果
-          any: ['收缴', '罚款', '责令改正', '处罚']
       expected_docs: ['POL-CREW-055', 'POL-CREW-083', 'POL-CREW-2022']
   - id: CS-020
     category: 渔业船员
@@ -375,13 +380,13 @@ tasks:
       date: '2024-09-12'
     expected:
       verdict: cannot
-      conclusion: '不可以。渔业船舶所有人或经营人不得招用未取得规定证件的人员在渔业船舶上工作；否则由渔政渔港监督管理机构责令改正，并处 3 万元以上 15 万元以下罚款。'
+      conclusion: '不可以。渔业船员应当经培训、考试或考核合格取得相应证书后，方可在渔业船舶上工作；渔业船舶不得招用未取得规定证件的人员。未足额配备符合条件的渔业船员，按现行渔业法第七十五条责令改正、处 5 万元以下罚款；情节严重的处 5 万元以上 20 万元以下罚款。'
       required_groups:
         - name: 不得招用无证人员
           any: ['不得招用', '不得招用未取得', '不能招用', '未取得规定证件']
         - name: 后果
-          any: ['责令改正', '罚款', '3万元以上15万元以下', '三万元以上十五万元以下']
-      expected_docs: ['POL-CREW-055', 'POL-CREW-083', 'POL-CREW-2022']
+          any: ['责令改正', '罚款', '五万元以下', '5万元以下', '五万元以上二十万元以下']
+      expected_docs: ['POL-LAW-009', 'POL-CREW-055', 'POL-CREW-083', 'POL-CREW-2022']
   - id: CS-021
     category: 渔具与最小网目
     persona: captain

@@ -13,6 +13,13 @@ from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse, Response
 from fastapi.templating import Jinja2Templates
 
+from ..captain_cards import (
+    cards_by_category,
+    load_card_document,
+    load_cards,
+    load_categories,
+    search_cards,
+)
 from ..kb_v2 import build_numbers, build_updates, load_faq, load_terms_plain, search_faq
 from ..knowledge_v2.answers import load_answers, search_answers
 from ..knowledge_v2.task_cards import load_task_cards
@@ -299,6 +306,37 @@ def create_app(
                 "terms": terms,
                 "numbers": build_numbers(facts),
                 "updates": build_updates(registry),
+            },
+        )
+
+    @app.get("/captain", response_class=HTMLResponse)
+    def captain(request: Request, q: str = "", category: str = "") -> HTMLResponse:
+        """Captain pre-departure self-check: curated cards, not free-form RAG."""
+        card_doc = load_card_document()
+        categories = load_categories()
+        category_ids = {str(item.get("id") or "") for item in categories}
+        selected = category if category in category_ids else ""
+        query = q.strip()[:120]
+        cards = load_cards()
+        if query:
+            matched = search_cards(query, cards=cards, category=selected or None, limit=10)
+            groups = cards_by_category(matched, categories, selected=selected or None)
+        else:
+            groups = cards_by_category(cards, categories, selected=selected or None)
+        total = sum(len(group["cards"]) for group in groups)
+        return templates.TemplateResponse(
+            request=request,
+            name="captain.html",
+            context={
+                "query": query,
+                "selected": selected,
+                "categories": categories,
+                "groups": groups,
+                "total_cards": total,
+                "all_cards": len(cards),
+                "card_status": card_doc.get("status") or "draft",
+                "review_note": card_doc.get("review_note") or "",
+                "disclaimer": card_doc.get("disclaimer") or "",
             },
         )
 
