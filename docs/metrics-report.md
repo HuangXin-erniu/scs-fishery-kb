@@ -1,5 +1,11 @@
 # Metrics Report
 
+## 2026-12-26 最终收口（`D-018`：`ACCEPT-FINAL6`，条件通过）
+
+- **最终验收基线**：`ACCEPT-FINAL6`（`4e6049a` / 索引 `02dd64e1fb32`）：11 步全部 `ok`、`reproducibility.complete = 1`、guards hits 0，综合 **`27/29 PASS`**；未通过硬门禁仅 `C2 = 0.6128`（阈值 0.65）与 `C4 = 0.4403`（阈值 0.60）；`C1 = 0.9278`、`C3 = 0.9110`、`C5 = 1.0000`；报告项 `C6 = 1.0000`；外部项 `G1`、`G7` 保留。结论为**条件通过**（标准 v2 §7）。
+- **冻结与停止**：阈值、评估数据、参考集与判分模型（`iceman-contributor-free`，`ragas-v3`）不变、不 `supersede`；不再在现行验收标准下追加 C2/C4 实验。路径 B 第三轮负结果（C4 0.2485/0.2789，均已回退）见 [revaluation-evidence.md](revaluation-evidence.md) §13。后续船长合规自查产品线使用独立任务评测，不进入本表 29 项门禁。
+- **证据**：`runs/ACCEPT-FINAL6/acceptance.json`、`runs/ACCEPT-FINAL6/evidence.json`。
+
 ## 2026-12-16 复评（路径 B 第二轮 `ACCEPT-FINAL6`：`27/29 PASS`，最高优先）
 
 - **正式验收（`4e6049a`，索引 `02dd64e1fb32`，11 步全部 `ok`，`reproducibility.complete = 1`，guards hits 0）**：`runs/ACCEPT-FINAL6/acceptance.json` 综合 **`27/29 PASS`**；未通过硬门禁仅 `C2 = 0.6128`、`C4 = 0.4403`；`C1 = 0.9278`、`C3 = 0.9110`、`C5 = 1.0000`；`C6 = 1.0000`（报告项）。
@@ -25,7 +31,7 @@
 
 ### 结题结论（D-015，2026-12-15）
 
-> **2026-12-16 注**：`D-016` 已重开路径 B 整改并经 `ACCEPT-FINAL5` 复评（见顶部）；本块 `D-015` 的“按披露结题（条件通过）”记录保留为彼时状态，最新验收基准为 `ACCEPT-FINAL5`。
+> **2026-12-26 注**：本块 `D-015` 的“按披露结题（条件通过）”记录保留为彼时状态；`D-016`/`D-017` 两次重开路径 B 后，最终由 `D-018` 在 `ACCEPT-FINAL6` 收口（见顶部）。
 
 - **条件通过（按披露结题）**：最终验收基准 `ACCEPT-FINAL4`（`81ce532` / `5a9d2583459b`，27/29 PASS）按 `docs/acceptance-standard-v2.md` §7 的固定口径记录为条件通过，不写“通过”；未闭合硬门禁 `C2 = 0.5852`、`C4 = 0.4117`，外部项 `G1`、`G7` 保留。阈值与评估数据不再变更，不 supersede。
 - 依据：决策 `D-015`；`runs/ACCEPT-FINAL4/acceptance.json`、`runs/ACCEPT-FINAL4/evidence.json`。

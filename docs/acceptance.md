@@ -4,6 +4,15 @@
 
 # Acceptance Sheet
 
+## 2026-12-26 最终收口（`D-018`：`ACCEPT-FINAL6`，`27/29 PASS`，条件通过）
+
+- **最终结论：条件通过（按披露；`docs/acceptance-standard-v2.md` §7 的固定口径，不写“通过”）。** 最终验收基线冻结为 `ACCEPT-FINAL6`（运行提交 `4e6049a`、索引 `02dd64e1fb32`）：11 步全部 `ok`、`reproducibility.complete = 1`、F2 guards hits = 0，综合 **27/29 硬门禁通过**。
+- **未闭合项**：硬门禁 `C2 = 0.6128`（阈值 0.65，差 0.0372）与 `C4 = 0.4403`（阈值 0.60，差 0.1597）；报告项 `C6 = 1.0000`（目标 ≤ 0.25）；外部项 `G1`（外部立项/结题文件）与 `G7`（独立专家/人工复核）保留；30 行参考集仅 `auto_verified`，无人工或独立专家签字。4 份 doc-map 参考文档仍无官方可准入全文。
+- **不再变更**：阈值、评估数据与参考集保持冻结，不 `supersede`；现行验收标准下不再追加 C2/C4 实验。`D-015` 的结题、`D-016`/`D-017` 两次路径 B 整改及三轮负结果全部保留为历史记录；路径 B 第三轮见 [revaluation-evidence.md](revaluation-evidence.md) §13。
+- **后续边界**：产品化推进（船长出海前的休渔与合规自查）另立目标与任务评测，不改变本验收基线、不把产品评测混入 29 项硬门禁。
+- **证据**：`runs/ACCEPT-FINAL6/acceptance.json`、`runs/ACCEPT-FINAL6/evidence.json`；详见下方 FINAL6 复评、[metrics-report.md](metrics-report.md) 与 [remediation-ledger.md](remediation-ledger.md)。
+- **记录**：决策 `D-018`（2026-12-26）。
+
 ## 2026-12-16 复评（路径 B 第二轮 `ACCEPT-FINAL6`：`27/29 PASS`，`C2`/`C4` 仍开）
 
 - **正式验收（`4e6049a`，索引 `02dd64e1fb32`，11 步全部 `ok`，`reproducibility.complete = 1`，F2 guards hits = 0）**：`runs/ACCEPT-FINAL6/acceptance.json` 综合 **`27/29 PASS`**；未通过硬门禁仍为 `C2 = 0.6128`（阈值 `0.65`，差 `0.0372`）与 `C4 = 0.4403`（阈值 `0.60`，差 `0.1597`）；`C1 = 0.9278`、`C3 = 0.9110`、`C5 = 1.0000`；报告项 `C6 = 1.0000`。
@@ -36,7 +45,7 @@
 
 ### 结题结论（D-015，2026-12-15）
 
-> **2026-12-16 注**：`D-016` 已重开路径 B 整改并经 `ACCEPT-FINAL5` 复评（见顶部）；本块 `D-015` 的“按披露结题（条件通过）”记录保留为彼时状态，最新验收基准为 `ACCEPT-FINAL5`。
+> **2026-12-26 注**：本块 `D-015` 的“按披露结题（条件通过）”记录保留为彼时状态；`D-016`/`D-017` 曾两次重开路径 B 整改并经 `ACCEPT-FINAL5`、`ACCEPT-FINAL6` 复评，最终由 `D-018` 在 `ACCEPT-FINAL6` 收口（见顶部与 §9.8）。
 
 - **结论**：按披露结题，**条件通过**（`docs/acceptance-standard-v2.md` §7 规定的固定结论口径，不写“通过”）。最终验收基准为 `ACCEPT-FINAL4`：运行提交 `81ce532`、索引 `5a9d2583459b`，11 步 `ok`、`reproducibility.complete = 1`、guards 0 命中，综合 **27/29 PASS**。
 - **未闭合项**：硬门禁 `C2 = 0.5852`（阈值 0.65，差 0.0648）与 `C4 = 0.4117`（阈值 0.60，差 0.1883）；外部项 `G1`、`G7` 保留；`C6 = 1.0` 为报告项。除 `C2`/`C4` 外其余 27 个硬门禁全部通过。

@@ -1,11 +1,12 @@
 # Corpus Inventory
 
-- Status: 177 registered sources (177 canonical; all acquired; 45 open candidates), schema v5 currency, 164 indexed documents (4,357 chunks, index `36a7edfbfc10`). The 2021 national key-protected wildlife list is registered as `STD-SPEC-076`; its OCR is a page-level derivative and retains the official PDF provenance. The local core CSV stays outside the public tree.
+- Current status (2026-12-26, `D-018`): the authoritative acceptance baseline is `ACCEPT-FINAL6` (`4e6049a`, index `02dd64e1fb32`) with 191 registered sources, 177 indexed documents, 5,098 chunks, **27/29** hard gates passed, and a conditional pass. See [acceptance.md](acceptance.md) and the [project log](project-log.md).
+- Historical snapshot (2026-11-24): 177 registered sources (177 canonical; all acquired; 45 open candidates), schema v5 currency, 164 indexed documents (4,357 chunks, index `36a7edfbfc10`). The dated sections below retain that snapshot and earlier inventory history; where counts differ from the current status above, the current status governs. The 2021 national key-protected wildlife list is registered as `STD-SPEC-076`; its OCR is a page-level derivative and retains the official PDF provenance. The local core CSV stays outside the public tree.
 - Register: [configs/corpus.yaml](../configs/corpus.yaml)
 - Candidate register: [configs/candidates.yaml](../configs/candidates.yaml)
 - Watch list: [configs/source-watch.yaml](../configs/source-watch.yaml)
 - Indicator schema: configs/statistics.yaml (removed 2026-11)
-- Date: 2026-11-24
+- Snapshot date: 2026-11-24; current status updated 2026-12-26
 
 ## 1. Purpose and scope
 

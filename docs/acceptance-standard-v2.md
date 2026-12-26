@@ -257,3 +257,11 @@ PYTHONPATH=src python scripts/accept_all.py --run-root "$SCS_FKB_RUN_ROOT"
 - **结果**：`ACCEPT-FINAL6`（`4e6049a` / 索引 `02dd64e1fb32`）11 步 `ok`、`reproducibility.complete = 1`，**`27/29 PASS`**；`C1–C4 = 0.9278/0.6128/0.9110/0.4403`，`A7 = 0.0`、`A8 = 1.0`、`A2 = 0.9092`、`A9/A10 = 208.4ms/467.0ms`、`B1 0.935`、`B2 0.6604`、`B3 0.7079`；未闭合仍为 `C2`（差 0.0372）、`C4`（差 0.1597）与外部 `G1`、`G7`。
 - **过程**：`TASK-082`（`cd88251`）把 core slot 的意图词改为条件化（仅 slot 文本含 误捕/船员证 时启用 union 意图词），使 Y-012/Y-019/Y-069 改善；`TASK-079` 的判例文档使应拒答 Y-159 被答（A7 0.0154 / A8 0.9846），`TASK-083`（`4e6049a`）回退这 4 篇文档、保留 船员证 词典 + 条件化意图词，A7/A8 恢复 0/1.0。负结果与回退见 `docs/revaluation-evidence.md` §12。
 - **记录**：决策 `D-017`；验收包 `runs/ACCEPT-FINAL6/acceptance.json`、`runs/ACCEPT-FINAL6/evidence.json`。
+
+
+### 9.8 `D-018` 最终收口记录（2026-12-26）
+
+- **收口结论**：按披露结题，**条件通过**（§7 固定口径）。最终验收基线为 `ACCEPT-FINAL6`（运行提交 `4e6049a`、索引 `02dd64e1fb32`）：11 步 `ok`、`reproducibility.complete = 1`、F2 guards hits = 0、**27/29 PASS**。
+- **未闭合项**：硬门禁 `C2 = 0.6128`（阈值 0.65，差 0.0372）、`C4 = 0.4403`（阈值 0.60，差 0.1597）；报告项 `C6 = 1.0000`（目标 ≤ 0.25）；外部项 `G1`、`G7` 保留；30 行参考集为 `auto_verified`，无人工/独立专家签字。
+- **不变边界**：阈值 `0.90/0.65/0.65/0.60`、评估数据、30 行参考集与判分模型 `iceman-contributor-free`（`ragas-v3`）均不改、不 `supersede`；现行验收标准下不再追加 C2/C4 实验。`D-015` 结题与 `D-016`/`D-017` 路径 B 三轮记录保留为历史，负结果见 `docs/revaluation-evidence.md` §11–13。
+- **记录**：决策 `D-018`；验收包 `runs/ACCEPT-FINAL6/acceptance.json`、`runs/ACCEPT-FINAL6/evidence.json`。

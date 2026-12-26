@@ -19,30 +19,26 @@ The project turns documents, data dictionaries, product descriptions, fishery bu
 
 ## Status
 
-**Acceptance candidate (2026-11-22).** 141 sources (0 provisional), 109 documents / 3,980
-chunks (index `bfe11941886a`); public retrieval 0.9545 / 0.8163; 512 aggregate arm 0.8277 /
-0.9633 / 0.9825 / 0.9412, raw misanswer 0.0714 / refusal 0.9286 with item-level label
-adjudication. The 512 product path is invalid (25 `DUP_ANSWER` groups, 9 D1-D11 findings); the
-internal conclusion is a conditional pass under owner review. See [docs/acceptance.md](docs/acceptance.md).
-The paragraphs and table below describe the 2026-11-12 state and are historical.
+**Final acceptance: conditional pass (ACCEPT-FINAL6, re-evaluated 2026-12-16; formally closed 2026-12-26, `D-018`).**
 
-
-**Pipeline and acceptance complete for this phase.** One hundred sources are registered: ninety-eight acquired and two held. Sixty-seven documents are indexed (2,797 chunks). The service answers in clause-dump mode: verbatim sentences with `[DOC §section]` citations, the highest-overlap sentence on top and a deterministic numeric-comparison block. Under acceptance protocol v2 the private 512-question run passes all six lines: misanswer 0.0000, refusal-with-channel 1.0000, as-of 0.9474, point coverage 0.8092, citation 0.9565 and basis 0.9412. Protocol v2 judges citation location at document level, gives partial credit to point terms and measures basis over answered numeric rows; the rules and the v1 comparison are in [docs/evaluation.md](docs/evaluation.md). The code is public; the corpus, the processed store and the run reports stay local. An optional short-answer arm returns at most 300 characters with a citation per claim (`ask --short` or `"short": true`); the default remains the deterministic evidence path. A worker-facing knowledge station at `/kb` groups task cards, sourced FAQ, plain terms, numeric quick reference and what-changed by persona. Index builds are immutable per version, switched by an atomic pointer and kept for rollback. An optional web-evidence layer is available but off by default (`SCS_FKB_WEB=off`): it may return up to two labelled leads from an official-host allowlist, never counts as a corpus citation, never enters the answer text and never ingests automatically.
+- **Latest formal acceptance**: `ACCEPT-FINAL6` (run commit `4e6049a`, index `02dd64e1fb32`): all 11 steps `ok`, `reproducibility.complete = 1`, 0 guard hits, **27/29 hard gates passed**. The failing hard gates are `C2` (answer relevancy, measured `0.6128`, threshold ≥ 0.65) and `C4` (context recall, measured `0.4403`, threshold ≥ 0.60); `C1 = 0.9278`, `C3 = 0.9110`, `C5 = 1.0000`; report item `C6 = 1.0000` (three-variant range, target ≤ 0.25). Under [acceptance standard v2](docs/acceptance-standard-v2.md) §7 the conclusion is a **conditional pass**, not a pass.
+- **Corpus and evidence**: 191 registered sources, 177 indexed documents and 5,098 chunks, index `02dd64e1fb32`; see [docs/acceptance.md](docs/acceptance.md), [docs/metrics-report.md](docs/metrics-report.md) and `runs/ACCEPT-FINAL6/`.
+- **Open items**: hard gates `C2` and `C4`; report item `C6`; external items `G1` (external initiation/closure documents) and `G7` (independent expert/human review); the 30-row reference set is `auto_verified` without human signatures. The round-3 path-B lexical and semantic evidence-pack attempts both failed and were reverted (`C4` fell to `0.2485`/`0.2789`); see [docs/revaluation-evidence.md](docs/revaluation-evidence.md) §13.
+- **Close-out terms**: thresholds, evaluation data and the reference set are unchanged and not superseded; no further C2/C4 experiments are run under the current standard. The subsequent product line (captain compliance self-check) has its own objectives and evaluation and does not change this acceptance baseline.
+- The service is a local single-user interface (default `127.0.0.1:8765`, see [docs/interface.md](docs/interface.md)); the repository publishes no data or run artifacts ([docs/data-policy.md](docs/data-policy.md)).
 
 Phase updates are announced in [GitHub Discussions](https://github.com/HuangXin-erniu/scs-fishery-kb/discussions/12).
 
-### Corpus at a glance
+### Corpus and acceptance at a glance
 
 | Item | Value |
 |---|---|
-| Registered sources | 141 — 141 canonical, 0 provisional |
-| Fishery yearbooks | 9 editions, data years 2017–2025, 838 files |
-| China Statistical Yearbook | 2026 edition |
-| Legal and technical documents | 53 — 1 law, 20 regulations, 12 notices, 17 standards, 2 data dictionaries, 1 operations reference |
-| Local core CSV | 3,126 rows, not published |
-| Documented gaps | port classes 2018–2019; vessel length 2024; 2025 sampled |
-| Indexed documents | 109 documents, 3,980 chunks (index `bfe11941886a`) |
-| Evaluation instrument | Private 512-question acceptance set; six-line protocol |
+| Registered sources | 191 |
+| Index size | 177 documents, 5,098 chunks (index `02dd64e1fb32`) |
+| Knowledge layer | Approved facts 147 / terms 136 |
+| Evaluation instrument | Private 512-question acceptance instrument; 30-row RAGAS reference set (`auto_verified`) |
+| Latest acceptance | ACCEPT-FINAL6: 27/29 hard gates passed; conclusion: conditional pass |
+| Known gaps | C2/C4 hard gates, C6 report item, external G1/G7; four reference documents have no admissible official full text yet |
 
 This project has no versioned releases: no tags, no GitHub Releases and no semantic versions. `main` is the latest state; cite a commit SHA. Changes are recorded in the [project log](docs/project-log.md).
 
@@ -150,10 +146,10 @@ See [docs/data-policy.md](docs/data-policy.md) for details.
 | M0 | Framework: scope, architecture, plan, evaluation, corpus register, tooling | done |
 | M1 | Minimal pipeline: parse, chunk, index, retrieve, answer with citations | done |
 | M2 | Retrieval baseline: BM25 / dense / hybrid comparison | done |
-| M3 | Evaluation report and service prototype | in progress |
-| M4 | `/v1` query interface contract for downstream integration | deferred |
+| M3 | Evaluation report and service prototype | done |
+| M4 | `/v1` query interface contract for downstream integration (data integration is separate) | contract done |
 
-Milestones describe work stages, not releases. M1 and M2 are complete; the current phase is M3, with the evaluation question set still a draft pending expert review. The M4 contract is limited to `docs/interface.md` and `configs/interface.yaml` when it is added; it does not include data integration.
+Milestones describe work stages, not releases. M1–M3 are complete; the M4 `/v1` contract is in `docs/interface.md` and `configs/interface.yaml`, and downstream data integration remains separate and outside this project's scope.
 
 ## Citation
 

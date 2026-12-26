@@ -2,6 +2,38 @@
 
 This log records material project changes by date. It does not use release versions and is not tied to GitHub Releases.
 
+## 2026-12-26 — final acceptance close-out (`D-018`)
+
+- **`D-018` final close-out**: froze `ACCEPT-FINAL6` (`4e6049a` / index `02dd64e1fb32`) as the final acceptance baseline: 11/11 steps `ok`, `reproducibility.complete = 1`, F2 guards hits 0, **27/29 hard gates passed**, conclusion **conditional pass** under standard v2 §7. Open items: hard gates `C2 = 0.6128` (threshold 0.65, gap 0.0372) and `C4 = 0.4403` (threshold 0.60, gap 0.1597); report item `C6 = 1.0000`; external `G1`/`G7`; the 30-row reference set remains `auto_verified` with no human/expert signature. Thresholds, evaluation data, reference set and judge model (`iceman-contributor-free`, `ragas-v3`) are unchanged and not superseded; no further C2/C4 experiments under the current standard.
+- **Public status sync**: `README.md`/`README.zh-CN.md`, `PROJECT.md`/`PROJECT.zh-CN.md`, `docs/corpus.md`, `docs/acceptance.md`, `docs/acceptance-standard-v2.md` §9.8, `docs/metrics-report.md`, `docs/remediation-ledger.md` and `docs/handoff-windows.md` now quote the FINAL6 baseline and close-out; `configs/acceptance.yaml` enforces the `D-018`/`2026-12-26` strings. Evidence: `runs/ACCEPT-FINAL6/acceptance.json`, `runs/ACCEPT-FINAL6/evidence.json`.
+- **Product line**: a separate captain compliance self-check product workstream starts after this close-out; it gets its own task-level evaluation and does not alter the frozen acceptance baseline or its 29 gates.
+
+## 2026-12-17 — path-B round 3: evidence-pack v2 negative results
+
+- **`TASK-085` (`8312c70`)**: read-only diagnostic `scripts/diag_evidence_pack.py` over the 30 RAGAS rows (about 15s): citations 3–9, candidate pool 31–83; `Y-012` `POL-CREW-055` §47 slot rank 14; `Y-055` `POL-ADM-COMP-237` best slot rank 11 with §24/§25 absent from the top100 pool; question-bigram IDF coverage gave weak discrimination.
+- **`TASK-086` (reverted)**: lexical evidence-pack extras inserted after answered citations displaced `_related_citations` from the top-5 budget: C1 `0.9278→0.9167`, C3 `0.9110→0.9677`, **C4 `0.4403→0.2485`** (failures 0).
+- **`TASK-087` (reverted)**: semantic evidence-pack re-rank of the same candidate pool by encoder cosine: C1 `0.9278`, C2 `0.6128`, C3 `0.9098`, **C4 `0.4403→0.2789`** (failures 0). Existing fused-top10 related citations outperformed both attempts; both were reverted.
+- **`TASK-088` (`fed6e18`)**: recorded §13 of `docs/revaluation-evidence.md`; only the diagnostic script and documentation remain on main after FINAL6.
+
+## 2026-12-16 — two path-B rounds (`D-016`, `D-017`): `ACCEPT-FINAL5` and `ACCEPT-FINAL6`
+
+- **`D-016` / `ACCEPT-FINAL5` (`eccfaca` / index `02dd64e1fb32`)**: `TASK-073` (`2fdda77`) added `POL-WILD-240` and rebuilt the index (191 sources / 177 documents / 5098 chunks; C4 `0.4117→0.4307`); `TASK-074` fixed `eval_ragas_v2` cache-shape validation so a malformed `Y-001` cache no longer scored C2 as 0.0 (Y-001 C2 `0.0→0.6196`; C2 `0.5852→0.6059`). Result: **27/29 PASS**, `C1–C4 = 0.9278/0.6059/0.9110/0.4307`. Backed-out negative results: `answer_slot top_k` 20/30, `rewrite_question(slot)` variants and related-evidence priority ordering.
+- **`D-017` / `ACCEPT-FINAL6` (`4e6049a`)**: `TASK-082` (`cd88251`) conditionally enabled core-slot intent terms only for 误捕/船员证; the four case documents from `TASK-079` (`c21b829`) turned refusal row `Y-159` into an answer (`A7 = 0.0154`, `A8 = 0.9846`), so `TASK-083` (`4e6049a`) reverted those four documents while keeping the 船员证 lexicon and conditional intent terms. Final: **27/29 PASS**, `C1–C4 = 0.9278/0.6128/0.9110/0.4403`, `A7 = 0.0`, `A8 = 1.0`; `A2 = 0.9092`, `A9/A10 = 208.4ms/467.0ms`, `B1/B2/B3 = 0.9350/0.6604/0.7079`, `B4a/B4b = 0.9333/0.7859`. Report item `C6 = 1.0000`.
+
+## 2026-12-15 — rectified acceptance (`ACCEPT-FINAL4`, `D-014`/`D-015`) and CE decision
+
+- **`D-013`**: the cross-encoder arm stays off the product path — CE-on 512 QA p95 was `4336ms` (violates `A10 ≤ 800ms`), so CE is a comparison arm only.
+- **`D-014` / `ACCEPT-FINAL4` (`81ce532` / index `5a9d2583459b`)**: `TASK-065` added three authoritative sources and two net-gear annexes (190 sources / 176 documents / 5036 chunks); `TASK-066`/`TASK-067` lexicon groups restored `B1` to `0.935`; `TASK-068` (`99c913b`) aligned `accept_all` RAGAS C1–C4 with the faithful `ragas-v3` judge and added resumable step state (`--resume`); `TASK-070` (`81ce532`) reverted the 赤潮 lexicon expansion that caused the `ACCEPT-FINAL3` regression (`A7 0.0154`, `A8 0.9846`), restoring `A7 = 0.0`, `A8 = 1.0`. Final: **27/29 PASS**, `C1–C4 = 0.9278/0.5852/0.9110/0.4117`, report item `C6 = 1.0000`.
+- **`D-015`**: closed by disclosure as **conditional pass** with `ACCEPT-FINAL4` as then-current baseline; later reopened by `D-016`.
+
+## 2026-12-10 — faithful RAGAS measurement protocol (`D-012`)
+
+- **`D-012` / ADR-0014**: C3 context precision was redefined as "the cited fragment covers the evidence needed by the answer"; `PROMPT_VERSION = ragas-v3`, judge `iceman-contributor-free` (per `D-007`), thresholds and data unchanged. `accept_all` was aligned in `TASK-068` (2026-12-15). Boundary evidence in `docs/revaluation-evidence.md`.
+
+## 2026-12-09 — formal pass4 (`25/29`) and disclosure close (`D-010`)
+
+- **Formal pass4 (`11954a2`)**: **25/29 PASS**; `B1` restored to `0.935` by `TASK-023` (`361db82`) with five generic bridge-term rules; `TASK-025` (`2509dea`) added the G1/G7 material package (`requirements-baseline.md`, `expert-review-protocol.md`, `remediation-ledger.md`, `expert-review-automated.md`, clearly marked `automated_independent`, never a human signature). `C1–C4 = 0.889/0.2901/0.3264/0.2411` remained open; `D-010` confirmed disclosure close without lowering thresholds. A later 4-document corpus trial (`TASK-028`) regressed A2/B4b/C5 and was reverted.
+
 ## 2026-12-06 — closure pass: resource guards, `C5` fix, `B1` verdict, `C1–C4` ceiling, `D-008`
 
 - **`TASK-016` (`2373977`)**: shared-host resource guards — thread budget (`SCS_FKB_THREADS`, default 8), CPU-only ONNX default (`SCS_FKB_DEVICE=gpu` opt-in), non-blocking single-instance lock, load/memory preflight with `--force`/`SCS_FKB_FORCE`, and peak-RSS reporting; `eval_trackb` and `accept_all` start through the guard.
