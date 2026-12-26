@@ -53,10 +53,7 @@ SUPPORT_SYSTEM = (
     "逐条判断每条陈述是否被证据支持（可推出或明确写出）。只输出 JSON："
     '{"supported": [true, false, …]}，顺序与陈述一致。'
 )
-QUESTIONS_SYSTEM = (
-    "根据给定答案生成 3 个该答案能够回答的问题。只输出 JSON："
-    '{"questions": ["…"]}。'
-)
+QUESTIONS_SYSTEM = '根据给定答案生成 3 个该答案能够回答的问题。只输出 JSON：{"questions": ["…"]}。'
 COVERAGE_SYSTEM = (
     "逐段判断每个证据片段是否覆盖给定答案所需的证据（片段中是否包含支持答案中"
     "某项主张的内容）。只输出 JSON："
@@ -127,9 +124,7 @@ def _ask(
     return value
 
 
-def _claims(
-    client: LLMClient, cache: LLMCache, text: str, variant: str
-) -> list[str]:
+def _claims(client: LLMClient, cache: LLMCache, text: str, variant: str) -> list[str]:
     if not text.strip():
         return []
     out = _ask(
@@ -168,9 +163,7 @@ def _support(
     return flags
 
 
-def _questions(
-    client: LLMClient, cache: LLMCache, answer: str, variant: str
-) -> list[str]:
+def _questions(client: LLMClient, cache: LLMCache, answer: str, variant: str) -> list[str]:
     out = _ask(
         client,
         cache,

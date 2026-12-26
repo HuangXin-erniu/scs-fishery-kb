@@ -69,7 +69,13 @@ def test_number_with_unit_is_kept_in_gap_text() -> None:
 
 
 def test_core_topic_cues_gate_intent_terms() -> None:
-    from scs_fkb.answer_v3.slots import Slot, _score, _CORE_TOPIC_CUES, _CORE_TOPIC_TERMS, _INTENT_TERMS
+    from scs_fkb.answer_v3.slots import (
+        _CORE_TOPIC_CUES,
+        _CORE_TOPIC_TERMS,
+        _INTENT_TERMS,
+        Slot,
+        _score,
+    )
 
     assert "误捕" in _CORE_TOPIC_CUES and "船员证" in _CORE_TOPIC_CUES
     assert "罚款" in _CORE_TOPIC_TERMS

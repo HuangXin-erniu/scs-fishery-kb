@@ -359,9 +359,7 @@ def build_retriever(
     dense_index = open_index(root, encoder)
     retrieval_cfg = _retrieval_config()
     frozen_path = index_dir / "bm25_frozen.json"
-    frozen = (
-        json.loads(frozen_path.read_text(encoding="utf-8")) if frozen_path.is_file() else {}
-    )
+    frozen = json.loads(frozen_path.read_text(encoding="utf-8")) if frozen_path.is_file() else {}
     bm25 = BM25Index(
         chunks,
         titles=_title_tokens(documents),

@@ -3,19 +3,20 @@
 
 For each ragas-ref-30 row:
   * current answer_with_slots citations (doc_id + section)
-  * candidate pool: per-slot search_queries(_variants(slot), top_k=30) + search_fused(question, top_k=30)
+  * candidate pool: per-slot search_queries(_variants(slot), top_k=30)
+    + search_fused(question, top_k=30)
   * per-candidate proto features (best _score, facet-term coverage, legal cues)
   * reference-claim lexical match against current contexts vs candidate pool
 
 Writes runs/TASK-085/evidence_pack_diag.{json,md} under the data root's sibling runs dir
 (or --out-dir).  No product behaviour is changed.
 """
+
 from __future__ import annotations
 
 import argparse
 import json
 import math
-import re
 import sys
 import time
 from pathlib import Path
@@ -93,13 +94,21 @@ def main(argv: list[str] | None = None) -> int:
     out_dir = Path(args.out_dir) if args.out_dir else ROOT / "runs" / "TASK-085"
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    ragas_path = Path(args.ragas_json) if args.ragas_json else ROOT / "runs" / "TASK-083" / "ragas-v3-083.json"
+    ragas_path = (
+        Path(args.ragas_json)
+        if args.ragas_json
+        else ROOT / "runs" / "TASK-083" / "ragas-v3-083.json"
+    )
     ragas = {}
     if ragas_path.is_file():
         for r in json.loads(ragas_path.read_text(encoding="utf-8")).get("per_row", []):
             ragas[r["id"]] = r
 
-    refs = [json.loads(l) for l in refs_path.read_text(encoding="utf-8").splitlines() if l.strip()]
+    refs = [
+        json.loads(line)
+        for line in refs_path.read_text(encoding="utf-8").splitlines()
+        if line.strip()
+    ]
     if args.limit:
         refs = refs[: args.limit]
 
@@ -128,9 +137,15 @@ def main(argv: list[str] | None = None) -> int:
 
             pool: dict[tuple[str, str], dict] = {}
 
-            def _add(hit, source: str, rank: int, slot_index: int | None = None):
+            def _add(
+                hit,
+                source: str,
+                rank: int,
+                slot_index: int | None = None,
+                _pool: dict[tuple[str, str], dict] = pool,
+            ):
                 key = (hit.chunk.doc_id, hit.chunk.section or "")
-                item = pool.setdefault(
+                item = _pool.setdefault(
                     key,
                     {
                         "doc_id": hit.chunk.doc_id,
@@ -230,17 +245,26 @@ def main(argv: list[str] | None = None) -> int:
                 key=lambda x: (x["slot_rank"] or 999, x["fused_rank"] or 999),
             )
             rec["pool_top_cited"] = [
-                {"doc_id": s["doc_id"], "section": s["section"], "in_current_citations": any(
-                    s["doc_id"] == c["doc_id"] and (not c["section"] or s["section"].startswith(c["section"]))
-                    for c in cites
-                )}
+                {
+                    "doc_id": s["doc_id"],
+                    "section": s["section"],
+                    "in_current_citations": any(
+                        s["doc_id"] == c["doc_id"]
+                        and (not c["section"] or s["section"].startswith(c["section"]))
+                        for c in cites
+                    ),
+                }
                 for s in scored[:8]
             ]
 
             # spot checks from the plan
-            def _rank_of(doc_sub: str, section_pref: str | None = None):
+            def _rank_of(
+                doc_sub: str,
+                section_pref: str | None = None,
+                _pool: dict[tuple[str, str], dict] = pool,
+            ):
                 best_rank = None
-                for it in pool.values():
+                for it in _pool.values():
                     if doc_sub not in it["doc_id"]:
                         continue
                     if section_pref and not it["section"].startswith(section_pref):
@@ -303,7 +327,10 @@ def main(argv: list[str] | None = None) -> int:
     lines = [
         "# Evidence-pack v2 diagnostic (TASK-085, read-only)",
         "",
-        f"generated {payload['generated_at']} in {payload['seconds']}s; baseline {payload['baseline']}",
+        (
+            f"generated {payload['generated_at']} in {payload['seconds']}s; "
+            f"baseline {payload['baseline']}"
+        ),
         "",
         "| id | C1 | C2 | C3 | C4 | #citations | #pool | ADM-COMP slot rank | CREW-055 §47 rank |",
         "|---|---|---|---|---|---|---|---|---|",
@@ -331,21 +358,30 @@ def main(argv: list[str] | None = None) -> int:
     for rec in weak:
         lines.append(f"## {rec['id']} — C4 {rec.get('c4')} | {rec['question'][:80]}")
         lines.append("")
-        lines.append("citations: " + "; ".join(f"{c['doc_id']} §{c['section'][:24]}" for c in rec.get("citations", [])[:5]))
+        lines.append(
+            "citations: "
+            + "; ".join(f"{c['doc_id']} §{c['section'][:24]}" for c in rec.get("citations", [])[:5])
+        )
         lines.append("")
         lines.append("top proto candidates:")
         for s in rec.get("top_proto", [])[:8]:
             lines.append(
-                f"  - {s['doc_id']} §{s['section'][:22]} proto={s['proto']} score={s['best_score']} cov={s['coverage']} fused_rank={s['fused_rank']} | {s['best_sentence'][:100]}"
+                f"  - {s['doc_id']} §{s['section'][:22]} proto={s['proto']} "
+                f"score={s['best_score']} cov={s['coverage']} "
+                f"fused_rank={s['fused_rank']} | {s['best_sentence'][:100]}"
             )
         for m in rec.get("ref_claim_matches", []):
             bp = m.get("best_pool_match")
             lines.append(
-                f"  CLAIM covered={m['covered_now']} cur={m['cur_overlap']} pool={bp[0] if bp else None} : {m['claim'][:110]}"
+                f"  CLAIM covered={m['covered_now']} cur={m['cur_overlap']} "
+                f"pool={bp[0] if bp else None} : {m['claim'][:110]}"
             )
         lines.append("")
     (out_dir / "evidence_pack_diag.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
-    print(f"wrote {out_dir}/evidence_pack_diag.json/.md  rows={len(rows_out)} seconds={payload['seconds']}")
+    print(
+        f"wrote {out_dir}/evidence_pack_diag.json/.md  rows={len(rows_out)} "
+        f"seconds={payload['seconds']}"
+    )
     return 0
 
 

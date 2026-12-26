@@ -8,11 +8,7 @@ from scs_fkb.retrieve_v2.search import _retrieval_config
 def test_retrieval_config_reads_weights(tmp_path: Path) -> None:
     cfg = tmp_path / "pipeline.yaml"
     cfg.write_text(
-        "retrieval:\n"
-        "  bm25_weight: 1.7\n"
-        "  dense_weight: 2.2\n"
-        "  fusion_k: 40\n"
-        "  title_boost: 1.1\n",
+        "retrieval:\n  bm25_weight: 1.7\n  dense_weight: 2.2\n  fusion_k: 40\n  title_boost: 1.1\n",
         encoding="utf-8",
     )
     out = _retrieval_config(cfg)

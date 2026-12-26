@@ -717,7 +717,10 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--resume",
         action="store_true",
-        help="reuse completed ok steps from accept/accept-state.json when the run fingerprint matches",
+        help=(
+            "reuse completed ok steps from accept/accept-state.json when the run "
+            "fingerprint matches"
+        ),
     )
     return parser
 
@@ -972,7 +975,6 @@ def _data_fingerprints(data_root: Path) -> dict[str, str | None]:
     return fingerprints
 
 
-
 STATE_SCHEMA = 1
 
 
@@ -1026,7 +1028,6 @@ def _reusable_step(recorded: Any, resume: bool) -> bool:
         return False
     artifacts = recorded.get("artifacts") or []
     return all(Path(str(item)).is_file() for item in artifacts)
-
 
 
 if __name__ == "__main__":
