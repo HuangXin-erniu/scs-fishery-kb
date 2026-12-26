@@ -67,9 +67,7 @@ def test_search_category_filter_and_empty() -> None:
     assert search_cards("完全无关的话题xyz", limit=5) == []
     groups = cards_by_category(selected="crew")
     assert len(groups) == 1 and groups[0]["id"] == "crew"
-    assert groups[0]["cards"] and all(
-        card["category"] == "crew" for card in groups[0]["cards"]
-    )
+    assert groups[0]["cards"] and all(card["category"] == "crew" for card in groups[0]["cards"])
 
 
 def test_task_and_rubric_files_load() -> None:

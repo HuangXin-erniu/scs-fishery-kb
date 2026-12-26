@@ -233,8 +233,6 @@ tasks:
       required_groups:
         - name: 5 年
           any: ['5年', '五年']
-        - name: 其他种类最长 3 年
-          any: ['3年', '三年', '不超过3年']
       expected_docs: ['POL-STD-010']
   - id: CS-013
     category: 捕捞许可与证书

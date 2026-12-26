@@ -21,6 +21,7 @@
 | [RAG standard](rag-standard.md) | RAG construction standard and web-evidence rules |
 | [RAG conformance](rag-conformance.md) | Per-section implementation status and remaining gaps |
 | [Project log](project-log.md) | Dated record of material project changes |
+| [Captain self-check v0.1](captain-selfcheck/README.md) | Pre-departure compliance wedge: task set, baseline, curated cards and `/captain` draft prototype |
 | [Corpus register](../configs/corpus.yaml) | Machine-readable source register |
 | [Pipeline configuration](../configs/pipeline.yaml) | Documents, chunking, retrieval and answer parameters for the local prototype |
 | [Terminology bridge](../configs/glossary-bridge.yaml) | Chinese statistical terms mapped to the CWP English concepts |

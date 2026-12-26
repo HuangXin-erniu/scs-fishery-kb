@@ -127,13 +127,9 @@ def main(argv: list[str] | None = None) -> int:
         groups = check_groups(answer_text, expected.get("required_groups"))
         cited_docs = [item["doc_id"] for item in citations if item.get("doc_id")]
         expected_docs = list(expected.get("expected_docs") or [])
-        expected_doc_hit = (
-            bool(set(expected_docs) & set(cited_docs)) if expected_docs else None
-        )
+        expected_doc_hit = bool(set(expected_docs) & set(cited_docs)) if expected_docs else None
         groups_ok = bool(groups) and all(item["hit"] for item in groups)
-        provisional_pass = bool(
-            not raw.get("abstained") and groups_ok and len(citations) > 0
-        )
+        provisional_pass = bool(not raw.get("abstained") and groups_ok and len(citations) > 0)
         row = {
             "id": task.get("id"),
             "category": task.get("category"),

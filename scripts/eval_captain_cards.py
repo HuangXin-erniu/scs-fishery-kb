@@ -80,9 +80,7 @@ def main(argv: list[str] | None = None) -> int:
             if isinstance(ev, dict) and ev.get("doc_id")
         }
         expected_docs = [str(item) for item in expected.get("expected_docs") or []]
-        expected_doc_hit = (
-            bool(set(expected_docs) & top_docs) if expected_docs else None
-        )
+        expected_doc_hit = bool(set(expected_docs) & top_docs) if expected_docs else None
         groups_ok = bool(groups) and all(item["hit"] for item in groups)
         screened_pass = bool(top) and groups_ok and expected_doc_hit is not False
         rows.append(

@@ -20,6 +20,7 @@
 - **语料与证据**：191 个已登记来源，177 份文档（其中 172 份有切块）、5098 个 chunks，索引 `02dd64e1fb32`；见 [docs/acceptance.md](docs/acceptance.md)、[docs/metrics-report.md](docs/metrics-report.md) 与 `runs/ACCEPT-FINAL6/`。
 - **未关闭项**：硬门禁 `C2`、`C4`；报告项 `C6`；外部项 `G1`（外部立项/结题文件）与 `G7`（独立专家/人工复核）；30 行参考集为 `auto_verified`，无人工签字。路径 B 第三轮词法与语义证据包尝试均失败并回退（`C4` 曾降至 `0.2485`/`0.2789`），见 [docs/revaluation-evidence.md](docs/revaluation-evidence.md) §13。
 - **收口口径**：阈值、评估数据与参考集不变，不 `supersede`；不再在现行验收标准下追加 C2/C4 实验。后续产品化推进（船长合规自查）另立目标与评测，不改变本验收基线。
+- **产品楔子 v0.1（草稿）**：船长出海前合规自查页 `/captain`（21 张待复核卡片、30 题任务集；见 [docs/captain-selfcheck/README.md](docs/captain-selfcheck/README.md)）；仅开发集筛查与作者自用准备，不改变本验收基线。
 - 服务为本地单机单用户接口（默认 `127.0.0.1:8765`，见 [docs/interface.md](docs/interface.md)）；本项目不发布数据或运行产物（[docs/data-policy.md](docs/data-policy.md)）。
 
 阶段更新见 [GitHub Discussions](https://github.com/HuangXin-erniu/scs-fishery-kb/discussions/12)。
