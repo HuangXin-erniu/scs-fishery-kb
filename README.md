@@ -22,7 +22,7 @@ The project turns documents, data dictionaries, product descriptions, fishery bu
 **Final acceptance: conditional pass (ACCEPT-FINAL6, re-evaluated 2026-12-16; formally closed 2026-12-26, `D-018`).**
 
 - **Latest formal acceptance**: `ACCEPT-FINAL6` (run commit `4e6049a`, index `02dd64e1fb32`): all 11 steps `ok`, `reproducibility.complete = 1`, 0 guard hits, **27/29 hard gates passed**. The failing hard gates are `C2` (answer relevancy, measured `0.6128`, threshold ≥ 0.65) and `C4` (context recall, measured `0.4403`, threshold ≥ 0.60); `C1 = 0.9278`, `C3 = 0.9110`, `C5 = 1.0000`; report item `C6 = 1.0000` (three-variant range, target ≤ 0.25). Under [acceptance standard v2](docs/acceptance-standard-v2.md) §7 the conclusion is a **conditional pass**, not a pass.
-- **Corpus and evidence**: 191 registered sources, 177 indexed documents and 5,098 chunks, index `02dd64e1fb32`; see [docs/acceptance.md](docs/acceptance.md), [docs/metrics-report.md](docs/metrics-report.md) and `runs/ACCEPT-FINAL6/`.
+- **Corpus and evidence**: 191 registered sources, 177 documents (172 with chunks) and 5,098 chunks, index `02dd64e1fb32`; see [docs/acceptance.md](docs/acceptance.md), [docs/metrics-report.md](docs/metrics-report.md) and `runs/ACCEPT-FINAL6/`.
 - **Open items**: hard gates `C2` and `C4`; report item `C6`; external items `G1` (external initiation/closure documents) and `G7` (independent expert/human review); the 30-row reference set is `auto_verified` without human signatures. The round-3 path-B lexical and semantic evidence-pack attempts both failed and were reverted (`C4` fell to `0.2485`/`0.2789`); see [docs/revaluation-evidence.md](docs/revaluation-evidence.md) §13.
 - **Close-out terms**: thresholds, evaluation data and the reference set are unchanged and not superseded; no further C2/C4 experiments are run under the current standard. The subsequent product line (captain compliance self-check) has its own objectives and evaluation and does not change this acceptance baseline.
 - The service is a local single-user interface (default `127.0.0.1:8765`, see [docs/interface.md](docs/interface.md)); the repository publishes no data or run artifacts ([docs/data-policy.md](docs/data-policy.md)).
@@ -34,7 +34,7 @@ Phase updates are announced in [GitHub Discussions](https://github.com/HuangXin-
 | Item | Value |
 |---|---|
 | Registered sources | 191 |
-| Index size | 177 documents, 5,098 chunks (index `02dd64e1fb32`) |
+| Index size | 177 documents (172 with chunks), 5,098 chunks (index `02dd64e1fb32`) |
 | Knowledge layer | Approved facts 147 / terms 136 |
 | Evaluation instrument | Private 512-question acceptance instrument; 30-row RAGAS reference set (`auto_verified`) |
 | Latest acceptance | ACCEPT-FINAL6: 27/29 hard gates passed; conclusion: conditional pass |

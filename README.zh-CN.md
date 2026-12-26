@@ -17,7 +17,7 @@
 **最终验收：条件通过（ACCEPT-FINAL6，2026-12-16 复评；2026-12-26 正式收口，`D-018`）。**
 
 - **最新正式验收**：`ACCEPT-FINAL6`（运行提交 `4e6049a`，索引 `02dd64e1fb32`）：11 步全部 `ok`、`reproducibility.complete = 1`、守卫 0 命中、**27/29 硬门禁通过**。未通过硬门禁为 `C2`（答案相关性，实测 `0.6128`，阈值 ≥ 0.65）与 `C4`（上下文召回，实测 `0.4403`，阈值 ≥ 0.60）；`C1 = 0.9278`、`C3 = 0.9110`、`C5 = 1.0000`；报告项 `C6 = 1.0000`（三变体极差，目标 ≤ 0.25）。按[验收标准 v2](docs/acceptance-standard-v2.md) §7，结论为**条件通过**，不写“通过”。
-- **语料与证据**：191 个已登记来源，177 份索引文档、5098 个 chunks，索引 `02dd64e1fb32`；见 [docs/acceptance.md](docs/acceptance.md)、[docs/metrics-report.md](docs/metrics-report.md) 与 `runs/ACCEPT-FINAL6/`。
+- **语料与证据**：191 个已登记来源，177 份文档（其中 172 份有切块）、5098 个 chunks，索引 `02dd64e1fb32`；见 [docs/acceptance.md](docs/acceptance.md)、[docs/metrics-report.md](docs/metrics-report.md) 与 `runs/ACCEPT-FINAL6/`。
 - **未关闭项**：硬门禁 `C2`、`C4`；报告项 `C6`；外部项 `G1`（外部立项/结题文件）与 `G7`（独立专家/人工复核）；30 行参考集为 `auto_verified`，无人工签字。路径 B 第三轮词法与语义证据包尝试均失败并回退（`C4` 曾降至 `0.2485`/`0.2789`），见 [docs/revaluation-evidence.md](docs/revaluation-evidence.md) §13。
 - **收口口径**：阈值、评估数据与参考集不变，不 `supersede`；不再在现行验收标准下追加 C2/C4 实验。后续产品化推进（船长合规自查）另立目标与评测，不改变本验收基线。
 - 服务为本地单机单用户接口（默认 `127.0.0.1:8765`，见 [docs/interface.md](docs/interface.md)）；本项目不发布数据或运行产物（[docs/data-policy.md](docs/data-policy.md)）。
@@ -29,7 +29,7 @@
 | 项目 | 数值 |
 |---|---|
 | 已登记来源 | 191 |
-| 索引规模 | 177 份文档、5098 个 chunks（索引 `02dd64e1fb32`） |
+| 索引规模 | 177 份文档（172 份有切块）、5098 个 chunks（索引 `02dd64e1fb32`） |
 | 知识层 | 已批准 facts 147 / terms 136 |
 | 评测仪器 | 私有 512 题验收仪器；30 行 RAGAS 参考集（`auto_verified`） |
 | 最新验收 | ACCEPT-FINAL6：27/29 硬门禁通过；结论：条件通过 |

@@ -6,7 +6,7 @@
 |---|---|
 | Project | South China Sea Nearshore Fishery Knowledge Base (SCS-FKB) |
 | Full title | South China Sea Nearshore Fishery Knowledge Base (SCS-FKB): Construction and Retrieval-Augmented Generation Methods |
-| Status | Final acceptance close-out (2026-12-26, `D-018`): baseline `ACCEPT-FINAL6` (`4e6049a`, index `02dd64e1fb32`), 191 registered sources, 177 indexed documents / 5,098 chunks, **27/29 hard gates passed** (`C2 = 0.6128` and `C4 = 0.4403` failed), conclusion **conditional pass**; report item `C6 = 1.0000`, external items `G1`/`G7` remain open; see [docs/acceptance.md](docs/acceptance.md) |
+| Status | Final acceptance close-out (2026-12-26, `D-018`): baseline `ACCEPT-FINAL6` (`4e6049a`, index `02dd64e1fb32`), 191 registered sources, 177 documents (172 with chunks) / 5,098 chunks, **27/29 hard gates passed** (`C2 = 0.6128` and `C4 = 0.4403` failed), conclusion **conditional pass**; report item `C6 = 1.0000`, external items `G1`/`G7` remain open; see [docs/acceptance.md](docs/acceptance.md) |
 | Domain | Nearshore fisheries in the South China Sea: fishing vessel operations and fishery conditions |
 | Method | Retrieval-augmented generation with citations, abstention and evaluation |
 
